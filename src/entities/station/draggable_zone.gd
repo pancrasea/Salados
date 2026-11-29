@@ -66,7 +66,7 @@ func receive(item_data: ItemData) -> bool:
 		# La clave vive en una copia: nunca se modifica el recurso compartido.
 		item.data = item_data.duplicate() as ItemData
 		item.data.preparation_ingredients = item_data.preparation_ingredients.duplicate()
-		item.data.preparation_key = item_data.preparation_key
+		item.data.preparation_key = OrderData.key_of_prepared(item.data.preparation_ingredients)
 		var contents: Array[ItemData] = [item_data]
 		item.data.recipe_key = OrderData.key_of_contents(contents)
 	# El jugo de naranja usa un icono más grande que los demás productos.
@@ -125,7 +125,7 @@ func combine(source: BaseItem, target: BaseItem) -> bool:
 			break
 	target.data = dish_data.duplicate() as ItemData
 	target.data.preparation_ingredients = dish_data.preparation_ingredients.duplicate()
-	target.data.preparation_key = dish_data.preparation_key
+	target.data.preparation_key = OrderData.key_of_prepared(target.data.preparation_ingredients)
 	target.data.recipe_key = OrderData.key_of_contents(contents)
 	target.bundled_ingredients = contents
 	target.scale = Vector2.ONE

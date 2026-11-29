@@ -32,7 +32,13 @@ func matches(item: ItemData) -> bool:
 	if item == null:
 		return false
 	if item.recipe_key != "":
-		return item.recipe_key == key() and item.preparation_key == prepared_key()
+		if item.recipe_key != key():
+			return false
+		# Compara cantidades por tipo: yuca+yuca+pescado equivale a
+		# pescado+yuca+yuca, incluso después de combinar el plato.
+		if not item.preparation_ingredients.is_empty():
+			return same_prepared_ingredients(item.preparation_ingredients, prepared_ingredients)
+		return item.preparation_key == prepared_key()
 	return base != null and extras.is_empty() \
 		and base.item_id in ["chifle", "jugo_naranja", "maiz_tostado", "limon"] \
 		and item.item_id == base.item_id
@@ -50,6 +56,39 @@ static func key_of_prepared(items: Array[ItemData]) -> String:
 			ids.append(_id_for(ingredient))
 	ids.sort()
 	return ",".join(ids)
+
+
+## Compara multiconjuntos: el orden no cuenta, pero sí las repeticiones.
+static func same_prepared_ingredients(a: Array[ItemData], b: Array[ItemData]) -> bool:
+	if a.size() != b.size():
+		return false
+	var counts: Dictionary = {}
+	for ingredient in a:
+		if ingredient == null:
+			return false
+		var id := _id_for(ingredient)
+		counts[id] = int(counts.get(id, 0)) + 1
+	for ingredient in b:
+		if ingredient == null:
+			return false
+		var id := _id_for(ingredient)
+		var remaining := int(counts.get(id, 0)) - 1
+		if remaining < 0:
+			return false
+		counts[id] = remaining
+	for remaining in counts.values():
+		if int(remaining) != 0:
+			return false
+	return true
+
+
+## Orden visual fijo para que la cartita y el plato muestren igual combinación.
+static func sorted_prepared_ingredients(items: Array[ItemData]) -> Array[ItemData]:
+	var sorted := items.duplicate()
+	sorted.sort_custom(func(a: ItemData, b: ItemData) -> bool:
+		return _id_for(a) < _id_for(b)
+	)
+	return sorted
 
 
 ## Valor nominal del plato base y sus extras para interfaces; el pago efectivo

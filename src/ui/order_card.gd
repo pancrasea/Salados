@@ -86,7 +86,10 @@ func _rebuild_prepared(ingredients: Array) -> void:
 	for child in _prepared_row.get_children():
 		_prepared_row.remove_child(child)
 		child.queue_free()
+	var prepared: Array[ItemData] = []
 	for ingredient: ItemData in ingredients:
+		prepared.append(ingredient)
+	for ingredient in OrderData.sorted_prepared_ingredients(prepared):
 		if ingredient == null or ingredient.icon == null:
 			continue
 		var icon := TextureRect.new()

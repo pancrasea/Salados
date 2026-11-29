@@ -361,9 +361,10 @@ func _update_preparation_badges() -> void:
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
-	var count := data.preparation_ingredients.size()
+	var prepared := OrderData.sorted_prepared_ingredients(data.preparation_ingredients)
+	var count := prepared.size()
 	for index in count:
-		var ingredient := data.preparation_ingredients[index]
+		var ingredient := prepared[index]
 		if ingredient == null or ingredient.icon == null:
 			continue
 		var icon := Sprite2D.new()
