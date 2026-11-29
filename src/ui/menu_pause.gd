@@ -8,7 +8,30 @@ extends Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_localized_atlas()
 	hide()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_apply_localized_atlas()
+
+
+## Mantiene las regiones del atlas de pausa al cambiar su PNG por idioma.
+func _apply_localized_atlas() -> void:
+	var path := tr("MENU_BUTTONS_ATLAS")
+	if not ResourceLoader.exists(path):
+		path = "res://assets/sprites/ui/buttons/botones-21_es.png"
+	var atlas := load(path) as Texture2D
+	if atlas == null:
+		return
+	for button: TextureButton in [%HomeButton, %OptionButton, %ContinueButton]:
+		var original := button.texture_normal as AtlasTexture
+		if original == null:
+			continue
+		var localized := original.duplicate() as AtlasTexture
+		localized.atlas = atlas
+		button.texture_normal = localized
 
 
 func _unhandled_input(event: InputEvent) -> void:

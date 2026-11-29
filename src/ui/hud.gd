@@ -115,11 +115,11 @@ func _update_hint(side: int) -> void:
 		return
 	match side:
 		SIDE_FRONT:
-			hint_label.text = "Combina el encebollado con jugo o toppings y entrégalo al cliente que lo pida."
+			hint_label.text = tr("HUD_HINT_FRONT")
 		SIDE_LEFT:
-			hint_label.text = "Arrastra materia prima a la zona y haz 3 clics para prepararla."
+			hint_label.text = tr("HUD_HINT_LEFT")
 		SIDE_RIGHT:
-			hint_label.text = "Suelta líquido y los 3 ingredientes en la mesa; despacha el encebollado."
+			hint_label.text = tr("HUD_HINT_RIGHT")
 		_:
 			hint_label.text = ""
 	hint_label.visible = hint_label.text != ""
@@ -181,33 +181,33 @@ func _refresh_info() -> void:
 func _build_precios(balance: RunBalance) -> void:
 	if balance.platos_catalogo.is_empty():
 		return
-	_add_section("Precio por plato")
+	_add_section(tr("HUD_PRICE_SECTION"))
 	for item in balance.platos_catalogo:
 		if item == null:
 			continue
-		_add_row("%s   $%d" % [_nombre(item), item.price])
+		_add_row(tr("HUD_PRICE_ROW").format({"item": _nombre(item), "price": item.price}))
 
 
 ## Sección 2 (corte/desmenuce): unidades restantes de crudos y su cupo diario.
 func _build_materia_prima(balance: RunBalance) -> void:
 	var materia: Inventario = _game_manager.get("materia_prima")
-	_add_section("Materia prima")
+	_add_section(tr("HUD_RAW_SECTION"))
 	for limite in balance.stock_limits:
 		if limite == null or limite.item == null:
 			continue
 		var actual: int = materia.cantidad_de(limite.item) if materia != null else 0
-		_add_row("%s   %d/%d" % [_nombre(limite.item), actual, limite.daily_limit])
+		_add_row(tr("HUD_STOCK_ROW").format({"item": _nombre(limite.item), "current": actual, "limit": limite.daily_limit}))
 
 
 ## Sección 3 (preparación): unidades disponibles de ingredientes preparados.
 func _build_preparados(balance: RunBalance) -> void:
 	var almacen: Inventario = _game_manager.get("warehouse")
-	_add_section("Ingredientes preparados")
+	_add_section(tr("HUD_PREPARED_SECTION"))
 	for item in balance.preparados_catalogo:
 		if item == null:
 			continue
 		var actual: int = almacen.cantidad_de(item) if almacen != null else 0
-		_add_row("%s   %d" % [_nombre(item), actual])
+		_add_row(tr("HUD_COUNT_ROW").format({"item": _nombre(item), "count": actual}))
 
 
 func _add_section(text: String) -> void:
@@ -230,7 +230,7 @@ func _add_row(text: String) -> void:
 
 ## Nombre visible del ítem (cae al item_id si no tiene nombre).
 func _nombre(item: ItemData) -> String:
-	return item.name if item.name != "" else item.item_id
+	return tr(item.name) if item.name != "" else item.item_id
 
 
 ## Registra el CustomerSpawner cuyas órdenes se mostrarán en el panel.

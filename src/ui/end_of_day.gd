@@ -15,9 +15,13 @@ func _ready() -> void:
 	var renta := int(datos.get("rent", 0))
 	var saldo := int(datos.get("balance", 0))
 	var deuda := int(datos.get("debt", 0))
-	var texto := "Ganado hoy: $%d\nRenta: -$%d\nSaldo: $%d" % [ganado, renta, saldo]
+	var texto := "\n".join([
+		tr("END_EARNINGS").format({"earnings": ganado}),
+		tr("END_RENT").format({"rent": renta}),
+		tr("END_BALANCE").format({"balance": saldo}),
+	])
 	if deuda > 0:
-		texto += "\n\n¡No alcanzó para la renta!\nDeuda: $%d" % deuda
+		texto += "\n\n" + tr("END_DEBT").format({"debt": deuda})
 	resumen.text = texto
 	boton.pressed.connect(_on_boton_pressed)
 

@@ -7,8 +7,9 @@ signal ingrediente_terminado(ingrediente_id: StringName)
 
 ## 2 acepta ambas preparaciones en la zona central; 0 y 1 conservan las zonas.
 @export_enum("Cortar:0", "Desmenuzar:1", "Ambos:2") var tipo_aceptado: int = 0
-@export var titulo_visible: String = "ZONA DE CORTE"
-@export var ayuda_visible: String = "Haz tres clics para preparar el ingrediente"
+## Claves del CSV para el título y la ayuda de cada instancia de la zona.
+@export var titulo_visible: String = "PROCESS_CUT_TITLE"
+@export var ayuda_visible: String = "PROCESS_THREE_CLICKS"
 
 const MAX_INGREDIENTES: int = 3
 
@@ -26,8 +27,8 @@ var _ingredientes: Array[EncebolladoIngrediente] = [null, null, null]
 @onready var estado: Label = $Contenido/Estado
 
 func _ready() -> void:
-	titulo.text = titulo_visible
-	instruccion.text = ayuda_visible
+	titulo.text = tr(titulo_visible)
+	instruccion.text = tr(ayuda_visible)
 	fila.visible = tipo_aceptado == 2
 	if tipo_aceptado == 2:
 		# El DropArea recibe los clics; la UI solo muestra los iconos.
@@ -138,8 +139,8 @@ func _gui_input(event: InputEvent) -> void:
 			icono_ingrediente.texture = null
 			icono_ingrediente.hide()
 			etiqueta_ingrediente.text = "✓ " + texto_final
-			estado.text = "¡Ingrediente preparado!"
-			indicador.text = "✓ Preparación completa"
+			estado.text = tr("PROCESS_DONE")
+			indicador.text = tr("PROCESS_COMPLETE")
 			ingrediente_terminado.emit(terminado_id)
 
 ## Un clic en cualquier punto del DropArea avanza solo el primer ingrediente.
@@ -183,14 +184,14 @@ func _dibujar_estado() -> void:
 	if actual == null:
 		icono_ingrediente.texture = null
 		icono_ingrediente.hide()
-		etiqueta_ingrediente.text = "Zona disponible"
+		etiqueta_ingrediente.text = tr("PROCESS_AVAILABLE")
 		indicador.text = "○ ○ ○"
 		barra.max_value = 3
 		barra.value = 0
-		estado.text = "Arrastra aquí un ingrediente"
+		estado.text = tr("PROCESS_DRAG_HERE")
 		return
 
-	etiqueta_ingrediente.text = actual.nombre_visible
+	etiqueta_ingrediente.text = tr(actual.nombre_visible)
 	icono_ingrediente.texture = actual.item_entrada.icon if actual.item_entrada != null else null
 	icono_ingrediente.visible = icono_ingrediente.texture != null
 	barra.max_value = actual.clics_necesarios
@@ -199,4 +200,4 @@ func _dibujar_estado() -> void:
 	for i in range(actual.clics_necesarios):
 		marcas.append("●" if i < clics else "○")
 	indicador.text = " ".join(marcas)
-	estado.text = "%d / %d clics" % [clics, actual.clics_necesarios]
+	estado.text = tr("PROCESS_CLICKS").format({"current": clics, "total": actual.clics_necesarios})

@@ -38,15 +38,15 @@ theme_override_constants/separation = 16
 [node name="Titulo" type="Label" parent="Fondo/Centro/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "Día terminado"
+text = "END_TITLE"
 horizontal_alignment = 1
 
 [node name="Resumen" type="Label" parent="Fondo/Centro/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Ganado hoy: $0"
+text = "END_EARNINGS"
 horizontal_alignment = 1
 
 [node name="Boton" type="Button" parent="Fondo/Centro/Panel/Margin/VBox"]
 layout_mode = 2
-text = "Volver al menú"
+text = "END_RETURN"

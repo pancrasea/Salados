@@ -208,7 +208,7 @@ func _rebuild_extras_row(extras: Array) -> void:
 			order_extras_row.add_child(rect)
 		else:
 			var label := Label.new()
-			var fallback := extra.name if extra.name != "" else extra.item_id
+			var fallback := tr(extra.name) if extra.name != "" else extra.item_id
 			label.text = fallback.substr(0, 1).to_upper() if fallback != "" else "?"
 			label.add_theme_font_size_override("font_size", 12)
 			order_extras_row.add_child(label)

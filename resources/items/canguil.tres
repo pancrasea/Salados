@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-name = "Canguil"
+name = "ITEM_CANGUIL"
 icon = ExtResource("2")
 price = 2
 item_id = "canguil"

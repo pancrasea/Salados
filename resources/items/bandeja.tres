@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-name = "Bandeja"
+name = "ITEM_BANDEJA"
 item_id = "bandeja"
 icon = ExtResource("2")
 is_container = true

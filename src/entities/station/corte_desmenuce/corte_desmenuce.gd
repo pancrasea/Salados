@@ -60,21 +60,22 @@ func recibir_item(item: ItemData) -> bool:
 		return false
 
 	if not zona_central.tiene_espacio():
-		mensaje.text = "La zona está llena: prepara un ingrediente antes de añadir otro."
+		mensaje.text = tr("RAW_ZONE_FULL")
 		return false
 
 	# Sin espacio en la sección de preparación no se acepta otro crudo: evita
 	# reservar más preparados de los que caben en el almacén.
 	if not _hay_espacio(item):
-		mensaje.text = "Sin espacio en preparación: consume los ingredientes preparados."
+		mensaje.text = tr("RAW_NO_SPACE")
 		return false
 
 	# BaseItem consume el nodo arrastrable; cada espacio conserva su ItemData.
 	zona_central.empezar(dato)
 	_sincronizar_entrada_activa()
 	_refrescar_puntos()
-	mensaje.text = "%s añadido (%d/3). Haz clic en la zona central para prepararlo." % [
-		dato.nombre_visible, zona_central.cantidad_en_fila()]
+	mensaje.text = tr("RAW_ADDED").format({
+		"item": tr(dato.nombre_visible), "count": zona_central.cantidad_en_fila()
+	})
 	return true
 
 func _buscar_por_item(item: ItemData) -> EncebolladoIngrediente:
@@ -117,15 +118,15 @@ func _cuando_termina_ingrediente(id: StringName) -> void:
 	var salida: ItemData = dato.item_entrada.next_data_state if dato != null else null
 	_sincronizar_entrada_activa()
 	if salida == null:
-		mensaje.text = "No se encontró el estado preparado del ingrediente."
+		mensaje.text = tr("RAW_MISSING_RESULT")
 		return
 	total_procesados += 1
 	_refrescar_progreso()
-	mensaje.text = "%s listo: enviado a la sección de preparación." % salida.name
+	mensaje.text = tr("RAW_READY").format({"item": tr(salida.name)})
 	item_preparado.emit(salida)
 
 func _refrescar_progreso() -> void:
-	progreso.text = "Total preparado: %d" % total_procesados
+	progreso.text = tr("RAW_TOTAL").format({"count": total_procesados})
 
 func _refrescar_puntos() -> void:
 	puntos.text = zona_central.puntos_progreso()

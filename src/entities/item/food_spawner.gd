@@ -210,7 +210,7 @@ func _fit_click_area_to_sprite(item: BaseItem) -> void:
 func _add_name_label(item: BaseItem, food: ItemData) -> void:
 	var label := Label.new()
 	label.name = "NameLabel"
-	label.text = food.name if food.name != "" else food.item_id
+	label.text = tr(food.name) if food.name != "" else food.item_id
 	label.position = Vector2(-48.0, 40.0)
 	label.custom_minimum_size = Vector2(96.0, 0.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

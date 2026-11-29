@@ -120,7 +120,7 @@ offset_right = 380.0
 offset_bottom = 346.0
 theme_override_colors/font_color = Color(0.15, 0.26, 0.29, 1)
 theme_override_font_sizes/font_size = 22
-text = "Materia prima"
+text = "RAW_TITLE"
 horizontal_alignment = 1
 
 [node name="AyudaStock" type="Label" parent="UILayer/Pantalla" unique_id=256560525]
@@ -132,7 +132,7 @@ offset_right = 380.0
 offset_bottom = 381.0
 theme_override_colors/font_color = Color(0.33, 0.4, 0.4, 1)
 theme_override_font_sizes/font_size = 15
-text = "Arrástrala a la zona central."
+text = "RAW_DRAG"
 horizontal_alignment = 1
 
 [node name="ZonaCorte" parent="UILayer/Pantalla" unique_id=1097341260 instance=ExtResource("2_zona")]
@@ -143,7 +143,7 @@ offset_left = 540.0
 offset_top = 250.0
 offset_right = 940.0
 offset_bottom = 640.0
-ayuda_visible = "Corta la cebolla y la yuca"
+ayuda_visible = "PROCESS_CUT_HELP"
 
 [node name="ZonaDesmenuce" parent="UILayer/Pantalla" unique_id=1697407735 instance=ExtResource("2_zona")]
 unique_name_in_owner = true
@@ -154,8 +154,8 @@ offset_top = 250.0
 offset_right = 1380.0
 offset_bottom = 640.0
 tipo_aceptado = 1
-titulo_visible = "ZONA DE DESMENUCE"
-ayuda_visible = "Desmenuza la albacora cocida"
+titulo_visible = "PROCESS_SHRED_TITLE"
+ayuda_visible = "PROCESS_SHRED_HELP"
 
 [node name="ZonaCentral" parent="UILayer/Pantalla" unique_id=1272387911 instance=ExtResource("2_zona")]
 unique_name_in_owner = true
@@ -165,8 +165,8 @@ offset_top = 335.0
 offset_right = 1474.0
 offset_bottom = 725.0
 tipo_aceptado = 2
-titulo_visible = "ZONA DE PREPARACIÓN"
-ayuda_visible = "Hasta 3 ingredientes; haz clic en la zona para picarlos en orden"
+titulo_visible = "PROCESS_PREP_TITLE"
+ayuda_visible = "PROCESS_PREP_HELP"
 
 [node name="ProgresoPuntos" type="Label" parent="UILayer/Pantalla" unique_id=1345041462]
 unique_name_in_owner = true
@@ -189,7 +189,7 @@ offset_right = 1380.0
 offset_bottom = 730.0
 theme_override_colors/font_color = Color(0.24, 0.32, 0.34, 1)
 theme_override_font_sizes/font_size = 20
-text = "Arrastra hasta 3 ingredientes a la zona central y haz clic allí para picarlos."
+text = "RAW_INSTRUCTION"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -203,7 +203,7 @@ offset_right = 1230.0
 offset_bottom = 800.0
 theme_override_colors/font_color = Color(0.16, 0.36, 0.26, 1)
 theme_override_font_sizes/font_size = 24
-text = "Total preparado: 0"
+text = "RAW_TOTAL"
 horizontal_alignment = 1
 
 [node name="Cebolla" type="Sprite2D" parent="." unique_id=94165861]

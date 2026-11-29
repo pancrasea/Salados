@@ -217,7 +217,7 @@ func _verify_target_and_drop():
 				break
 			elif not rejected_feedback:
 				# El cliente no aceptó: avisar para que no parezca un fallo mudo.
-				FloatingText.spawn(target, Vector2(0.0, -150.0), "¡No es lo que pidió!", Color(0.96, 0.5, 0.45))
+				FloatingText.spawn(target, Vector2(0.0, -150.0), tr("ORDER_WRONG"), Color(0.96, 0.5, 0.45))
 				rejected_feedback = true
 
 		# Zona de despacho de preparación: envía el plato listo a la

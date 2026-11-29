@@ -85,7 +85,7 @@ offset_top = -195.0
 offset_right = 362.0
 offset_bottom = -136.0
 grow_vertical = 0
-text = "SKIP"
+text = "MENU_SKIP"
 
 [node name="MainContainer" type="Panel" parent="." unique_id=698530498]
 custom_minimum_size = Vector2(800, 749)
@@ -168,6 +168,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = SubResource("AtlasTexture_l8p87")
+
+[node name="LanguageSelect" type="OptionButton" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 160.0
+offset_right = -30.0
+offset_bottom = 205.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 20
 
 [node name="StudioLogoContainer" type="Panel" parent="." unique_id=164652616]
 custom_minimum_size = Vector2(300, 100)

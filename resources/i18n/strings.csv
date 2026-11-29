@@ -1,0 +1,94 @@
+keys,es,en,pt_BR
+MENU_SKIP,Omitir,Skip,Pular
+MENU_REFILL,Reabastecer,Refill,Reabastecer
+MENU_PLAY,Jugar,Play,Jogar
+MENU_GALLERY,Galería,Gallery,Galeria
+MENU_HELP,Ayuda,Help,Ajuda
+MENU_EXIT,Salir,Exit,Sair
+MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
+MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets/sprites/ui/buttons/botones_hd_en.png,res://assets/sprites/ui/buttons/botones_hd_br.png
+MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
+END_TITLE,Día terminado,Day over,Dia encerrado
+END_RETURN,Volver al menú,Back to menu,Voltar ao menu
+END_EARNINGS,Ganado hoy: ${earnings},Earned today: ${earnings},Ganho hoje: ${earnings}
+END_RENT,Renta: -${rent},Rent: -${rent},Aluguel: -${rent}
+END_BALANCE,Saldo: ${balance},Balance: ${balance},Saldo: ${balance}
+END_DEBT,"¡No alcanzó para la renta! Deuda: ${debt}","Not enough for rent! Debt: ${debt}","Não deu para pagar o aluguel! Dívida: ${debt}"
+OBJECTIVE_TITLE,¡A COCINAR!,LET'S COOK!,VAMOS COZINHAR!
+OBJECTIVE_BODY,"Objetivo: prepara y sirve encebollados antes de que se acabe el tiempo.
+
+Receta: líquido de sopa + cebolla, albacora y yuca, directo en la mesa de preparación. Los tres ingredientes se preparan con 3 clics en la sección de corte.
+
+Usa las flechas o W/A/S/D para cambiar de estación y arrastra los ingredientes con el mouse.","Goal: prepare and serve encebollado before time runs out.
+
+Recipe: soup broth + onion, tuna and cassava, directly on the preparation table. Prepare the three ingredients with 3 clicks in the chopping station.
+
+Use the arrows or W/A/S/D to change stations and drag ingredients with the mouse.","Objetivo: prepare e sirva encebollados antes que o tempo acabe.
+
+Receita: caldo + cebola, atum e mandioca, direto na mesa de preparo. Prepare os três ingredientes com 3 cliques na estação de corte.
+
+Use as setas ou W/A/S/D para trocar de estação e arraste os ingredientes com o mouse."
+OBJECTIVE_CONTINUE,Haz clic para continuar,Click to continue,Clique para continuar
+HUD_HINT_FRONT,Combina el encebollado con jugo o toppings y entrégalo al cliente que lo pida.,Combine encebollado with juice or toppings and serve it to the customer who ordered it.,Combine o encebollado com suco ou acompanhamentos e entregue ao cliente que pediu.
+HUD_HINT_LEFT,Arrastra materia prima a la zona y haz 3 clics para prepararla.,Drag raw ingredients to the area and click 3 times to prepare them.,Arraste ingredientes crus para a área e clique 3 vezes para prepará-los.
+HUD_HINT_RIGHT,Suelta líquido y los 3 ingredientes en la mesa; despacha el encebollado.,Drop broth and the 3 ingredients on the table; dispatch the encebollado.,Solte o caldo e os 3 ingredientes na mesa; despache o encebollado.
+HUD_PRICE_SECTION,Precio por plato,Price per dish,Preço por prato
+HUD_RAW_SECTION,Materia prima,Raw ingredients,Ingredientes crus
+HUD_PREPARED_SECTION,Ingredientes preparados,Prepared ingredients,Ingredientes preparados
+HUD_PRICE_ROW,{item}   ${price},{item}   ${price},{item}   ${price}
+HUD_STOCK_ROW,{item}   {current}/{limit},{item}   {current}/{limit},{item}   {current}/{limit}
+HUD_COUNT_ROW,{item}   {count},{item}   {count},{item}   {count}
+NAV_SECTION,SECCIÓN: {section},STATION: {section},ESTAÇÃO: {section}
+NAV_FRONT,PRINCIPAL,MAIN,PRINCIPAL
+NAV_LEFT,CORTE / DESMENUCE,CHOP / SHRED,CORTE / DESFIAR
+NAV_RIGHT,PREPARACIÓN,PREPARATION,PREPARO
+NAV_BACK,JUGOS,JUICES,SUCOS
+DISPATCH_TITLE,Despacho a clientes,Dispatch to customers,Despacho aos clientes
+RAW_TITLE,Materia prima,Raw ingredients,Ingredientes crus
+RAW_DRAG,Arrástrala a la zona central.,Drag it to the center area.,Arraste para a área central.
+RAW_INSTRUCTION,Arrastra hasta 3 ingredientes a la zona central y haz clic allí para picarlos.,Drag up to 3 ingredients to the center area and click there to chop them.,Arraste até 3 ingredientes para a área central e clique ali para cortá-los.
+RAW_TOTAL,Total preparado: {count},Total prepared: {count},Total preparado: {count}
+PREP_TITLE,Preparación: líquido + ingredientes,Preparation: broth + ingredients,Preparo: caldo + ingredientes
+PREP_POT,Olla (líquido),Pot (broth),Panela (caldo)
+PREP_PLATES,Platos,Plates,Pratos
+PREP_INGREDIENTS,Ingredientes preparados,Prepared ingredients,Ingredientes preparados
+PREP_TRASH,Basura,Trash,Lixo
+PROCESS_ZONE,ZONA,AREA,ÁREA
+PROCESS_THREE_CLICKS,Haz tres clics,Click three times,Clique três vezes
+PROCESS_AVAILABLE,Zona disponible,Area available,Área disponível
+PROCESS_CUT_TITLE,ZONA DE CORTE,CHOPPING AREA,ÁREA DE CORTE
+PROCESS_CUT_HELP,Corta la cebolla y la yuca,Chop the onion and cassava,Corte a cebola e a mandioca
+PROCESS_SHRED_TITLE,ZONA DE DESMENUCE,SHREDDING AREA,ÁREA DE DESFIAR
+PROCESS_SHRED_HELP,Desmenuza la albacora cocida,Shred the cooked tuna,Desfie o atum cozido
+PROCESS_PREP_TITLE,ZONA DE PREPARACIÓN,PREPARATION AREA,ÁREA DE PREPARO
+PROCESS_PREP_HELP,Hasta 3 ingredientes; haz clic en la zona para picarlos en orden,Up to 3 ingredients; click the area to chop them in order,Até 3 ingredientes; clique na área para cortá-los em ordem
+PROCESS_DONE,¡Ingrediente preparado!,Ingredient prepared!,Ingrediente preparado!
+PROCESS_COMPLETE,✓ Preparación completa,✓ Preparation complete,✓ Preparo concluído
+PROCESS_DRAG_HERE,Arrastra aquí un ingrediente,Drag an ingredient here,Arraste um ingrediente aqui
+PROCESS_CLICKS,{current} / {total} clics,{current} / {total} clicks,{current} / {total} cliques
+PROCESS_PREPARED_ITEM,{item} preparado,{item} prepared,{item} preparado
+RAW_ZONE_FULL,La zona está llena: prepara un ingrediente antes de añadir otro.,The area is full: prepare one ingredient before adding another.,A área está cheia: prepare um ingrediente antes de adicionar outro.
+RAW_NO_SPACE,Sin espacio en preparación: consume los ingredientes preparados.,No room in preparation: use the prepared ingredients.,Sem espaço no preparo: use os ingredientes preparados.
+RAW_ADDED,{item} añadido ({count}/3). Haz clic en la zona central para prepararlo.,{item} added ({count}/3). Click the center area to prepare it.,{item} adicionado ({count}/3). Clique na área central para prepará-lo.
+RAW_MISSING_RESULT,No se encontró el estado preparado del ingrediente.,The ingredient's prepared state was not found.,O estado preparado do ingrediente não foi encontrado.
+RAW_READY,{item} listo: enviado a la sección de preparación.,{item} ready: sent to the preparation station.,{item} pronto: enviado à estação de preparo.
+ORDER_WRONG,¡No es lo que pidió!,That's not what they ordered!,Não foi isso que pediu!
+CUSTOMER_LEFT,¡Se fue!,They left!,Foi embora!
+ITEM_BANDEJA,Bandeja,Tray,Bandeja
+ITEM_CANGUIL,Canguil,Popcorn,Pipoca
+ITEM_CEBOLLA_CORTADA,Cebolla cortada,Chopped onion,Cebola cortada
+ITEM_CHIFLE,Chifle,Plantain chips,Chifle
+ITEM_ENCEBOLLADO,Encebollado,Encebollado,Encebollado
+ITEM_ALBACORA_DESMENUZADA,Albacora desmenuzada,Shredded tuna,Atum desfiado
+ITEM_YUCA_DESMENUZADA,Yuca desmenuzada,Shredded cassava,Mandioca desfiada
+ITEM_CEBOLLA_COLORADA,Cebolla colorada,Red onion,Cebola roxa
+ITEM_ALBACORA_COCIDA,Albacora cocida,Cooked tuna,Atum cozido
+ITEM_YUCA_COCIDA,Yuca cocida,Cooked cassava,Mandioca cozida
+ITEM_JUGO_NARANJA,Jugo de naranja,Orange juice,Suco de laranja
+ITEM_LIMON,Limón,Lime,Limão
+ITEM_LIQUIDO_SOPA,Líquido de sopa,Soup broth,Caldo da sopa
+ITEM_MAIZ_TOSTADO,Maíz tostado,Toasted corn,Milho torrado
+ITEM_NARANJA,Naranja,Orange,Laranja
+ITEM_PAN,Pan,Bread,Pão
+ITEM_PLATO,Plato,Plate,Prato
+ITEM_EXPRIMIDOR,Exprimidor,Juicer,Espremedor

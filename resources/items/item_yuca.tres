@@ -12,6 +12,6 @@ region = Rect2(1321, 162, 462, 211)
 
 [resource]
 script = ExtResource("1_item")
-name = "Yuca cocida"
+name = "ITEM_YUCA_COCIDA"
 icon = SubResource("AtlasTexture_y1yg1")
 next_data_state = ExtResource("3_next")

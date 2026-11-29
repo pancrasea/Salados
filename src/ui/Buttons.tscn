@@ -20,7 +20,7 @@ layout_mode = 2
 [node name="Button" type="Button" parent="HBoxContainer" unique_id=1481763600]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-text = "JUGAR"
+text = "MENU_PLAY"
 
 [connection signal="mouse_entered" from="HBoxContainer/Button" to="HBoxContainer" method="_on_button_mouse_entered"]
 [connection signal="mouse_exited" from="HBoxContainer/Button" to="HBoxContainer" method="_on_button_mouse_exited"]

@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_dato")
 id = &"cebolla_colorada"
-nombre_visible = "Cebolla colorada"
-resultado_visible = "Cebolla cortada"
+nombre_visible = "ITEM_CEBOLLA_COLORADA"
+resultado_visible = "ITEM_CEBOLLA_CORTADA"
 item_entrada = ExtResource("2_item")

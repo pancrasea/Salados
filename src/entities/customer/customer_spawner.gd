@@ -116,7 +116,7 @@ func spawn_customer() -> CustomerBase:
 ## Aviso flotante cuando un cliente se queda sin paciencia y se marcha.
 func _on_customer_patience_expired(customer: CustomerBase) -> void:
 	FloatingText.spawn(self, customer.position + Vector2(0.0, -150.0) \
-		, "¡Se fue!", Color(0.96, 0.45, 0.4), 20)
+		, tr("CUSTOMER_LEFT"), Color(0.96, 0.45, 0.4), 20)
 
 
 ## Removes a served or expired customer and closes the gap in the row.

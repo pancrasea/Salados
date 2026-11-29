@@ -82,18 +82,18 @@ func _go_to_side(side: int) -> void:
 
 
 func _on_station_changed(side: int) -> void:
-	seccion_actual.text = "SECCIÓN: %s" % _side_name(side)
+	seccion_actual.text = tr("NAV_SECTION").format({"section": _side_name(side)})
 
 
 ## Nombre visible de cada lado para la etiqueta de sección actual.
 func _side_name(side: int) -> String:
 	match side:
 		SIDE_FRONT:
-			return "PRINCIPAL"
+			return tr("NAV_FRONT")
 		SIDE_LEFT:
-			return "CORTE / DESMENUCE"
+			return tr("NAV_LEFT")
 		SIDE_RIGHT:
-			return "PREPARACIÓN"
+			return tr("NAV_RIGHT")
 		SIDE_BACK:
-			return "ATRÁS"
+			return tr("NAV_BACK")
 	return "DESCONOCIDA"

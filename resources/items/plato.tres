@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-name = "Plato"
+name = "ITEM_PLATO"
 item_id = "plato"
 icon = ExtResource("2")
 is_container = true

@@ -12,6 +12,6 @@ region = Rect2(800, 88, 394, 345)
 
 [resource]
 script = ExtResource("1_item")
-name = "Cebolla colorada"
+name = "ITEM_CEBOLLA_COLORADA"
 icon = SubResource("AtlasTexture_tu2vy")
 next_data_state = ExtResource("3_next")

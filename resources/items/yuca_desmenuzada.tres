@@ -11,6 +11,6 @@ region = Rect2(1453, 646, 232, 172)
 
 [resource]
 script = ExtResource("1")
-name = "Yuca desmenuzada"
+name = "ITEM_YUCA_DESMENUZADA"
 icon = SubResource("AtlasTexture_rtnu0")
 item_id = "yuca_desmenuzada"

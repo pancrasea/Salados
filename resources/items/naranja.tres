@@ -9,7 +9,7 @@ region = Rect2(323, 755, 114, 181)
 
 [resource]
 script = ExtResource("1_u200i")
-name = "Naranja"
+name = "ITEM_NARANJA"
 icon = SubResource("AtlasTexture_bsw1t")
 item_id = "naranja"
 metadata/_custom_type_script = "uid://3lbagxejrkv8"

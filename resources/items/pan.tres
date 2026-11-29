@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-name = "Pan"
+name = "ITEM_PAN"
 icon = ExtResource("2")
 price = 2
 item_id = "pan"

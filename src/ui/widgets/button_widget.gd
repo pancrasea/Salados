@@ -7,6 +7,29 @@ var tween : Tween
 
 func _ready() -> void:
 	icono.modulate.a = 0.0
+	_apply_localized_atlas()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_apply_localized_atlas()
+
+
+## Cambia ambos estados del botón al atlas del idioma actual.
+func _apply_localized_atlas() -> void:
+	var path := tr("MENU_WIDGET_ATLAS")
+	if not ResourceLoader.exists(path):
+		path = "res://assets/sprites/ui/buttons/botones_hd_es.png"
+	var atlas := load(path) as Texture2D
+	if atlas == null:
+		return
+	for property in ["texture_normal", "texture_hover"]:
+		var original := boton.get(property) as AtlasTexture
+		if original == null:
+			continue
+		var localized := original.duplicate() as AtlasTexture
+		localized.atlas = atlas
+		boton.set(property, localized)
 
 func _reset_tween():
 	if tween and tween.is_valid():

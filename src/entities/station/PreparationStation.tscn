@@ -74,7 +74,7 @@ offset_right = 472.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Preparación: líquido + ingredientes"
+text = "PREP_TITLE"
 
 [node name="ZonaOlla" type="ColorRect" parent="." unique_id=975833175]
 visible = false
@@ -94,7 +94,7 @@ offset_right = 212.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Olla (líquido)"
+text = "PREP_POT"
 
 [node name="MesaTrabajo" parent="." unique_id=1647676312 instance=ExtResource("13_mesa")]
 position = Vector2(1265, 781)
@@ -126,7 +126,7 @@ offset_right = 212.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Platos"
+text = "PREP_PLATES"
 
 [node name="Platos" type="Node2D" parent="." unique_id=752006757]
 position = Vector2(1440, 780)
@@ -156,7 +156,7 @@ offset_right = 312.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Ingredientes preparados"
+text = "PREP_INGREDIENTS"
 
 [node name="Ingredientes" type="Node2D" parent="." unique_id=1277474414]
 position = Vector2(626, 325)
@@ -191,7 +191,7 @@ offset_right = 172.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Basura"
+text = "PREP_TRASH"
 
 [node name="TrashBin" parent="." unique_id=1992756239 instance=ExtResource("4_trash")]
 position = Vector2(130, 1159)
@@ -212,7 +212,7 @@ offset_right = 292.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
 theme_override_font_sizes/font_size = 20
-text = "Despacho a clientes"
+text = "DISPATCH_TITLE"
 
 [node name="DispatchZone" parent="." unique_id=549202623 instance=ExtResource("3_dispatch")]
 position = Vector2(970, 998)

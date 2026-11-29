@@ -1,5 +1,6 @@
 class_name ItemData extends Resource
 
+## Nombre visible o clave del CSV de traducciones; la identidad estable es item_id.
 @export var name: String
 @export var icon: Texture2D
 @export var max_quantity: int = 10

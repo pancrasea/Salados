@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-name = "Líquido de sopa"
+name = "ITEM_LIQUIDO_SOPA"
 item_id = "liquido_sopa"
 icon = ExtResource("2")
 is_container = false

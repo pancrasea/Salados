@@ -18,7 +18,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.18, 0.22, 1)
 theme_override_font_sizes/font_size = 20
-text = "ZONA"
+text = "PROCESS_ZONE"
 horizontal_alignment = 1
 
 [node name="Instruccion" type="Label" parent="Contenido" unique_id=632706780]
@@ -26,7 +26,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.27, 0.33, 0.38, 1)
 theme_override_font_sizes/font_size = 14
-text = "Haz tres clics"
+text = "PROCESS_THREE_CLICKS"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -35,7 +35,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.24, 0.3, 1)
 theme_override_font_sizes/font_size = 22
-text = "Zona disponible"
+text = "PROCESS_AVAILABLE"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -118,6 +118,6 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.18, 0.32, 0.35, 1)
 theme_override_font_sizes/font_size = 16
-text = "Zona disponible"
+text = "PROCESS_AVAILABLE"
 horizontal_alignment = 1
 autowrap_mode = 3

@@ -9,7 +9,7 @@ region = Rect2(95, 103, 334, 218)
 
 [resource]
 script = ExtResource("1")
-name = "Limón"
+name = "ITEM_LIMON"
 icon = SubResource("AtlasTexture_wxak0")
 price = 1
 item_id = "limon"
