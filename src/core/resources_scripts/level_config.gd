@@ -18,7 +18,7 @@ class_name LevelConfig extends Resource
 ## Salinidad en puntos porcentuales. Al alcanzar el umbral se elige un efecto
 ## de la pool una sola vez por intento y permanece hasta terminar el día.
 @export_range(0.0, 100.0, 1.0) var initial_salinity: float = 10.0
-@export_range(0.0, 100.0, 1.0) var salinity_per_customer: float = 5.0
+@export_range(0.0, 100.0, 1.0) var salinity_per_customer: float = 10.0
 @export_range(0.0, 100.0, 1.0) var salinity_threshold: float = 60.0
 @export var salinity_effects: Array[LevelEffect] = []
 
