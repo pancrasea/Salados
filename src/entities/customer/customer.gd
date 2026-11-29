@@ -56,7 +56,7 @@ var world_card: Control = null
 ## se crea en runtime porque la escena no la define.
 @onready var order_extras_row: HBoxContainer = _create_order_extras_row()
 
-## Etiqueta con el precio del pedido, sobre el marco del icono. Se crea en
+## Etiqueta con la recompensa del cliente, sobre el marco del icono. Se crea en
 ## runtime porque la escena no la define.
 @onready var order_price_label: Label = _create_order_price_label()
 
@@ -218,16 +218,33 @@ func _rebuild_extras_row(extras: Array) -> void:
 func _update_patience_display() -> void:
 	patience_bar.value = patience_remaining
 	var patience_ratio := patience_remaining / patience_bar.max_value
+	_update_skin_by_patience(patience_ratio)
 	if patience_ratio > 0.6:
 		patience_fill_style.bg_color = Color("#57b66f")
 	elif patience_ratio > 0.3:
 		patience_fill_style.bg_color = Color("#e5ae4b")
 	else:
-		if customer_data.texture_alt != null:
-			var visual := get_node_or_null("Visual") as Sprite2D
-			if visual != null:
-				visual.texture = customer_data.texture_alt
 		patience_fill_style.bg_color = Color("#df5b52")
+
+
+## Elige la variante con el umbral más bajo que ya alcanzó el cliente.
+func _update_skin_by_patience(ratio: float) -> void:
+	if customer_data == null:
+		return
+	var visual := get_node_or_null("Visual") as Sprite2D
+	if visual == null:
+		return
+	var selected: Texture2D = customer_data.texture
+	var threshold := 2.0
+	for variant in customer_data.skin_variants:
+		if variant != null and variant.texture != null and ratio <= variant.at_or_below_ratio \
+		and variant.at_or_below_ratio < threshold:
+			selected = variant.texture
+			threshold = variant.at_or_below_ratio
+	if customer_data.skin_variants.is_empty() and customer_data.texture_alt != null and ratio <= 0.3:
+		selected = customer_data.texture_alt
+	if selected != null:
+		visual.texture = selected
 
 
 ## Selects only customers who are still waiting.

@@ -72,8 +72,14 @@ func play_music(music: MUSIC) -> void:
 	var setting: AudioSetting = MUSIC_DIC.get(music)
 	if not setting:
 		return
+	play_stream(setting.source, setting.volume_db)
 
-	music_player.stream = setting.source
-	music_player.volume_db = setting.volume_db
+
+## Música definida por LevelConfig; conserva el bus MUSIC.
+func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
+	if stream == null:
+		return
+	music_player.stream = stream
+	music_player.volume_db = volume_db
 	music_player.bus = "MUSIC"
 	music_player.play()

@@ -147,8 +147,9 @@ horizontal_alignment = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -56.0
-offset_bottom = 107.0
+offset_left = -320.0
+offset_right = -20.0
+offset_bottom = 155.0
 grow_horizontal = 0
 
 [node name="MoneyLabel" type="Label" parent="VBoxContainer" unique_id=1541481918]
@@ -156,12 +157,21 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "$20"
+horizontal_alignment = 2
 
 [node name="TimerLabel" type="Label" parent="VBoxContainer" unique_id=1929435829]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "5:00"
+horizontal_alignment = 2
+
+[node name="GoalLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
 
 [connection signal="pressed" from="HBoxContainer/PauseButton" to="." method="_on_pause_button_pressed"]
 [connection signal="gui_input" from="ObjectiveBanner" to="." method="_on_objective_banner_gui_input"]

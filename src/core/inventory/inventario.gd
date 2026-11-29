@@ -17,6 +17,8 @@ signal inventario_actualizado(item: ItemData, cantidad: int)
 
 ## clave -> int (cupo diario). Solo se guardan los ítems con límite.
 var _limites: Dictionary = {}
+## clave -> unidades iniciales al comenzar el día.
+var _iniciales: Dictionary = {}
 ## clave -> ItemData, para poder emitir la señal sin depender del llamador.
 var _items: Dictionary = {}
 ## clave -> int (unidades disponibles ahora).
@@ -26,16 +28,28 @@ var _cantidades: Dictionary = {}
 var max_por_item: int = 0
 
 
-## Define el cupo diario de un ítem. `limite <= 0` quita el límite.
-func configurar_limite(item: ItemData, limite: int) -> void:
+## Define cupo y stock inicial. `inicial = -1` inicia lleno; `limite <= 0`
+## quita el cupo del ítem.
+func configurar_limite(item: ItemData, limite: int, inicial: int = -1) -> void:
 	var clave := _clave_de(item)
 	if clave == "":
 		return
 	_items[clave] = item
 	if limite > 0:
 		_limites[clave] = limite
+		_iniciales[clave] = clampi(inicial if inicial >= 0 else limite, 0, limite)
 	else:
 		_limites.erase(clave)
+		_iniciales.erase(clave)
+
+
+## Limpia la configuración del nivel anterior antes de aplicar nuevos cupos.
+func limpiar_limites() -> void:
+	_limites.clear()
+	_iniciales.clear()
+	_cantidades.clear()
+	_items.clear()
+	inventario_actualizado.emit(null, 0)
 
 
 ## Registra unidades disponibles. Devuelve la cantidad resultante. Si
@@ -107,8 +121,24 @@ func total() -> int:
 func reset_dia() -> void:
 	_cantidades.clear()
 	for clave in _limites:
-		_cantidades[clave] = int(_limites[clave])
-		inventario_actualizado.emit(_items.get(clave), int(_limites[clave]))
+		_cantidades[clave] = int(_iniciales.get(clave, _limites[clave]))
+		inventario_actualizado.emit(_items.get(clave), int(_cantidades[clave]))
+
+
+## Restaura exactamente una cantidad guardada, incluso cuando es cero.
+func establecer_cantidad(item: ItemData, cantidad: int) -> void:
+	var clave := _clave_de(item)
+	if clave == "":
+		return
+	_items[clave] = item
+	var total := maxi(cantidad, 0)
+	if max_por_item > 0:
+		total = mini(total, max_por_item)
+	if total == 0:
+		_cantidades.erase(clave)
+	else:
+		_cantidades[clave] = total
+	inventario_actualizado.emit(item, total)
 
 
 ## Vacía todo el inventario (p. ej. los preparados al empezar un día).

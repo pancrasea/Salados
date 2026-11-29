@@ -29,7 +29,7 @@ func can_receive_ingredient(item: ItemData) -> bool:
 			return false
 	return true
 
-## Consume un ingrediente válido soltado en AssemblyArea; cada tipo cuenta una vez.
+## Consume un ingrediente válido por clic o drop; cada tipo cuenta una vez.
 func recibir_ingrediente(item: ItemData) -> bool:
 	if not can_receive_ingredient(item):
 		return false

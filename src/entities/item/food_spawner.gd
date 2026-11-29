@@ -1,6 +1,6 @@
 class_name FoodSpawner extends Node2D
 
-## Repone alimentos arrastrables en una zona fija.
+## Repone alimentos interactivos en una zona fija; algunas fuentes usan clic.
 ## Cada ItemData de `foods` ocupa `slots_per_item` slots. Con `slots_per_item`
 ## en 1 y `horizontal_groups` desactivado se comporta como una columna clásica
 ## (un slot por alimento). Con `horizontal_groups` activo, los slots de un
@@ -58,6 +58,9 @@ signal food_spawned(food: ItemData, item: BaseItem)
 enum StockSource { INFINITE, PREPARADOS, MATERIA_PRIMA }
 
 @export var stock_source: StockSource = StockSource.INFINITE
+## Envía al hacer clic un ítem a la estación padre; no inicia arrastre.
+## Se usa solo en las fuentes de corte y preparación.
+@export var click_to_station: bool = false
 
 var _slot_timers: Array[Timer] = []
 var _slot_instances: Array[BaseItem] = []
@@ -174,6 +177,8 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 		push_error("FoodSpawner.item_scene debe heredar de BaseItem.")
 		return
 	item.data = food
+	if click_to_station:
+		item.click_receiver = get_parent()
 	item.scale = item_scale
 	item.position = _slot_position(flat_index)
 	add_child(item)

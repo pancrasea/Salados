@@ -9,4 +9,5 @@ script = ExtResource("1_6m03o")
 texture = ExtResource("2_3p87r")
 texture_alt = ExtResource("3_e5sul")
 scale = Vector2(0.37, 0.37)
+reward = 10
 metadata/_custom_type_script = "uid://yvcolwcuf4a0"

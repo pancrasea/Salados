@@ -1,0 +1,27 @@
+class_name LevelConfig extends Resource
+
+## Datos de un nivel. Los cuatro PackedScene permiten sustituir la estación
+## completa (fondo, decoraciones y colisiones) sin cambiar GameManager. Las
+## escenas de atrás y corte deben conservar BackStation y CorteDesmenuce;
+## la principal debe conservar el nodo CustomerSpawner.
+@export var level_id: String = ""
+@export var title_key: String = ""
+@export var money_goal: int = 50
+@export var balance: RunBalance
+@export var front_station: PackedScene
+@export var left_station: PackedScene
+@export var right_station: PackedScene
+@export var back_station: PackedScene
+@export var ui_scene: PackedScene
+@export var music: AudioStream
+
+## Clientes y pedidos disponibles durante este nivel.
+@export var customer_pool: Array[CustomerData] = []
+@export var order_base: ItemData
+@export var standalone_pool: Array[ItemData] = []
+@export_range(0.0, 1.0, 0.05) var standalone_chance: float = 0.2
+@export var extras_pool: Array[ItemData] = []
+## 1 conserva la distribución actual; niveles iniciales pueden pedir menos extras.
+@export_range(0.0, 1.0, 0.05) var extras_chance: float = 1.0
+@export_range(0, 5, 1) var min_extras: int = 0
+@export_range(0, 5, 1) var max_extras: int = 3

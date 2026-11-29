@@ -1,0 +1,56 @@
+extends Control
+
+## Construye las tarjetas desde LevelCatalog; no conoce niveles concretos.
+func _ready() -> void:
+	var background := ColorRect.new()
+	background.color = Color(0.05, 0.07, 0.08)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var column := VBoxContainer.new()
+	column.custom_minimum_size = Vector2(520, 0)
+	column.add_theme_constant_override("separation", 22)
+	center.add_child(column)
+
+	var title := Label.new()
+	title.text = tr("LEVEL_SELECT_TITLE")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 42)
+	column.add_child(title)
+
+	var bank := Label.new()
+	bank.text = tr("LEVEL_BANK").format({"amount": GameManager.bank_money})
+	bank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bank.add_theme_font_size_override("font_size", 26)
+	column.add_child(bank)
+
+	for level in GameManager.get_levels():
+		var button := Button.new()
+		var status := tr("LEVEL_NEW")
+		if not GameManager.get_checkpoint(level.level_id).is_empty():
+			status = tr("LEVEL_RESUME")
+		elif GameManager.completed_levels.get(level.level_id, false):
+			status = tr("LEVEL_COMPLETED")
+		button.text = tr("LEVEL_CARD").format({
+			"name": tr(level.title_key), "goal": level.money_goal,
+			"seconds": int(level.balance.day_duration) if level.balance != null else 120,
+			"status": status,
+		})
+		button.custom_minimum_size = Vector2(0, 86)
+		button.add_theme_font_size_override("font_size", 22)
+		button.pressed.connect(_choose_level.bind(level))
+		column.add_child(button)
+
+	var back := Button.new()
+	back.text = tr("LEVEL_BACK")
+	back.pressed.connect(GameManager.go_to_menu)
+	column.add_child(back)
+
+
+## Selecciona primero los datos; Main realiza la transición negra.
+func _choose_level(level: LevelConfig) -> void:
+	GameManager.select_level(level)
+	GameManager.go_to_game()

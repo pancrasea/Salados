@@ -84,6 +84,7 @@ show_name_labels = false
 click_area_visual_factor = 1.25
 click_area_width_factor = 1.3
 stock_source = 2
+click_to_station = true
 
 [node name="DropArea" type="Area2D" parent="." unique_id=830420208]
 position = Vector2(960, 445)

@@ -39,6 +39,7 @@ stretch_mode = 6
 [node name="Olla" parent="." unique_id=855834328 instance=ExtResource("2_pot")]
 position = Vector2(1388, 397)
 scale = Vector2(3, 3)
+click_to_station = true
 
 [node name="Fondo2" type="TextureRect" parent="." unique_id=2043830741]
 anchors_preset = 8
@@ -172,6 +173,7 @@ slots_per_item = 3
 horizontal_groups = true
 row_spacing = 250.0
 stock_source = 1
+click_to_station = true
 
 [node name="ZonaBasura" type="ColorRect" parent="." unique_id=1410996426]
 visible = false

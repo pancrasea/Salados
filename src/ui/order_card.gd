@@ -1,7 +1,7 @@
 extends PanelContainer
 ## Tarjeta de pedido para el HUD.
 ## Muestra la orden de un cliente: número de orden, icono del plato base,
-## badges de extras, barra de paciencia y precio.
+## badges de extras, barra de paciencia y recompensa del cliente.
 ## Se actualiza via `setup(customer, index)` después de add_child.
 
 ## Referencia al cliente que representa esta tarjeta.
@@ -57,8 +57,8 @@ func setup(customer: CustomerBase, index: int) -> void:
 	_rebuild_extras(customer.order.extras if customer.order != null else [])
 
 	# ── Precio ──────────────────────────────────────────────────────────────
-	if customer.order != null:
-		_price_label.text = "$%d" % customer.order.price()
+	if customer.customer_data != null:
+		_price_label.text = "$%d" % customer.customer_data.reward
 		_price_label.show()
 	else:
 		_price_label.hide()

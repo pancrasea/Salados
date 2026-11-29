@@ -10,4 +10,5 @@ display_name = "Omelec"
 texture = ExtResource("3_330y3")
 texture_alt = ExtResource("2_kdrpk")
 scale = Vector2(0.3, 0.3)
+reward = 10
 metadata/_custom_type_script = "uid://yvcolwcuf4a0"

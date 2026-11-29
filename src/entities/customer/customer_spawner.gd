@@ -126,34 +126,15 @@ func _on_customer_finished(customer: CustomerBase) -> void:
 	customer.queue_free()
 
 
-## Paga al jugador cuando un cliente queda satisfecho.
-## El pago base es el valor del pedido (OrderData.price, precio por ítem) o,
-## en modo clásico sin pedido, CustomerData.reward.
-## El pago escalonado depende del ratio de paciencia en el momento de ser servido:
-##   > 0.66  → 100 % del pago (cliente recién esperando)
-##   > 0.33  →  80 % del pago (llegando a la mitad)
-##   <= 0.33 →  50 % del pago (a punto de irse)
-## Encima se aplica tip_percent como porcentaje adicional fijo del arquetipo.
+## Paga exactamente la recompensa definida por el arquetipo del cliente.
+## La paciencia y la composición del pedido no alteran el pago.
 func _on_customer_served(customer: CustomerBase) -> void:
 	if customer.customer_data == null:
 		return
-	var base_value: int = customer.order.price() if customer.order != null \
-		else customer.customer_data.reward
-	var tip: int = int(base_value * customer.customer_data.tip_percent / 100.0)
-	var total: int = base_value + tip
-
-	var ratio := customer.patience_ratio_at_serve
-	var multiplier: float
-	if ratio > 0.66:
-		multiplier = 1.0    # tramo 1: paciencia alta → pago completo
-	elif ratio > 0.33:
-		multiplier = 0.8    # tramo 2: paciencia media → 80 %
-	else:
-		multiplier = 0.5    # tramo 3: paciencia baja → 50 %
 
 	var gm := _game_manager()
 	if gm != null:
-		var pago: int = int(total * multiplier)
+		var pago: int = customer.customer_data.reward
 		gm.call("add_money", pago)
 		# Feedback flotante del pago sobre el cliente atendido.
 		FloatingText.spawn(self, customer.position + Vector2(0.0, -150.0) \

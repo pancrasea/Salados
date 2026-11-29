@@ -6,9 +6,8 @@ class_name RunBalance
 ## (ritmo de clientes, paciencia). Los cupos de materia prima viven en
 ## `stock_limits`; los precios de venta, en `ItemData.price`.
 ##
-## `GameManager` carga `resources/config/balance_default.tres` en `_ready()` y
-## lo expone como `balance`. Si el recurso falta, GameManager usa sus constantes
-## de respaldo para no romper arranques headless.
+## Cada LevelConfig puede elegir un RunBalance distinto. GameManager usa
+## `resources/config/balance_default.tres` cuando no hay uno asignado.
 
 @export_group("Economía")
 ## Saldo inicial del jugador al empezar cada día.
@@ -34,8 +33,8 @@ class_name RunBalance
 @export_range(1.0, 300.0, 1.0) var default_patience: float = 30.0
 
 @export_group("Interfaz")
-## Ingredientes preparados que el HUD muestra con su stock restante (los
-## crudos salen de `stock_limits`). Solo afecta a la información en pantalla.
+## Ingredientes preparados que el HUD puede listar y cuyo stock se guarda en
+## checkpoints. Incluye aquí todos los preparados que use este nivel.
 @export var preparados_catalogo: Array[ItemData] = []
 ## Platos/productos finales cuyo precio lista el HUD. Solo afecta a la UI.
 @export var platos_catalogo: Array[ItemData] = []

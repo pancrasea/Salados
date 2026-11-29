@@ -13,6 +13,9 @@ var collected_ingredients: Array[ItemData] = []
 ## Productos de un combo que viajan juntos y definen su clave de entrega.
 var bundled_ingredients: Array[ItemData] = []
 var initial_position: Vector2 = Vector2.ZERO
+## Estación que recibe este ítem con un clic. Solo las fuentes configuradas
+## lo asignan; los demás BaseItem conservan el arrastre habitual.
+var click_receiver: Node = null
 static var current_item_dragging: BaseItem = null
 
 @onready var sprite_2d: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
@@ -133,6 +136,16 @@ func _exit_tree() -> void:
 
 func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if click_receiver != null:
+			if event.is_pressed() and not is_queued_for_deletion() and BaseItem.current_item_dragging == null:
+				var accepted := false
+				if click_receiver is CorteDesmenuce:
+					accepted = (click_receiver as CorteDesmenuce).recibir_item(data)
+				elif click_receiver is PreparationStation:
+					accepted = (click_receiver as PreparationStation).recibir_ingrediente(data)
+				if accepted:
+					queue_free()
+			return
 		if event.is_pressed():
 			if BaseItem.current_item_dragging == null or BaseItem.current_item_dragging == self:
 				BaseItem.current_item_dragging = self

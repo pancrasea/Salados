@@ -9,9 +9,21 @@ var main: Control = null
 ## Ruta del recurso de equilibrio de partida. Se carga por ruta (no preload)
 ## para evitar ciclos de importación y permitir editar el .tres sin recompilar.
 const BALANCE_PATH: String = "res://resources/config/balance_default.tres"
+const LEVEL_CATALOG_PATH: String = "res://resources/config/levels/catalog.tres"
+const PROGRESS_PATH: String = "user://level_progress.cfg"
 
-## Datos de equilibrio de la partida (dinero, renta, jornada, cupos, clientes).
-## Si el recurso falta, se usan las constantes de respaldo del archivo.
+## Catálogo editable, nivel activo y progreso persistente entre sesiones.
+var level_catalog: LevelCatalog
+var selected_level: LevelConfig
+var bank_money: int = 0
+var completed_levels: Dictionary = {}
+var best_earnings: Dictionary = {}
+## Único intento pendiente; incluye level_id para retomarlo desde Play.
+var _active_checkpoint: Dictionary = {}
+var _attempt_active: bool = false
+var _autosave_elapsed: float = 0.0
+
+## Balance del nivel seleccionado; usa balance_default.tres como respaldo.
 var balance: RunBalance = null
 
 ## Almacén persistente de ingredientes preparados (Sección 2 -> Sección 3).
@@ -22,6 +34,8 @@ var materia_prima: Inventario = null
 
 
 func _ready() -> void:
+	level_catalog = load(LEVEL_CATALOG_PATH) as LevelCatalog
+	_load_progress()
 	balance = load(BALANCE_PATH) as RunBalance
 	warehouse = AlmacenPreparados.new()
 	warehouse.name = "AlmacenPreparados"
@@ -29,10 +43,139 @@ func _ready() -> void:
 	materia_prima = Inventario.new()
 	materia_prima.name = "MateriaPrima"
 	add_child(materia_prima)
+	_apply_stock_limits()
+
+
+## Cambia la configuración antes de crear estaciones y clientes.
+func select_level(level: LevelConfig) -> void:
+	if level == null or level.level_id == "":
+		return
+	if not _active_checkpoint.is_empty() and _active_checkpoint.get("level_id", "") != level.level_id:
+		_active_checkpoint.clear()
+		_save_progress()
+	selected_level = level
+	if level.balance != null:
+		balance = level.balance
+	else:
+		balance = load(BALANCE_PATH) as RunBalance
+	_apply_stock_limits()
+
+
+## Aplica el cupo y stock inicial del balance elegido.
+func _apply_stock_limits() -> void:
+	if materia_prima == null:
+		return
+	materia_prima.limpiar_limites()
+	if balance == null:
+		return
+	for limite in balance.stock_limits:
+		if limite != null:
+			materia_prima.configurar_limite(limite.item, limite.daily_limit, limite.initial_quantity)
+
+
+## Datos para el selector; el catálogo decide cuántos niveles existen.
+func get_levels() -> Array[LevelConfig]:
+	if level_catalog == null:
+		var empty: Array[LevelConfig] = []
+		return empty
+	return level_catalog.levels
+
+
+## Devuelve el único intento guardado si corresponde al nivel solicitado.
+func get_checkpoint(level_id: String) -> Dictionary:
+	return _active_checkpoint if _active_checkpoint.get("level_id", "") == level_id else {}
+
+
+## Nivel al que vuelve Play cuando hay un intento pendiente.
+func get_resume_level() -> LevelConfig:
+	var level_id := str(_active_checkpoint.get("level_id", ""))
+	if level_id == "":
+		return null
+	for level in get_levels():
+		if level != null and level.level_id == level_id:
+			return level
+	return null
+
+
+## Guarda banco, niveles completados, récords y el intento activo en user://.
+func _save_progress() -> void:
+	var file := ConfigFile.new()
+	file.set_value("progress", "bank_money", bank_money)
+	file.set_value("progress", "completed_levels", completed_levels)
+	file.set_value("progress", "best_earnings", best_earnings)
+	file.set_value("progress", "active_checkpoint", _active_checkpoint)
+	if file.save(PROGRESS_PATH) != OK:
+		push_warning("No se pudo guardar el progreso de niveles.")
+
+
+func _load_progress() -> void:
+	var file := ConfigFile.new()
+	if file.load(PROGRESS_PATH) != OK:
+		return
+	bank_money = int(file.get_value("progress", "bank_money", 0))
+	completed_levels = file.get_value("progress", "completed_levels", {})
+	best_earnings = file.get_value("progress", "best_earnings", {})
+	_active_checkpoint = file.get_value("progress", "active_checkpoint", {})
+	# Migración de partidas creadas con el guardado anterior por nivel.
+	if _active_checkpoint.is_empty():
+		var old_checkpoints: Dictionary = file.get_value("progress", "checkpoints", {})
+		for level_id in old_checkpoints:
+			_active_checkpoint = old_checkpoints[level_id].duplicate()
+			_active_checkpoint["level_id"] = str(level_id)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_checkpoint()
+
+
+## Conserva tiempo, dinero, stock y jarra del intento activo.
+func save_checkpoint() -> void:
+	if not _attempt_active or selected_level == null:
+		return
+	var raw_stock := {}
+	var prepared_stock := {}
 	if balance != null:
-		for limite in balance.stock_limits:
-			if limite != null:
-				materia_prima.configurar_limite(limite.item, limite.daily_limit)
+		for entry in balance.stock_limits:
+			if entry != null and entry.item != null:
+				raw_stock[entry.item.item_id] = materia_prima.cantidad_de(entry.item)
+		for item in balance.preparados_catalogo:
+			if item != null:
+				prepared_stock[item.item_id] = warehouse.cantidad_de(item)
+	var jars_used := 0
+	var back := get_station(Side.BACK) as BackStation
+	if back != null:
+		jars_used = back.jugos_producidos
+	_active_checkpoint = {
+		"level_id": selected_level.level_id,
+		"elapsed": _day_elapsed,
+		"money": money,
+		"earnings": day_earnings,
+		"raw": raw_stock,
+		"prepared": prepared_stock,
+		"jars_used": jars_used,
+	}
+	_save_progress()
+
+
+func _restore_checkpoint(checkpoint: Dictionary) -> void:
+	_day_elapsed = clampf(float(checkpoint.get("elapsed", 0.0)), 0.0, _day_duration() - 0.1)
+	money = int(checkpoint.get("money", _starting_money()))
+	day_earnings = int(checkpoint.get("earnings", 0))
+	money_changed.emit(money)
+	var raw: Dictionary = checkpoint.get("raw", {})
+	var prepared: Dictionary = checkpoint.get("prepared", {})
+	if balance != null:
+		for entry in balance.stock_limits:
+			if entry != null and entry.item != null:
+				materia_prima.establecer_cantidad(entry.item, int(raw.get(entry.item.item_id, 0)))
+		for item in balance.preparados_catalogo:
+			if item != null:
+				warehouse.establecer_cantidad(item, int(prepared.get(item.item_id, 0)))
+	var back := get_station(Side.BACK) as BackStation
+	if back != null:
+		back.jugos_producidos = clampi(int(checkpoint.get("jars_used", 0)), 0, BackStation.MAX_JUGOS)
+		back.exprimidor.actualizar_nivel(BackStation.MAX_JUGOS - back.jugos_producidos)
 
 
 # =========================================================
@@ -117,6 +260,14 @@ func start_day(deferred: bool = false) -> void:
 	if materia_prima != null:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
+	_attempt_active = true
+	_autosave_elapsed = 0.0
+	if selected_level != null:
+		var checkpoint := get_checkpoint(selected_level.level_id)
+		if not checkpoint.is_empty():
+			_restore_checkpoint(checkpoint)
+	# Actualiza el HUD antes del banner, tanto en partida nueva como retomada.
+	day_tick.emit(maxf(_day_duration() - _day_elapsed, 0.0))
 	day_running = false   # se activa en resume_day()
 
 	if _day_timer == null:
@@ -126,8 +277,7 @@ func start_day(deferred: bool = false) -> void:
 		add_child(_day_timer)
 
 	if not deferred:
-		day_running = true
-		_day_timer.start(_day_duration())
+		resume_day()
 
 ## Para el temporizador (sin resetear el tiempo transcurrido).
 func stop_day() -> void:
@@ -140,6 +290,7 @@ func stop_day() -> void:
 ## Lo llama `main.gd` al recibir `day_ended`.
 func end_day() -> Dictionary:
 	stop_day()
+	_attempt_active = false
 	var rent := _rent_cost()
 	var debt := maxi(rent - money, 0)
 	money -= rent
@@ -150,6 +301,19 @@ func end_day() -> Dictionary:
 		"balance": money,
 		"debt": debt,
 	}
+	if selected_level != null:
+		var level_id := selected_level.level_id
+		var won := day_earnings >= selected_level.money_goal
+		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
+		if won:
+			completed_levels[level_id] = true
+			# El banco recibe solo ganancias netas de niveles superados.
+			bank_money += maxi(day_earnings - rent, 0)
+		_active_checkpoint.clear()
+		last_settlement["won"] = won
+		last_settlement["goal"] = selected_level.money_goal
+		last_settlement["bank"] = bank_money
+		_save_progress()
 	day_settled.emit(day_earnings, rent, money)
 	return last_settlement
 
@@ -168,6 +332,10 @@ func _process(delta: float) -> void:
 	if not day_running:
 		return
 	_day_elapsed += delta
+	_autosave_elapsed += delta
+	if _autosave_elapsed >= 5.0:
+		_autosave_elapsed = 0.0
+		save_checkpoint()
 	var remaining := maxf(_day_duration() - _day_elapsed, 0.0)
 	day_tick.emit(remaining)
 
@@ -182,12 +350,46 @@ func _on_day_timer_timeout() -> void:
 
 func go_to_game() -> void:
 	if is_instance_valid(main):
+		if selected_level == null and not get_levels().is_empty():
+			select_level(get_levels()[0])
 		main.start_game()
+
+
+## Play continúa el único intento pendiente; sin intento abre el selector.
+func go_to_level_select() -> void:
+	if is_instance_valid(main):
+		var resume_level := get_resume_level()
+		if resume_level != null:
+			select_level(resume_level)
+			main.start_game()
+		else:
+			main.show_level_select()
 
 func go_to_menu() -> void:
 	if is_instance_valid(main):
+		save_checkpoint()
+		_attempt_active = false
 		main.return_to_menu()
 		AudioManager.play_music(AudioManager.MUSIC.MAIN_THEME)
+
+
+## Inyecta en el spawner el reparto de clientes y pedidos del nivel elegido.
+## Se llama antes de generar el primer cliente, después de instanciar la escena.
+func configure_customers(spawner: CustomerSpawner) -> void:
+	if selected_level == null or spawner == null:
+		return
+	if not selected_level.customer_pool.is_empty():
+		spawner.customer_data_pool = selected_level.customer_pool.duplicate()
+	var generator := spawner.order_generator
+	if generator == null:
+		return
+	generator.base_item = selected_level.order_base
+	generator.standalone_pool = selected_level.standalone_pool.duplicate()
+	generator.standalone_chance = selected_level.standalone_chance
+	generator.extras_pool = selected_level.extras_pool.duplicate()
+	generator.extras_chance = selected_level.extras_chance
+	generator.min_extras = selected_level.min_extras
+	generator.max_extras = selected_level.max_extras
 
 
 # =========================================================
@@ -208,10 +410,23 @@ var _current_side: int = Side.FRONT
 
 @export var slide_duration: float = 0.35
 var _is_animating: bool = false
+var _station_generation: int = 0
 
 func setup_stations(stations: Dictionary) -> void:
+	_station_generation += 1
+	_is_animating = false
 	_stations = stations
 	show_side(Side.FRONT)
+
+
+## Olvida las estaciones al salir de la partida. Una transición pendiente
+## comprobará que su destino siga registrado antes de tocarlo.
+func teardown_stations() -> void:
+	_station_generation += 1
+	_stations.clear()
+	current_station = null
+	_current_side = Side.FRONT
+	_is_animating = false
 
 ## Estación visible actual (un valor de `Side`).
 func current_side() -> int:
@@ -291,6 +506,7 @@ func _transition_to(next_side: int) -> void:
 		return
 
 	_is_animating = true
+	var generation := _station_generation
 
 	if is_instance_valid(current_st):
 		_set_interaction_enabled(current_st, false)
@@ -323,6 +539,14 @@ func _transition_to(next_side: int) -> void:
 	tween.tween_property(next_st, "position", Vector2.ZERO, slide_duration)
 
 	await tween.finished
+	# Al volver al menú, Main libera las estaciones mientras este await espera.
+	# También puede haberse iniciado otra partida con un diccionario nuevo.
+	if generation != _station_generation:
+		return
+	if not is_instance_valid(next_st) or next_st.is_queued_for_deletion() \
+	or _stations.get(next_side, null) != next_st:
+		_is_animating = false
+		return
 
 	if is_instance_valid(current_st):
 		current_st.hide()

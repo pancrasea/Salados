@@ -50,7 +50,7 @@ func _input(event: InputEvent) -> void:
 		zona_central.procesar_click()
 		_refrescar_puntos()
 
-## BaseItem llama recibir_item al soltarse sobre el Area2D DropArea.
+## BaseItem llama recibir_item al pulsar en la fuente o al soltar en DropArea.
 func recibir_item(item: ItemData) -> bool:
 	if item == null or item.next_data_state == null:
 		return false
@@ -69,7 +69,7 @@ func recibir_item(item: ItemData) -> bool:
 		mensaje.text = tr("RAW_NO_SPACE")
 		return false
 
-	# BaseItem consume el nodo arrastrable; cada espacio conserva su ItemData.
+	# BaseItem consume el nodo aceptado; cada espacio conserva su ItemData.
 	zona_central.empezar(dato)
 	_sincronizar_entrada_activa()
 	_refrescar_puntos()

@@ -6,6 +6,7 @@ extends Control
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
+const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 
@@ -14,6 +15,8 @@ const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn
 const LEFT_STATION_SCENE  = preload("res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn")
 const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStation.tscn")
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
+var _level_ui: Node = null
+var _starting_level: bool = false
 
 func _ready() -> void:
 	GameManager.main = self
@@ -30,8 +33,28 @@ func change_screen(scene: PackedScene) -> void:
 	scene_layer.add_child(scene.instantiate())
 
 
+## Muestra el catálogo cuando Play no tiene un intento pendiente.
+func show_level_select() -> void:
+	change_screen(LEVEL_SELECT_SCENE)
+
+
 # Inicia el juego: instancia las 4 estaciones en SceneLayer y las registra en GameManager
 func start_game() -> void:
+	if _starting_level:
+		return
+	_starting_level = true
+	var transition := CanvasLayer.new()
+	transition.layer = 100
+	add_child(transition)
+	var curtain := ColorRect.new()
+	curtain.color = Color(0, 0, 0, 0)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
+	transition.add_child(curtain)
+	var fade_in := create_tween()
+	fade_in.tween_property(curtain, "color:a", 1.0, 0.25)
+	await fade_in.finished
+	var level: LevelConfig = GameManager.selected_level
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.queue_free()
@@ -39,10 +62,10 @@ func start_game() -> void:
 	var stations: Dictionary = {}
 
 	var configs: Array = [
-		[GameManager.Side.FRONT, MAIN_STATION_SCENE],
-		[GameManager.Side.LEFT,  LEFT_STATION_SCENE],
-		[GameManager.Side.RIGHT, RIGHT_STATION_SCENE],
-		[GameManager.Side.BACK,  BACK_STATION_SCENE],
+		[GameManager.Side.FRONT, level.front_station if level != null and level.front_station != null else MAIN_STATION_SCENE],
+		[GameManager.Side.LEFT,  level.left_station if level != null and level.left_station != null else LEFT_STATION_SCENE],
+		[GameManager.Side.RIGHT, level.right_station if level != null and level.right_station != null else RIGHT_STATION_SCENE],
+		[GameManager.Side.BACK,  level.back_station if level != null and level.back_station != null else BACK_STATION_SCENE],
 	]
 
 	for cfg in configs:
@@ -65,22 +88,54 @@ func start_game() -> void:
 	if main_station != null:
 		var spawner := main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
 		if spawner != null:
+			GameManager.configure_customers(spawner)
 			hud.call("register_spawner", spawner)
+	if is_instance_valid(_level_ui):
+		_level_ui.queue_free()
+	if level != null and level.ui_scene != null:
+		_level_ui = level.ui_scene.instantiate()
+		add_child(_level_ui)
+	if level != null and level.music != null:
+		AudioManager.play_stream(level.music)
+	else:
+		AudioManager.play_music(AudioManager.MUSIC.GAME_TRACK)
 	# start_day diferido: el timer y el spawner arrancan al cerrar el banner.
 	GameManager.start_day(true)
-	GameManager.day_ended.connect(_on_day_ended, CONNECT_ONE_SHOT)
+	if not GameManager.day_ended.is_connected(_on_day_ended):
+		GameManager.day_ended.connect(_on_day_ended, CONNECT_ONE_SHOT)
 	get_tree().paused = false
 	mouse_interaction.show()
 	hud.show()
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
-	hud.call("show_objective_banner")
+	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
+	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
+	if banner != null:
+		banner.hide()
 	var hud_typed := hud as Node
-	hud_typed.connect("objective_banner_closed", _on_objective_banner_closed, CONNECT_ONE_SHOT)
+	if not resuming:
+		hud_typed.connect("objective_banner_closed", _on_objective_banner_closed, CONNECT_ONE_SHOT)
+		hud.call("show_objective_banner")
+	var fade_out := create_tween()
+	fade_out.tween_property(curtain, "color:a", 0.0, 0.25)
+	await fade_out.finished
+	transition.queue_free()
+	_starting_level = false
+	if resuming:
+		_on_objective_banner_closed()
 
 
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
 	GameManager.stop_day()
+	GameManager.teardown_stations()
+	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
+	if banner != null:
+		banner.hide()
+	if hud.is_connected("objective_banner_closed", _on_objective_banner_closed):
+		hud.disconnect("objective_banner_closed", _on_objective_banner_closed)
+	if is_instance_valid(_level_ui):
+		_level_ui.queue_free()
+	_level_ui = null
 	get_tree().paused = false
 	mouse_interaction.hide()
 	hud.hide()
@@ -90,6 +145,7 @@ func return_to_menu() -> void:
 # Llamado desde menu_pause cuando se pausa el juego
 func on_game_paused() -> void:
 	GameManager.stop_day()
+	GameManager.save_checkpoint()
 
 
 # Llamado desde menu_pause cuando se reanuda el juego

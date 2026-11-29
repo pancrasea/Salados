@@ -9,6 +9,9 @@ class_name CustomerData
 ## Sprite que se muestra en el Visual del cliente. Si es null se conserva
 ## la textura que tenga la escena como fallback.
 @export var texture: Texture2D
+## Etapas opcionales de apariencia por paciencia; prevalecen sobre texture_alt.
+@export var skin_variants: Array[CustomerSkinVariant] = []
+## Compatibilidad con los arquetipos actuales: cambia de textura al 30 %.
 @export var texture_alt: Texture2D
 @export var scale: Vector2 = Vector2.ZERO
 ## Paciencia en segundos. 0 = usar `RunBalance.default_patience` (valor central
@@ -17,8 +20,7 @@ class_name CustomerData
 ## Item definition that must be delivered to satisfy this order.
 ## Solo se usa en modo clásico (sin OrderData); en la demo se ignora.
 @export var requested_item: ItemData
-## Pago base cuando el cliente es atendido a tiempo (paciencia alta).
+## Pago fijo por atender a este arquetipo; no se aplica un multiplicador.
 @export_range(0, 100000, 1) var reward: int = 10
-## Porcentaje adicional sobre el pago base (propina fija por arquetipo).
-## El multiplicador de paciencia se aplica encima de este total.
+## Campo legado reservado; el pago actual usa reward sin multiplicadores.
 @export_range(0.0, 100.0, 0.5) var tip_percent: float = 0.0

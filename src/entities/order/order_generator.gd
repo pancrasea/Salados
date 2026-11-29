@@ -12,6 +12,9 @@ class_name OrderGenerator extends Node
 @export_range(0.0, 1.0, 0.05) var standalone_chance: float = 0.20
 ## Pool de agregados posibles para el encebollado.
 @export var extras_pool: Array[ItemData] = []
+## Probabilidad de sortear agregados para un plato base; 1 conserva la
+## distribución original de 0 a max_extras.
+@export_range(0.0, 1.0, 0.05) var extras_chance: float = 1.0
 ## Cantidad máxima de agregados por pedido.
 @export_range(0, 5, 1) var max_extras: int = 3
 ## Cantidad mínima de agregados por pedido.
@@ -27,6 +30,8 @@ func generate() -> OrderData:
 		return order
 	order.base = base_item
 	if extras_pool.is_empty() or max_extras <= 0:
+		return order
+	if extras_chance < 1.0 and randf() >= extras_chance:
 		return order
 
 	var pool := extras_pool.duplicate()

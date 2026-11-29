@@ -22,6 +22,7 @@ const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
 
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
+@onready var goal_label: Label = %GoalLabel
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var hint_label: Label = $HintLabel
@@ -67,6 +68,17 @@ func _connect_inventarios() -> void:
 
 func _on_money_changed(new_amount: int) -> void:
 	money_label.text = "$%d" % new_amount
+	_update_goal()
+
+
+## Muestra ganancias de este intento frente a la meta del nivel activo.
+func _update_goal() -> void:
+	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
+	goal_label.visible = level != null
+	if level != null:
+		goal_label.text = tr("LEVEL_GOAL_PROGRESS").format({
+			"earned": int(_game_manager.get("day_earnings")), "goal": level.money_goal
+		})
 
 
 func _on_day_tick(seconds_remaining: float) -> void:
@@ -133,7 +145,7 @@ func show_objective_banner() -> void:
 	objective_banner.show()
 	var tween := create_tween()
 	tween.tween_property(objective_banner, "modulate:a", 1.0, 0.35)
-	if _banner_timer != null:
+	if is_instance_valid(_banner_timer) and _banner_timer.timeout.is_connected(_hide_objective_banner):
 		_banner_timer.timeout.disconnect(_hide_objective_banner)
 	_banner_timer = get_tree().create_timer(8.0)
 	_banner_timer.timeout.connect(_hide_objective_banner)

@@ -70,18 +70,8 @@ func _apply_cinematic() -> void:
 	video.stream = localized_stream
 
 func _on_play_button_pressed() -> void:
-	main_container.visible = false
-	skip_btn.visible = true
-	video.play()
-	
-	await video.finished
-
-	GameManager.go_to_game()
-	AudioManager.play_music(AudioManager.MUSIC.GAME_TRACK)
+	GameManager.go_to_level_select()
 	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
-
-	main_container.visible = true
-	skip_btn.visible = false
 
 
 func _on_gallery_button_pressed() -> void:
@@ -99,8 +89,7 @@ func _on_option_button_pressed() -> void:
 func _on_skip_btn_pressed() -> void:
 	video.stop()
 
-	GameManager.go_to_game()
-	AudioManager.play_music(AudioManager.MUSIC.GAME_TRACK)
+	GameManager.go_to_level_select()
 	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
 
 	main_container.visible = true

@@ -22,6 +22,10 @@ func _ready() -> void:
 	])
 	if deuda > 0:
 		texto += "\n\n" + tr("END_DEBT").format({"debt": deuda})
+	if datos.has("goal"):
+		texto += "\n\n" + tr("LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE")
+		texto += "\n" + tr("LEVEL_GOAL_RESULT").format({"earned": ganado, "goal": int(datos["goal"])})
+		texto += "\n" + tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})
 	resumen.text = texto
 	boton.pressed.connect(_on_boton_pressed)
 
