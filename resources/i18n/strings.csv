@@ -7,7 +7,9 @@ LEVEL_LOCKED,Bloqueado,Locked,Bloqueado
 LEVEL_BACK,Volver al menú,Back to menu,Voltar ao menu
 LEVEL_1_NAME,Nivel 1: Primer día,Level 1: First day,Nível 1: Primeiro dia
 LEVEL_2_NAME,Nivel 2: Hora pico,Level 2: Rush hour,Nível 2: Hora do rush
-LEVEL_3_NAME,Nivel 3: Gran jornada,Level 3: Big shift,Nível 3: Grande jornada
+LEVEL_3_NAME,Nivel 3: Primeros toppings,Level 3: First toppings,Nível 3: Primeiros acompanhamentos
+LEVEL_4_NAME,Nivel 4: Doble sazón,Level 4: Double seasoning,Nível 4: Tempero duplo
+LEVEL_5_NAME,Nivel 5: Gran jornada,Level 5: Big shift,Nível 5: Grande jornada
 LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
 LEVEL_GOAL_RESULT,Ganado: ${earned} / Meta: ${goal},Earned: ${earned} / Goal: ${goal},Ganho: ${earned} / Meta: ${goal}

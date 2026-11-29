@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3]
+
+[ext_resource type="Script" path="res://src/core/resources_scripts/level_config.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/config/balance_level_5.tres" id="2"]
+[ext_resource type="PackedScene" path="res://src/entities/station/MainStation.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://src/entities/station/PreparationStation.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://src/entities/station/BackStation.tscn" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/GAME_TRACK.mp3" id="7"]
+[ext_resource type="Resource" path="res://resources/customers/customer1/omelec_v1.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/customers/customer2/chancleada_v1.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/customers/customer3/toti_v1.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/customers/customer4/yandri_v1.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/items/encebollado.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/items/chifle.tres" id="13"]
+[ext_resource type="Resource" path="res://resources/items/limon.tres" id="14"]
+[ext_resource type="Resource" path="res://resources/items/maiz_tostado.tres" id="15"]
+[ext_resource type="Resource" path="res://resources/items/jugo_naranja.tres" id="16"]
+[ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
+[ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="21"]
+[ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
+[ext_resource type="Script" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
+[ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="24"]
+[ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
+[ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
+
+[resource]
+script = ExtResource("1")
+level_id = "level_5"
+title_key = "LEVEL_5_NAME"
+money_goal = 110
+initial_salinity = 40.0
+salinity_per_customer = 10.0
+salinity_threshold = 60.0
+salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
+balance = ExtResource("2")
+front_station = ExtResource("3")
+left_station = ExtResource("4")
+right_station = ExtResource("5")
+back_station = ExtResource("6")
+music = ExtResource("7")
+customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
+order_base = ExtResource("12")
+prepared_ingredient_pool = Array[ExtResource("21")]([ExtResource("24"), ExtResource("25"), ExtResource("26")])
+prepared_ingredient_count = 3
+standalone_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("16")])
+standalone_reward_cap = 10
+standalone_chance = 0.2
+extras_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
+min_extras = 0
+max_extras = 3
+max_toppings = 3

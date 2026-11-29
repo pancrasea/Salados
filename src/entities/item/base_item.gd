@@ -19,6 +19,7 @@ var click_receiver: Node = null
 static var current_item_dragging: BaseItem = null
 ## La fuente de corte conserva su hover al consumir el ítem con un clic.
 var _accepted_cutting_click: bool = false
+var _source_hover_outline: Sprite2D = null
 
 @onready var sprite_2d: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 ## Escala propia de la escena, para restaurarla al cambiar de producto.
@@ -26,6 +27,7 @@ var _accepted_cutting_click: bool = false
 
 ## Solo estos iconos grandes se reducen; el Area2D mantiene su tamaño.
 const SMALL_ICON_SCALE: float = 0.2
+const SOURCE_HOVER_SHADER := preload("res://src/entities/item/cutting_hover_outline.gdshader")
 const SMALL_ICON_KEYS = [
 	"item_cebolla_colorada", "item_albacora", "item_yuca",
 	"cebolla_cortada", "albacora_desmenuzada", "yuca_desmenuzada",
@@ -129,14 +131,17 @@ func _on_area_mouse_entered() -> void:
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		_set_cutting_hover(true)
+		_set_source_hover(true)
 
 func _on_area_mouse_exited() -> void:
+	_set_source_hover(false)
 	if not _accepted_cutting_click:
 		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _exit_tree() -> void:
+	_set_source_hover(false)
 	if not _accepted_cutting_click:
 		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
@@ -148,6 +153,32 @@ func _exit_tree() -> void:
 func _set_cutting_hover(enabled: bool) -> void:
 	if is_instance_valid(click_receiver) and click_receiver is CorteDesmenuce:
 		(click_receiver as CorteDesmenuce).set_ingredient_hover(data, enabled)
+
+
+## El vaso arrastrable y los ítems clicables de preparación resaltan su sprite
+## visible. El crudo de corte conserva el contorno en el sprite fijo de la mesa.
+func _set_source_hover(enabled: bool) -> void:
+	if sprite_2d == null or sprite_2d.texture == null:
+		return
+	var is_juice_cup := data != null and data.item_id == "naranja" and get_parent() is BackStation
+	var is_preparation_source := is_instance_valid(click_receiver) \
+		and click_receiver is PreparationStation
+	if not (is_juice_cup or is_preparation_source):
+		return
+	if enabled and not is_instance_valid(_source_hover_outline):
+		_source_hover_outline = Sprite2D.new()
+		_source_hover_outline.name = "SourceHoverOutline"
+		_source_hover_outline.texture = sprite_2d.texture
+		_source_hover_outline.scale = Vector2.ONE * 1.15
+		_source_hover_outline.show_behind_parent = true
+		var material := ShaderMaterial.new()
+		material.shader = SOURCE_HOVER_SHADER
+		_source_hover_outline.material = material
+		sprite_2d.add_child(_source_hover_outline)
+	elif not enabled and is_instance_valid(_source_hover_outline):
+		sprite_2d.remove_child(_source_hover_outline)
+		_source_hover_outline.queue_free()
+		_source_hover_outline = null
 
 func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

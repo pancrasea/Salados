@@ -48,3 +48,5 @@ standalone_reward_cap = 10
 standalone_chance = 0.2
 extras_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
 min_extras = 0
+max_extras = 2
+max_toppings = 1

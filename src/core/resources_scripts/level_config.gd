@@ -24,6 +24,8 @@ class_name LevelConfig extends Resource
 
 ## Clientes y pedidos disponibles durante este nivel.
 @export var customer_pool: Array[CustomerData] = []
+## Multiplica la paciencia inicial del arquetipo en este nivel (1 = normal).
+@export_range(0.1, 5.0, 0.1) var customer_patience_multiplier: float = 1.0
 @export var order_base: ItemData
 ## Pool y cantidad de ingredientes preparados para el encebollado del nivel.
 ## El sorteo permite repeticiones; el líquido de sopa queda fijo en la receta.
@@ -38,3 +40,5 @@ class_name LevelConfig extends Resource
 @export_range(0.0, 1.0, 0.05) var extras_chance: float = 1.0
 @export_range(0, 5, 1) var min_extras: int = 0
 @export_range(0, 5, 1) var max_extras: int = 3
+## Límite de toppings en extras; el jugo no consume este cupo.
+@export_range(0, 5, 1) var max_toppings: int = 3

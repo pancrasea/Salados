@@ -461,6 +461,7 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 	generator.extras_chance = selected_level.extras_chance
 	generator.min_extras = selected_level.min_extras
 	generator.max_extras = selected_level.max_extras
+	generator.max_toppings = selected_level.max_toppings
 
 
 # =========================================================

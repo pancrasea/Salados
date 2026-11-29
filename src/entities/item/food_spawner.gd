@@ -81,6 +81,9 @@ func _ready() -> void:
 		_inventory = _resolve_inventory()
 		if _inventory != null:
 			_inventory.inventario_actualizado.connect(_on_stock_changed)
+	if stock_source == StockSource.MATERIA_PRIMA:
+		for slot in _slot_instances.size():
+			_add_stock_label(slot, foods[_item_index(slot)])
 	if spawn_on_ready:
 		refill()
 
@@ -187,8 +190,6 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 	_fit_click_area_to_sprite(item)
 	if show_name_labels:
 		_add_name_label(item, food)
-	if stock_source == StockSource.MATERIA_PRIMA:
-		_add_stock_label(flat_index, food)
 	item.tree_exited.connect(_on_food_exited.bind(flat_index))
 	_slot_instances[flat_index] = item
 	food_spawned.emit(food, item)
@@ -249,7 +250,11 @@ func _update_stock_label(label: Label, food: ItemData) -> void:
 	var limite := balance.limite_de(food) if balance != null else 0
 	var restante := _inventory.cantidad_de(food) if _inventory != null else 0
 	label.text = "%d/%d" % [restante, limite]
-	label.visible = restante > 0
+	label.visible = true
+	if restante == 0:
+		label.add_theme_color_override("font_color", Color(1.0, 0.36, 0.36))
+	else:
+		label.remove_theme_color_override("font_color")
 
 
 func _refresh_stock_labels() -> void:

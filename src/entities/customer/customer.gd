@@ -119,6 +119,9 @@ func _patience_for(data: CustomerData) -> float:
 			var balance: RunBalance = game_manager.get("balance")
 			if balance != null:
 				patience = balance.default_patience
+		var level := game_manager.get("selected_level") as LevelConfig
+		if level != null:
+			patience = (patience if patience > 0.0 else 30.0) * level.customer_patience_multiplier
 		patience = (patience if patience > 0.0 else 30.0) \
 			* float(game_manager.call("get_patience_time_multiplier"))
 	return patience if patience > 0.0 else 30.0

@@ -26,6 +26,8 @@ class_name OrderGenerator extends Node
 @export_range(0, 5, 1) var max_extras: int = 3
 ## Cantidad mínima de agregados por pedido.
 @export_range(0, 5, 1) var min_extras: int = 0
+## El jugo puede acompañar a los toppings sin consumir este límite.
+@export_range(0, 5, 1) var max_toppings: int = 3
 
 
 ## Devuelve un producto individual o el plato base con extras sin repetición.
@@ -47,6 +49,14 @@ func generate() -> OrderData:
 	var pool := extras_pool.duplicate()
 	pool.shuffle()
 	var count := randi_range(mini(min_extras, max_extras), max_extras)
+	var toppings_added := 0
 	for index in mini(count, pool.size()):
-		order.extras.append(pool[index])
+		var extra: ItemData = pool[index]
+		if extra == null:
+			continue
+		if extra.item_id != "jugo_naranja":
+			if toppings_added >= max_toppings:
+				continue
+			toppings_added += 1
+		order.extras.append(extra)
 	return order

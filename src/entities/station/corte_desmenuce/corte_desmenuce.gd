@@ -30,11 +30,70 @@ var _click_tweens: Dictionary = {}
 @onready var mensaje: Label = %Mensaje
 @onready var puntos: Label = %ProgresoPuntos
 @onready var progreso: Label = %ProgresoTotal
+@onready var materia_prima_fuente: FoodSpawner = $MateriaPrima
+
+const SIDE_LEFT: int = 1
+const SIDE_RIGHT: int = 2
+const SIDE_BACK: int = 3
 
 func _ready() -> void:
 	zona_central.ingrediente_terminado.connect(_cuando_termina_ingrediente)
 	_refrescar_progreso()
 	_refrescar_puntos()
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager != null:
+		var inventory := game_manager.get("materia_prima") as Inventario
+		if inventory != null:
+			inventory.inventario_actualizado.connect(_on_raw_stock_changed)
+		var station_signal: Signal = game_manager.get("station_changed")
+		station_signal.connect(_on_station_changed)
+	_refresh_raw_stock_visuals()
+
+
+func _on_raw_stock_changed(_item: ItemData, _quantity: int) -> void:
+	_refresh_raw_stock_visuals()
+
+
+func _on_station_changed(_side: int) -> void:
+	_refresh_raw_stock_visuals()
+
+
+## Los sprites fijos permanecen visibles en rojo al agotarse su stock; la
+## flecha de atrás avisa mientras falta al menos un crudo en esta estación.
+func _refresh_raw_stock_visuals() -> void:
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager == null:
+		return
+	var inventory := game_manager.get("materia_prima") as Inventario
+	if inventory == null:
+		return
+	var any_empty := false
+	for food in materia_prima_fuente.foods:
+		var sprite := _fixed_sprite_for(food)
+		if sprite == null:
+			continue
+		var empty := inventory.cantidad_de(food) <= 0
+		sprite.modulate = Color(1.0, 0.38, 0.38) if empty else Color.WHITE
+		if empty:
+			any_empty = true
+			_clear_ingredient_outline(sprite)
+	var navigation := get_node_or_null("/root/Main/MouseInteraction")
+	if navigation != null:
+		var on_cutting_station := is_visible_in_tree() \
+			and int(game_manager.call("current_side")) == SIDE_LEFT
+		navigation.call("set_arrow_warning", SIDE_BACK, any_empty and on_cutting_station)
+
+
+func _flash_right_arrow() -> void:
+	var navigation := get_node_or_null("/root/Main/MouseInteraction")
+	if navigation != null:
+		navigation.call("flash_arrow", SIDE_RIGHT)
+
+
+func _exit_tree() -> void:
+	var navigation := get_node_or_null("/root/Main/MouseInteraction")
+	if navigation != null:
+		navigation.call("set_arrow_warning", SIDE_BACK, false)
 
 
 ## Enciende el contorno del sprite fijo correspondiente al crudo bajo el cursor.
@@ -142,12 +201,14 @@ func recibir_item(item: ItemData) -> bool:
 
 	if not zona_central.tiene_espacio():
 		mensaje.text = tr("RAW_ZONE_FULL")
+		_flash_right_arrow()
 		return false
 
 	# Sin espacio en la sección de preparación no se acepta otro crudo: evita
 	# reservar más preparados de los que caben en el almacén.
 	if not _hay_espacio(item):
 		mensaje.text = tr("RAW_NO_SPACE")
+		_flash_right_arrow()
 		return false
 
 	# BaseItem consume el nodo aceptado; cada espacio conserva su ItemData.
