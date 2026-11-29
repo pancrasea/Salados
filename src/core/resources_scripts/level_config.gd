@@ -25,7 +25,13 @@ class_name LevelConfig extends Resource
 ## Clientes y pedidos disponibles durante este nivel.
 @export var customer_pool: Array[CustomerData] = []
 @export var order_base: ItemData
+## Pool y cantidad de ingredientes preparados para el encebollado del nivel.
+## El sorteo permite repeticiones; el líquido de sopa queda fijo en la receta.
+@export var prepared_ingredient_pool: Array[ItemData] = []
+@export_range(1, 6, 1) var prepared_ingredient_count: int = 3
 @export var standalone_pool: Array[ItemData] = []
+## Pago máximo de un pedido individual del pool; los platos conservan reward.
+@export_range(0, 100000, 1) var standalone_reward_cap: int = 10
 @export_range(0.0, 1.0, 0.05) var standalone_chance: float = 0.2
 @export var extras_pool: Array[ItemData] = []
 ## 1 conserva la distribución actual; niveles iniciales pueden pedir menos extras.

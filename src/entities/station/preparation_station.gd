@@ -1,8 +1,8 @@
 extends Station
 class_name PreparationStation
 
-## La mesa recibe los cuatro ingredientes de la receta en cualquier orden.
-## Al completarla aparece un encebollado arrastrable para el despacho.
+## La mesa exige líquido de sopa y tres preparados del pool del nivel.
+## Los preparados pueden repetirse; su combinación viaja con el encebollado.
 @export var recipe: RecipeData = preload("res://resources/recipes/encebollado.tres")
 @export var result_scene: PackedScene = preload("res://src/entities/item/base_item.tscn")
 
@@ -17,30 +17,72 @@ func can_receive_ingredient(item: ItemData) -> bool:
 		return false
 	if is_instance_valid(_producto_actual):
 		return false
-	var requerido := false
-	for ingrediente in recipe.require_ingredients:
-		if _misma_identidad(ingrediente, item):
-			requerido = true
-			break
-	if not requerido:
+	if _is_liquid(item):
+		for ingrediente in _ingredientes:
+			if _is_liquid(ingrediente):
+				return false
+		return true
+	if _prepared_on_table().size() >= _prepared_count():
 		return false
-	for ingrediente in _ingredientes:
-		if _misma_identidad(ingrediente, item):
-			return false
-	return true
+	for allowed in _prepared_pool():
+		if _misma_identidad(allowed, item):
+			return true
+	return false
 
-## Consume un ingrediente válido por clic o drop; cada tipo cuenta una vez.
+## Consume un ingrediente válido por clic o drop; completa con sopa y tres
+## preparados, incluso si se repite un mismo tipo.
 func recibir_ingrediente(item: ItemData) -> bool:
 	if not can_receive_ingredient(item):
 		return false
 	_ingredientes.append(item)
-	if OrderData.key_of_contents(_ingredientes) == OrderData.key_of_contents(recipe.require_ingredients):
+	if _has_liquid() and _prepared_on_table().size() == _prepared_count():
 		if not _crear_encebollado():
 			_ingredientes.pop_back()
 			return false
 		_ingredientes.clear()
 	_dibujar_ingredientes()
 	return true
+
+
+func _is_liquid(item: ItemData) -> bool:
+	return item != null and item.item_id == "liquido_sopa"
+
+
+func _has_liquid() -> bool:
+	for ingredient in _ingredientes:
+		if _is_liquid(ingredient):
+			return true
+	return false
+
+
+func _prepared_on_table() -> Array[ItemData]:
+	var prepared: Array[ItemData] = []
+	for ingredient in _ingredientes:
+		if not _is_liquid(ingredient):
+			prepared.append(ingredient)
+	return prepared
+
+
+func _prepared_count() -> int:
+	var game_manager := get_node_or_null("/root/GameManager")
+	var level: LevelConfig = null
+	if game_manager != null:
+		level = game_manager.get("selected_level") as LevelConfig
+	return level.prepared_ingredient_count if level != null else 3
+
+
+func _prepared_pool() -> Array[ItemData]:
+	var game_manager := get_node_or_null("/root/GameManager")
+	var level: LevelConfig = null
+	if game_manager != null:
+		level = game_manager.get("selected_level") as LevelConfig
+	if level != null and not level.prepared_ingredient_pool.is_empty():
+		return level.prepared_ingredient_pool
+	var fallback: Array[ItemData] = []
+	for ingredient in recipe.require_ingredients:
+		if not _is_liquid(ingredient):
+			fallback.append(ingredient)
+	return fallback
 
 func _misma_identidad(a: ItemData, b: ItemData) -> bool:
 	if a == null or b == null:
@@ -72,7 +114,9 @@ func _crear_encebollado() -> bool:
 	if producto == null:
 		push_error("PreparationStation.result_scene debe heredar de BaseItem.")
 		return false
-	producto.data = recipe.final_product
+	producto.data = recipe.final_product.duplicate() as ItemData
+	producto.data.preparation_ingredients = _prepared_on_table()
+	producto.data.preparation_key = OrderData.key_of_prepared(producto.data.preparation_ingredients)
 	producto.position = ingredientes_en_mesa.position
 	# Agranda solo el resultado de esta mesa, incluido su área para arrastrarlo.
 	producto.scale = Vector2.ONE * 2.0

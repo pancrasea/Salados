@@ -1,14 +1,14 @@
 extends PanelContainer
 ## Tarjeta de pedido para el HUD.
-## Muestra la orden de un cliente: número de orden, icono del plato base,
-## badges de extras, barra de paciencia y recompensa del cliente.
+## Muestra los tres preparados sobre el plato base, los extras, la paciencia
+## y la recompensa del cliente. Los pedidos individuales ocultan esa fila.
 ## Se actualiza via `setup(customer, index)` después de add_child.
 
 ## Referencia al cliente que representa esta tarjeta.
 var _customer: CustomerBase = null
 
 ## Nodos internos — se resuelven en setup() una vez el nodo ya está en el árbol.
-var _order_number_label: Label = null
+var _prepared_row: HBoxContainer = null
 var _order_icon: TextureRect = null
 var _order_placeholder: Label = null
 var _extras_row: HBoxContainer = null
@@ -17,14 +17,14 @@ var _price_label: Label = null
 var _patience_style: StyleBoxFlat = null
 
 
-## Vincula esta tarjeta a un cliente y le asigna su posición en la fila (1-based).
+## Vincula esta tarjeta a un cliente; el índice se conserva por compatibilidad.
 ## Debe llamarse DESPUÉS de add_child para que los nodos estén disponibles.
-func setup(customer: CustomerBase, index: int) -> void:
+func setup(customer: CustomerBase, _index: int) -> void:
 	_disconnect_previous()
 
 	# Resolver nodos la primera vez (o si aún no se han resuelto).
-	if _order_number_label == null:
-		_order_number_label = $VBox/OrderNumber
+	if _prepared_row == null:
+		_prepared_row      = $VBox/IngredientsRow
 		_order_icon        = $VBox/OrderRow/OrderIcon
 		_order_placeholder = $VBox/OrderRow/OrderPlaceholder
 		_extras_row        = $VBox/ExtrasRow
@@ -35,7 +35,7 @@ func setup(customer: CustomerBase, index: int) -> void:
 		_patience_bar.add_theme_stylebox_override("fill", _patience_style)
 
 	_customer = customer
-	_order_number_label.text = "#%d" % (index + 1)
+	_rebuild_prepared(customer.order.prepared_ingredients if customer.order != null else [])
 
 	# ── Icono base ──────────────────────────────────────────────────────────
 	var base: ItemData = null
@@ -58,7 +58,7 @@ func setup(customer: CustomerBase, index: int) -> void:
 
 	# ── Precio ──────────────────────────────────────────────────────────────
 	if customer.customer_data != null:
-		_price_label.text = "$%d" % customer.customer_data.reward
+		_price_label.text = "$%d" % customer.reward_for_order()
 		_price_label.show()
 	else:
 		_price_label.hide()
@@ -79,6 +79,24 @@ func _disconnect_previous() -> void:
 		return
 	if _customer.patience_changed.is_connected(_on_patience_changed):
 		_customer.patience_changed.disconnect(_on_patience_changed)
+
+
+## Fila superior del encebollado: muestra las tres unidades, incluso repetidas.
+func _rebuild_prepared(ingredients: Array) -> void:
+	for child in _prepared_row.get_children():
+		_prepared_row.remove_child(child)
+		child.queue_free()
+	for ingredient: ItemData in ingredients:
+		if ingredient == null or ingredient.icon == null:
+			continue
+		var icon := TextureRect.new()
+		icon.texture = ingredient.icon
+		icon.custom_minimum_size = Vector2(30.0, 30.0)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_prepared_row.add_child(icon)
+	_prepared_row.visible = _prepared_row.get_child_count() > 0
 
 
 ## Reconstruye los badges de extras.

@@ -126,15 +126,15 @@ func _on_customer_finished(customer: CustomerBase) -> void:
 	customer.queue_free()
 
 
-## Paga exactamente la recompensa definida por el arquetipo del cliente.
-## La paciencia y la composición del pedido no alteran el pago.
+## Paga el reward del arquetipo, con el tope configurable para pedidos sueltos.
+## La paciencia no altera el pago.
 func _on_customer_served(customer: CustomerBase) -> void:
 	if customer.customer_data == null:
 		return
 
 	var gm := _game_manager()
 	if gm != null:
-		var pago: int = customer.customer_data.reward
+		var pago: int = customer.reward_for_order()
 		gm.call("add_money", pago)
 		gm.call("record_customer_served")
 		# Feedback flotante del pago sobre el cliente atendido.

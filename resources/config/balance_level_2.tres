@@ -32,7 +32,7 @@ initial_quantity = 6
 [resource]
 script = ExtResource("1_bal")
 rent_cost = 20
-day_duration = 90.0
+day_duration = 180.0
 spawn_interval = 4.0
 stock_limits = Array[ExtResource("2_stock")]([SubResource("Stock_cebolla"), SubResource("Stock_albacora"), SubResource("Stock_yuca")])
 preparados_catalogo = Array[ExtResource("15_item")]([ExtResource("6_prep_cebolla"), ExtResource("7_prep_pescado"), ExtResource("8_prep_yuca")])

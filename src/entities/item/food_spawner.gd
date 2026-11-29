@@ -260,7 +260,8 @@ func _refresh_stock_labels() -> void:
 
 
 ## Un alimento salió del árbol (consumido). Descuenta el stock y programa la
-## reposición del slot.
+## reposición; los crudos de corte reaparecen en el siguiente ciclo para
+## admitir clics seguidos sobre el mismo ingrediente.
 func _on_food_exited(flat_index: int) -> void:
 	if not is_inside_tree() or flat_index < 0 or flat_index >= _slot_timers.size():
 		return
@@ -270,7 +271,12 @@ func _on_food_exited(flat_index: int) -> void:
 		_consuming = true
 		_inventory.consumir(foods[item_index])
 		_consuming = false
-	_slot_timers[flat_index].start()
+	# La fuente de corte repone en el siguiente ciclo: permite dos clics rápidos
+	# sobre el mismo crudo sin esperar el respawn normal de otros alimentos.
+	if click_to_station and stock_source == StockSource.MATERIA_PRIMA:
+		call_deferred("refill")
+	else:
+		_slot_timers[flat_index].start()
 
 
 ## El inventario cambió (algo se preparó, o se consumió desde otra fuente):

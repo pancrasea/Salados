@@ -11,6 +11,8 @@ class_name OrderData extends Resource
 ## Agregados que el cliente espera (chifle, limón, maíz tostado o jugo).
 ## El orden dentro de este array es irrelevante para la comparación.
 @export var extras: Array[ItemData] = []
+## Tres ingredientes preparados del encebollado; puede repetirse un tipo.
+@export var prepared_ingredients: Array[ItemData] = []
 
 
 ## Clave canónica de este pedido; se compara contra ItemData.recipe_key
@@ -30,15 +32,28 @@ func matches(item: ItemData) -> bool:
 	if item == null:
 		return false
 	if item.recipe_key != "":
-		return item.recipe_key == key()
+		return item.recipe_key == key() and item.preparation_key == prepared_key()
 	return base != null and extras.is_empty() \
 		and base.item_id in ["chifle", "jugo_naranja", "maiz_tostado", "limon"] \
 		and item.item_id == base.item_id
 
 
-## Valor de venta del pedido: suma de los precios de los ítems que lo componen
-## (plato base + extras). Lo usa CustomerSpawner para calcular el pago; los
-## ítems con `price = 0` no aportan.
+## Identidad del relleno, con repeticiones conservadas y orden irrelevante.
+func prepared_key() -> String:
+	return key_of_prepared(prepared_ingredients)
+
+
+static func key_of_prepared(items: Array[ItemData]) -> String:
+	var ids: Array[String] = []
+	for ingredient in items:
+		if ingredient != null:
+			ids.append(_id_for(ingredient))
+	ids.sort()
+	return ",".join(ids)
+
+
+## Valor nominal del plato base y sus extras para interfaces; el pago efectivo
+## lo decide CustomerBase.reward_for_order() con los datos del cliente/nivel.
 func price() -> int:
 	var total: int = 0
 	if base != null:

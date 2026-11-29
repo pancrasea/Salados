@@ -38,7 +38,7 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [node name="OrderCard" type="PanelContainer" unique_id=507222895]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(130, 190)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 script = ExtResource("1_ocard")
@@ -48,12 +48,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="OrderNumber" type="Label" parent="VBox" unique_id=1742095087]
+[node name="IngredientsRow" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 14
-text = "#1"
-horizontal_alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
 
 [node name="OrderRow" type="HBoxContainer" parent="VBox" unique_id=1730601532]
 layout_mode = 2
@@ -93,6 +92,6 @@ show_percentage = false
 [node name="PriceLabel" type="Label" parent="VBox" unique_id=503925737]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 28
 text = "$0"
 horizontal_alignment = 1

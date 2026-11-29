@@ -4,7 +4,7 @@ class_name BackStation extends Station
 @onready var jugo_progress: ProgressBar = $JugoProgress
 @onready var refill_progress: ProgressBar = $RefillProgress
 @onready var exprimidor: ExprimidorItem = $ExprimidorItem
-const PASOS_POR_JUGO: int = 100
+const PASOS_POR_JUGO: int = 50
 const MAX_JUGOS: int = 3
 const REFILL_COOLDOWN_SECONDS: float = 5.0
 @onready var jugo_data : ItemData = preload("res://resources/items/jugo_naranja.tres")
@@ -16,7 +16,8 @@ var _refill_seconds_left: float = 0.0
 
 func _ready() -> void:
 	GameEvents.exprimiendo_jugo.connect(_on_jugo_exprimiendo)
-	jugo_progress.value = 100.0
+	jugo_progress.max_value = PASOS_POR_JUGO
+	jugo_progress.value = PASOS_POR_JUGO
 	refill_progress.value = refill_progress.max_value
 	exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
 
@@ -44,7 +45,7 @@ func can_refill() -> bool:
 func refill_jugos() -> void:
 	jugos_producidos = 0
 	fruits_progress.clear()
-	jugo_progress.value = 100.0
+	jugo_progress.value = PASOS_POR_JUGO
 	exprimidor.actualizar_nivel(MAX_JUGOS)
 
 func _on_jugo_exprimiendo(item: BaseItem) -> void:
@@ -72,7 +73,7 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		# La jarra actualiza el sprite y se deshabilita al llegar a cero.
 		exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
 		if jugos_producidos < MAX_JUGOS:
-			jugo_progress.value = 100.0
+			jugo_progress.value = PASOS_POR_JUGO
 		print("JUGO LISTO")
 		var sprite_index: int = MAX_JUGOS - jugos_producidos
 		print("Jugos restantes en la jarra: %d" % (sprite_index))

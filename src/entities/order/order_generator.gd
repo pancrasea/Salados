@@ -6,6 +6,13 @@ class_name OrderGenerator extends Node
 
 ## Plato base de los pedidos compuestos (ej. encebollado).
 @export var base_item: ItemData
+## Ingredientes preparados sorteados con reposición para cada encebollado.
+@export var prepared_ingredient_pool: Array[ItemData] = [
+	preload("res://resources/items/cebolla_cortada.tres"),
+	preload("res://resources/items/pescado_desmenuzado.tres"),
+	preload("res://resources/items/yuca_desmenuzada.tres"),
+]
+@export_range(1, 6, 1) var prepared_ingredient_count: int = 3
 ## Productos que pueden pedirse solos, sin plato base ni extras.
 @export var standalone_pool: Array[ItemData] = []
 ## Probabilidad de generar un pedido individual cuando hay productos configurados.
@@ -29,6 +36,9 @@ func generate() -> OrderData:
 		order.base = standalone_pool.pick_random()
 		return order
 	order.base = base_item
+	if base_item != null and base_item.item_id == "encebollado" and not prepared_ingredient_pool.is_empty():
+		for index in prepared_ingredient_count:
+			order.prepared_ingredients.append(prepared_ingredient_pool.pick_random())
 	if extras_pool.is_empty() or max_extras <= 0:
 		return order
 	if extras_chance < 1.0 and randf() >= extras_chance:

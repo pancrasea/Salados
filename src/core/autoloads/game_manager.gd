@@ -452,6 +452,9 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 	if generator == null:
 		return
 	generator.base_item = selected_level.order_base
+	if not selected_level.prepared_ingredient_pool.is_empty():
+		generator.prepared_ingredient_pool = selected_level.prepared_ingredient_pool.duplicate()
+	generator.prepared_ingredient_count = selected_level.prepared_ingredient_count
 	generator.standalone_pool = selected_level.standalone_pool.duplicate()
 	generator.standalone_chance = selected_level.standalone_chance
 	generator.extras_pool = selected_level.extras_pool.duplicate()

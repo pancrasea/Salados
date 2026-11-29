@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="21"]
 [ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
 [ext_resource type="Script" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
+[ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="24"]
+[ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
+[ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
 
 [resource]
 script = ExtResource("1")
@@ -38,7 +41,10 @@ back_station = ExtResource("6")
 music = ExtResource("7")
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
 order_base = ExtResource("12")
+prepared_ingredient_pool = Array[ExtResource("21")]([ExtResource("24"), ExtResource("25"), ExtResource("26")])
+prepared_ingredient_count = 3
 standalone_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("16")])
+standalone_reward_cap = 10
 standalone_chance = 0.2
 extras_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
 min_extras = 0

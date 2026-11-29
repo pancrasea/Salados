@@ -28,7 +28,7 @@ item = ExtResource("5_yuca")
 
 [resource]
 script = ExtResource("1_bal")
-day_duration = 60.0
+day_duration = 120.0
 stock_limits = Array[ExtResource("2_stock")]([SubResource("Stock_cebolla"), SubResource("Stock_albacora"), SubResource("Stock_yuca")])
 preparados_catalogo = Array[ExtResource("15_item")]([ExtResource("6_prep_cebolla"), ExtResource("7_prep_pescado"), ExtResource("8_prep_yuca")])
 platos_catalogo = Array[ExtResource("15_item")]([ExtResource("9_encebollado"), ExtResource("11_chifle"), ExtResource("12_limon"), ExtResource("14_maiz")])

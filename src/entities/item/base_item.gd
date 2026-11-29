@@ -17,6 +17,8 @@ var initial_position: Vector2 = Vector2.ZERO
 ## lo asignan; los demás BaseItem conservan el arrastre habitual.
 var click_receiver: Node = null
 static var current_item_dragging: BaseItem = null
+## La fuente de corte conserva su hover al consumir el ítem con un clic.
+var _accepted_cutting_click: bool = false
 
 @onready var sprite_2d: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 ## Escala propia de la escena, para restaurarla al cambiar de producto.
@@ -58,6 +60,7 @@ func _update_visual():
 			sprite_2d.texture = null
 			sprite_2d.scale = _default_sprite_scale
 	_update_badges()
+	_update_preparation_badges()
 
 func _process(delta: float) -> void:
 	if is_dragging:
@@ -128,12 +131,14 @@ func _on_area_mouse_entered() -> void:
 		_set_cutting_hover(true)
 
 func _on_area_mouse_exited() -> void:
-	_set_cutting_hover(false)
+	if not _accepted_cutting_click:
+		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _exit_tree() -> void:
-	_set_cutting_hover(false)
+	if not _accepted_cutting_click:
+		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
@@ -154,6 +159,9 @@ func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) 
 				elif click_receiver is PreparationStation:
 					accepted = (click_receiver as PreparationStation).recibir_ingrediente(data)
 				if accepted:
+					if click_receiver is CorteDesmenuce:
+						_accepted_cutting_click = true
+						(click_receiver as CorteDesmenuce).activate_ingredient_hover(data)
 					queue_free()
 			return
 		if event.is_pressed():
@@ -334,3 +342,32 @@ func _update_badges() -> void:
 			badge.scale *= 0.5
 		badge.position = Vector2((index - (count - 1) * 0.5) * 20.0, 56.0)
 		_badges_root.add_child(badge)
+
+
+## Muestra las tres unidades preparadas sobre el encebollado, también cuando
+## está combinado con jugo o toppings. Conserva los tipos repetidos.
+func _update_preparation_badges() -> void:
+	var row := get_node_or_null("PreparationBadges") as Node2D
+	if data == null or data.preparation_ingredients.is_empty():
+		if row != null:
+			remove_child(row)
+			row.queue_free()
+		return
+	if row == null:
+		row = Node2D.new()
+		row.name = "PreparationBadges"
+		row.z_index = 2
+		add_child(row)
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	var count := data.preparation_ingredients.size()
+	for index in count:
+		var ingredient := data.preparation_ingredients[index]
+		if ingredient == null or ingredient.icon == null:
+			continue
+		var icon := Sprite2D.new()
+		icon.texture = ingredient.icon
+		icon.scale = Vector2.ONE * (26.0 / maxf(icon.texture.get_size().x, icon.texture.get_size().y))
+		icon.position = Vector2((index - (count - 1) * 0.5) * 30.0, -82.0)
+		row.add_child(icon)

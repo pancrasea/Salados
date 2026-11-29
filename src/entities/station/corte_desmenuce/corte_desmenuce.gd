@@ -21,6 +21,8 @@ const HOVER_OUTLINE_SHADER := preload("res://src/entities/item/cutting_hover_out
 var entrada_activa: ItemData = null
 var ingrediente_activo: StringName = &""
 var total_procesados: int = 0
+var _hovered_fixed_sprite: Sprite2D = null
+var _click_tweens: Dictionary = {}
 
 @onready var zona_central: ZonaProcesamiento = %ZonaCentral
 @onready var drop_area: Area2D = $DropArea
@@ -38,19 +40,11 @@ func _ready() -> void:
 ## Enciende el contorno del sprite fijo correspondiente al crudo bajo el cursor.
 ## Lo llama BaseItem desde el collider de la fuente; no altera el ítem instanciado.
 func set_ingredient_hover(item: ItemData, enabled: bool) -> void:
-	if item == null:
-		return
-	var sprite_name := ""
-	var item_key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
-	match item_key:
-		"item_cebolla_colorada": sprite_name = "Cebolla"
-		"item_albacora": sprite_name = "Pescado"
-		"item_yuca": sprite_name = "Yuca"
-	if sprite_name == "":
-		return
-	var fixed_sprite := get_node_or_null(sprite_name) as Sprite2D
+	var fixed_sprite := _fixed_sprite_for(item)
 	if fixed_sprite == null:
 		return
+	if enabled and is_instance_valid(_hovered_fixed_sprite) and _hovered_fixed_sprite != fixed_sprite:
+		_clear_ingredient_outline(_hovered_fixed_sprite)
 	var outline := fixed_sprite.get_node_or_null("HoverOutline") as Sprite2D
 	if enabled and outline == null:
 		outline = Sprite2D.new()
@@ -62,9 +56,62 @@ func set_ingredient_hover(item: ItemData, enabled: bool) -> void:
 		material.shader = HOVER_OUTLINE_SHADER
 		outline.material = material
 		fixed_sprite.add_child(outline)
-	elif not enabled and outline != null:
+	if enabled:
+		_hovered_fixed_sprite = fixed_sprite
+	else:
+		_clear_ingredient_outline(fixed_sprite)
+
+
+## Mantiene el contorno tras consumir la instancia y oscurece brevemente el
+## sprite fijo para confirmar cada clic aceptado.
+func activate_ingredient_hover(item: ItemData) -> void:
+	set_ingredient_hover(item, true)
+	var fixed_sprite := _fixed_sprite_for(item)
+	if fixed_sprite == null:
+		return
+	var previous := _click_tweens.get(fixed_sprite.name) as Tween
+	if previous != null:
+		previous.kill()
+	fixed_sprite.self_modulate = Color(0.68, 0.78, 0.68)
+	var tween := create_tween()
+	tween.tween_property(fixed_sprite, "self_modulate", Color.WHITE, 0.16)
+	_click_tweens[fixed_sprite.name] = tween
+
+
+func _fixed_sprite_for(item: ItemData) -> Sprite2D:
+	if item == null:
+		return null
+	var item_key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+	match item_key:
+		"item_cebolla_colorada": return $Cebolla
+		"item_albacora": return $Pescado
+		"item_yuca": return $Yuca
+	return null
+
+
+func _clear_ingredient_outline(fixed_sprite: Sprite2D) -> void:
+	var outline := fixed_sprite.get_node_or_null("HoverOutline") as Sprite2D
+	if outline != null:
 		fixed_sprite.remove_child(outline)
 		outline.queue_free()
+	if _hovered_fixed_sprite == fixed_sprite:
+		_hovered_fixed_sprite = null
+
+
+## Al consumirse el ítem ya no existe su señal mouse_exited. El sprite fijo
+## conserva el hover hasta que el cursor sale de su imagen o cambia la estación.
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_hovered_fixed_sprite):
+		return
+	var fixed_sprite := _hovered_fixed_sprite
+	var texture := fixed_sprite.texture
+	if not is_visible_in_tree() or texture == null:
+		_clear_ingredient_outline(fixed_sprite)
+		return
+	var local_mouse := fixed_sprite.to_local(get_global_mouse_position())
+	var image_rect := Rect2(-texture.get_size() / 2.0, texture.get_size())
+	if not image_rect.has_point(local_mouse):
+		_clear_ingredient_outline(fixed_sprite)
 
 ## El clic puede caer sobre un icono: se detecta por posición dentro del área
 ## física y siempre avanza el primer ingrediente pendiente.

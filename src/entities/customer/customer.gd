@@ -104,9 +104,9 @@ func _ready() -> void:
 	world_card = ORDER_CARD_SCENE.instantiate()
 	add_child(world_card)
 	# Centrar la tarjeta horizontalmente y colocarla sobre la cabeza del cliente.
-	# El ancho mínimo de la tarjeta es 110 px; la centramos restando la mitad.
-	world_card.position = Vector2(-55.0, -260.0)
-	world_card.call("setup", self, 0)  # El índice se actualiza desde CustomerSpawner.
+	# La tarjeta más alta queda centrada y por encima de la cabeza.
+	world_card.position = Vector2(-65.0, -320.0)
+	world_card.call("setup", self, 0)
 
 
 ## Paciencia efectiva: la del arquetipo si la define (> 0); si no, la central
@@ -284,6 +284,21 @@ func can_receive(item: ItemData) -> bool:
 	if order != null:
 		return order.matches(item)
 	return customer_data.requested_item != null and item == customer_data.requested_item
+
+
+## Pago efectivo: los pedidos individuales del pool respetan el tope del
+## nivel; los platos con o sin agregados conservan el reward del arquetipo.
+func reward_for_order() -> int:
+	if customer_data == null:
+		return 0
+	var reward := customer_data.reward
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager == null or order == null or not order.extras.is_empty():
+		return reward
+	var level := game_manager.get("selected_level") as LevelConfig
+	if level != null and level.standalone_pool.has(order.base):
+		return mini(reward, level.standalone_reward_cap)
+	return reward
 
 
 ## Accepts an item while this customer is still waiting; selection is NOT

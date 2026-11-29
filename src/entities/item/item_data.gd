@@ -20,6 +20,11 @@ class_name ItemData extends Resource
 # recurso; nunca se configura en el editor.
 var recipe_key: String = ""
 
+## Tres ingredientes preparados del encebollado terminado. Solo runtime:
+## conserva repeticiones para comparar el pedido y dibujar sus iconos.
+var preparation_ingredients: Array[ItemData] = []
+var preparation_key: String = ""
+
 # indica el siguiente elemento en el que se tranforma el item
 # ej. Cebolla -> Cebolla cortada
 @export var next_data_state: ItemData
