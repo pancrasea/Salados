@@ -95,6 +95,10 @@ func _ready() -> void:
 	if customer_data != null:
 		_update_patience_display()
 	selection_area.input_event.connect(_on_selection_area_input_event)
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager != null:
+		var effect_signal: Signal = game_manager.get("salinity_effect_changed")
+		effect_signal.connect(_on_salinity_effect_changed)
 
 	# Instanciar la tarjeta de pedido en el mundo, encima del sprite del cliente.
 	world_card = ORDER_CARD_SCENE.instantiate()
@@ -108,14 +112,28 @@ func _ready() -> void:
 ## Paciencia efectiva: la del arquetipo si la define (> 0); si no, la central
 ## de `RunBalance.default_patience`. 30 s como último respaldo.
 func _patience_for(data: CustomerData) -> float:
-	if data.patience_seconds > 0.0:
-		return data.patience_seconds
+	var patience := data.patience_seconds
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager != null:
-		var balance: RunBalance = game_manager.get("balance")
-		if balance != null:
-			return balance.default_patience
-	return 30.0
+		if patience <= 0.0:
+			var balance: RunBalance = game_manager.get("balance")
+			if balance != null:
+				patience = balance.default_patience
+		patience = (patience if patience > 0.0 else 30.0) \
+			* float(game_manager.call("get_patience_time_multiplier"))
+	return patience if patience > 0.0 else 30.0
+
+
+## Acorta la paciencia restante de clientes ya presentes al comenzar un efecto.
+func _on_salinity_effect_changed(effect: LevelEffect) -> void:
+	if state != State.WAITING or customer_data == null or effect == null:
+		return
+	var multiplier := effect.patience_time_multiplier
+	patience_remaining *= multiplier
+	patience_max *= multiplier
+	patience_bar.max_value = maxf(patience_max, 0.1)
+	_update_patience_display()
+	patience_changed.emit(self, patience_remaining)
 
 
 ## Counts down patience while waiting and emits the leave signals at zero.

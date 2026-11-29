@@ -125,14 +125,24 @@ func _draw() -> void:
 func _on_area_mouse_entered() -> void:
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		_set_cutting_hover(true)
 
 func _on_area_mouse_exited() -> void:
+	_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _exit_tree() -> void:
+	_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+## El collider del crudo instanciado avisa a la estación; el contorno se dibuja
+## sobre el sprite fijo que representa ese ingrediente en la mesa.
+func _set_cutting_hover(enabled: bool) -> void:
+	if is_instance_valid(click_receiver) and click_receiver is CorteDesmenuce:
+		(click_receiver as CorteDesmenuce).set_ingredient_hover(data, enabled)
 
 func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

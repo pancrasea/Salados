@@ -23,6 +23,14 @@ var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
 var _autosave_elapsed: float = 0.0
 
+## Barra de salinidad del intento activo (0–100) y efecto que ya se disparó.
+var salinity: float = 0.0
+var active_salinity_effect: LevelEffect = null
+## Emitida al cambiar la barra, en puntos porcentuales.
+signal salinity_changed(value: float)
+## Emitida al activar un efecto o con null al iniciar otro intento.
+signal salinity_effect_changed(effect: LevelEffect)
+
 ## Balance del nivel seleccionado; usa balance_default.tres como respaldo.
 var balance: RunBalance = null
 
@@ -48,7 +56,7 @@ func _ready() -> void:
 
 ## Cambia la configuración antes de crear estaciones y clientes.
 func select_level(level: LevelConfig) -> void:
-	if level == null or level.level_id == "":
+	if level == null or level.level_id == "" or not is_level_unlocked(level):
 		return
 	if not _active_checkpoint.is_empty() and _active_checkpoint.get("level_id", "") != level.level_id:
 		_active_checkpoint.clear()
@@ -79,6 +87,21 @@ func get_levels() -> Array[LevelConfig]:
 		var empty: Array[LevelConfig] = []
 		return empty
 	return level_catalog.levels
+
+
+## El catálogo fija el orden: el primero está disponible; los demás requieren
+## que el nivel inmediatamente anterior se haya superado.
+func is_level_unlocked(level: LevelConfig) -> bool:
+	if level == null:
+		return false
+	var previous: LevelConfig = null
+	for entry in get_levels():
+		if entry == null:
+			continue
+		if entry.level_id == level.level_id:
+			return previous == null or bool(completed_levels.get(previous.level_id, false))
+		previous = entry
+	return false
 
 
 ## Devuelve el único intento guardado si corresponde al nivel solicitado.
@@ -154,6 +177,8 @@ func save_checkpoint() -> void:
 		"raw": raw_stock,
 		"prepared": prepared_stock,
 		"jars_used": jars_used,
+		"salinity": salinity,
+		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 	}
 	_save_progress()
 
@@ -163,6 +188,11 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	money = int(checkpoint.get("money", _starting_money()))
 	day_earnings = int(checkpoint.get("earnings", 0))
 	money_changed.emit(money)
+	salinity = clampf(float(checkpoint.get("salinity", _initial_salinity())), 0.0, 100.0)
+	active_salinity_effect = _find_salinity_effect(str(checkpoint.get("salinity_effect_id", "")))
+	salinity_changed.emit(salinity)
+	if active_salinity_effect != null:
+		salinity_effect_changed.emit(active_salinity_effect)
 	var raw: Dictionary = checkpoint.get("raw", {})
 	var prepared: Dictionary = checkpoint.get("prepared", {})
 	if balance != null:
@@ -234,6 +264,37 @@ func _day_duration() -> float:
 	return balance.day_duration if balance != null else DAY_DURATION
 
 
+func _initial_salinity() -> float:
+	return selected_level.initial_salinity if selected_level != null else 0.0
+
+
+func _find_salinity_effect(effect_id: String) -> LevelEffect:
+	if selected_level == null or effect_id == "":
+		return null
+	for effect in selected_level.salinity_effects:
+		if effect != null and effect.effect_id == effect_id:
+			return effect
+	return null
+
+
+## Paciencia de clientes nuevos bajo el efecto activo (1.0 sin efecto).
+func get_patience_time_multiplier() -> float:
+	return active_salinity_effect.patience_time_multiplier if active_salinity_effect != null else 1.0
+
+
+## Sube la barra tras una entrega aceptada y elige un efecto al cruzar el umbral.
+func record_customer_served() -> void:
+	if not _attempt_active or selected_level == null:
+		return
+	salinity = minf(salinity + selected_level.salinity_per_customer, 100.0)
+	salinity_changed.emit(salinity)
+	if active_salinity_effect == null and salinity >= selected_level.salinity_threshold \
+	and not selected_level.salinity_effects.is_empty():
+		active_salinity_effect = selected_level.salinity_effects.pick_random()
+		if active_salinity_effect != null:
+			salinity_effect_changed.emit(active_salinity_effect)
+
+
 # =========================================================
 # DÍA / JORNADA
 # =========================================================
@@ -262,6 +323,10 @@ func start_day(deferred: bool = false) -> void:
 	_day_elapsed = 0.0
 	_attempt_active = true
 	_autosave_elapsed = 0.0
+	salinity = clampf(_initial_salinity(), 0.0, 100.0)
+	active_salinity_effect = null
+	salinity_changed.emit(salinity)
+	salinity_effect_changed.emit(null)
 	if selected_level != null:
 		var checkpoint := get_checkpoint(selected_level.level_id)
 		if not checkpoint.is_empty():
@@ -352,6 +417,9 @@ func go_to_game() -> void:
 	if is_instance_valid(main):
 		if selected_level == null and not get_levels().is_empty():
 			select_level(get_levels()[0])
+		if selected_level == null or not is_level_unlocked(selected_level):
+			main.show_level_select()
+			return
 		main.start_game()
 
 
@@ -359,7 +427,7 @@ func go_to_game() -> void:
 func go_to_level_select() -> void:
 	if is_instance_valid(main):
 		var resume_level := get_resume_level()
-		if resume_level != null:
+		if resume_level != null and is_level_unlocked(resume_level):
 			select_level(resume_level)
 			main.start_game()
 		else:

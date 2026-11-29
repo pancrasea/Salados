@@ -23,6 +23,9 @@ const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
 @onready var goal_label: Label = %GoalLabel
+@onready var salinity_bar: ProgressBar = %SalinityBar
+@onready var salinity_value: Label = %SalinityValue
+@onready var salinity_effect: Label = %SalinityEffect
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var hint_label: Label = $HintLabel
@@ -51,6 +54,12 @@ func _ready() -> void:
 	day_signal.connect(_on_day_tick)
 	var station_signal: Signal = _game_manager.get("station_changed")
 	station_signal.connect(_on_station_changed)
+	var salinity_signal: Signal = _game_manager.get("salinity_changed")
+	salinity_signal.connect(_on_salinity_changed)
+	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
+	effect_signal.connect(_on_salinity_effect_changed)
+	_on_salinity_changed(float(_game_manager.get("salinity")))
+	_on_salinity_effect_changed(_game_manager.get("active_salinity_effect") as LevelEffect)
 	_on_money_changed(int(_game_manager.get("money")))
 	_connect_inventarios()
 	_refresh_info()
@@ -78,6 +87,22 @@ func _update_goal() -> void:
 	if level != null:
 		goal_label.text = tr("LEVEL_GOAL_PROGRESS").format({
 			"earned": int(_game_manager.get("day_earnings")), "goal": level.money_goal
+		})
+
+
+## Refleja el porcentaje del intento activo en la barra vertical.
+func _on_salinity_changed(value: float) -> void:
+	$SalinityPanel/Title.text = tr("HUD_SALINITY")
+	salinity_bar.value = value
+	salinity_value.text = "%d%%" % roundi(value)
+
+
+## Muestra el nombre del efecto elegido al llegar al umbral.
+func _on_salinity_effect_changed(effect: LevelEffect) -> void:
+	salinity_effect.visible = effect != null
+	if effect != null:
+		salinity_effect.text = tr("HUD_SALINITY_EFFECT").format({
+			"effect": tr(effect.title_key)
 		})
 
 

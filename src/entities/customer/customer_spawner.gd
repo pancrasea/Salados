@@ -136,6 +136,7 @@ func _on_customer_served(customer: CustomerBase) -> void:
 	if gm != null:
 		var pago: int = customer.customer_data.reward
 		gm.call("add_money", pago)
+		gm.call("record_customer_served")
 		# Feedback flotante del pago sobre el cliente atendido.
 		FloatingText.spawn(self, customer.position + Vector2(0.0, -150.0) \
 			, "+$%d" % pago, Color(0.6, 0.95, 0.65), 22)

@@ -2,9 +2,8 @@ keys,es,en,pt_BR
 LEVEL_SELECT_TITLE,Selecciona un nivel,Select a level,Escolha um nível
 LEVEL_BANK,Banco: ${amount},Bank: ${amount},Banco: ${amount}
 LEVEL_CARD,{name}  |  Meta: ${goal}  |  {seconds}s  |  {status},{name}  |  Goal: ${goal}  |  {seconds}s  |  {status},{name}  |  Meta: ${goal}  |  {seconds}s  |  {status}
-LEVEL_NEW,Nuevo,New,Novo
-LEVEL_RESUME,Continuar,Resume,Continuar
-LEVEL_COMPLETED,Completado,Completed,Concluído
+LEVEL_AVAILABLE,Disponible,Available,Disponível
+LEVEL_LOCKED,Bloqueado,Locked,Bloqueado
 LEVEL_BACK,Volver al menú,Back to menu,Voltar ao menu
 LEVEL_1_NAME,Nivel 1: Primer día,Level 1: First day,Nível 1: Primeiro dia
 LEVEL_2_NAME,Nivel 2: Hora pico,Level 2: Rush hour,Nível 2: Hora do rush
@@ -13,6 +12,9 @@ LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
 LEVEL_GOAL_RESULT,Ganado: ${earned} / Meta: ${goal},Earned: ${earned} / Goal: ${goal},Ganho: ${earned} / Meta: ${goal}
 LEVEL_GOAL_PROGRESS,Meta del día: ${earned} / ${goal},Daily goal: ${earned} / ${goal},Meta do dia: ${earned} / ${goal}
+HUD_SALINITY,Saladez,Saltiness,Salinidade
+EFFECT_RAIN,Lluvia,Rain,Chuva
+HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer
 MENU_PLAY,Jugar,Play,Jogar

@@ -16,6 +16,8 @@ const RECETAS: Array[Resource] = [
 	preload("res://resources/items/encebollado_yuca.tres")
 ]
 
+const HOVER_OUTLINE_SHADER := preload("res://src/entities/item/cutting_hover_outline.gdshader")
+
 var entrada_activa: ItemData = null
 var ingrediente_activo: StringName = &""
 var total_procesados: int = 0
@@ -31,6 +33,38 @@ func _ready() -> void:
 	zona_central.ingrediente_terminado.connect(_cuando_termina_ingrediente)
 	_refrescar_progreso()
 	_refrescar_puntos()
+
+
+## Enciende el contorno del sprite fijo correspondiente al crudo bajo el cursor.
+## Lo llama BaseItem desde el collider de la fuente; no altera el ítem instanciado.
+func set_ingredient_hover(item: ItemData, enabled: bool) -> void:
+	if item == null:
+		return
+	var sprite_name := ""
+	var item_key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+	match item_key:
+		"item_cebolla_colorada": sprite_name = "Cebolla"
+		"item_albacora": sprite_name = "Pescado"
+		"item_yuca": sprite_name = "Yuca"
+	if sprite_name == "":
+		return
+	var fixed_sprite := get_node_or_null(sprite_name) as Sprite2D
+	if fixed_sprite == null:
+		return
+	var outline := fixed_sprite.get_node_or_null("HoverOutline") as Sprite2D
+	if enabled and outline == null:
+		outline = Sprite2D.new()
+		outline.name = "HoverOutline"
+		outline.texture = fixed_sprite.texture
+		outline.scale = Vector2.ONE * 1.1
+		outline.show_behind_parent = true
+		var material := ShaderMaterial.new()
+		material.shader = HOVER_OUTLINE_SHADER
+		outline.material = material
+		fixed_sprite.add_child(outline)
+	elif not enabled and outline != null:
+		fixed_sprite.remove_child(outline)
+		outline.queue_free()
 
 ## El clic puede caer sobre un icono: se detecta por posición dentro del área
 ## física y siempre avanza el primer ingrediente pendiente.

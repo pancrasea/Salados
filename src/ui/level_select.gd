@@ -28,12 +28,11 @@ func _ready() -> void:
 	column.add_child(bank)
 
 	for level in GameManager.get_levels():
+		if level == null:
+			continue
 		var button := Button.new()
-		var status := tr("LEVEL_NEW")
-		if not GameManager.get_checkpoint(level.level_id).is_empty():
-			status = tr("LEVEL_RESUME")
-		elif GameManager.completed_levels.get(level.level_id, false):
-			status = tr("LEVEL_COMPLETED")
+		var unlocked := GameManager.is_level_unlocked(level)
+		var status := tr("LEVEL_AVAILABLE") if unlocked else tr("LEVEL_LOCKED")
 		button.text = tr("LEVEL_CARD").format({
 			"name": tr(level.title_key), "goal": level.money_goal,
 			"seconds": int(level.balance.day_duration) if level.balance != null else 120,
@@ -41,6 +40,7 @@ func _ready() -> void:
 		})
 		button.custom_minimum_size = Vector2(0, 86)
 		button.add_theme_font_size_override("font_size", 22)
+		button.disabled = not unlocked
 		button.pressed.connect(_choose_level.bind(level))
 		column.add_child(button)
 
@@ -52,5 +52,7 @@ func _ready() -> void:
 
 ## Selecciona primero los datos; Main realiza la transición negra.
 func _choose_level(level: LevelConfig) -> void:
+	if not GameManager.is_level_unlocked(level):
+		return
 	GameManager.select_level(level)
 	GameManager.go_to_game()

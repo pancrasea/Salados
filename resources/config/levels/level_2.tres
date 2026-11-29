@@ -17,12 +17,18 @@
 [ext_resource type="Resource" path="res://resources/items/jugo_naranja.tres" id="15"]
 [ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
 [ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="21"]
+[ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
+[ext_resource type="Script" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
 
 [resource]
 script = ExtResource("1")
 level_id = "level_2"
 title_key = "LEVEL_2_NAME"
 money_goal = 65
+initial_salinity = 25.0
+salinity_per_customer = 5.0
+salinity_threshold = 60.0
+salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
 balance = ExtResource("2")
 front_station = ExtResource("3")
 left_station = ExtResource("4")
