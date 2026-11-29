@@ -12,9 +12,12 @@ LEVEL_4_NAME,Nivel 4: Doble sazón,Level 4: Double seasoning,Nível 4: Tempero d
 LEVEL_5_NAME,Nivel 5: Gran jornada,Level 5: Big shift,Nível 5: Grande jornada
 LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
+LEVEL_RESULT_MISTAKES,Demasiados errores al atender clientes,Too many customer service mistakes,Erros demais ao atender clientes
 LEVEL_GOAL_RESULT,Ganado: ${earned} / Meta: ${goal},Earned: ${earned} / Goal: ${goal},Ganho: ${earned} / Meta: ${goal}
 LEVEL_GOAL_PROGRESS,Meta del día: ${earned} / ${goal},Daily goal: ${earned} / ${goal},Meta do dia: ${earned} / ${goal}
 HUD_SALINITY,Saladez,Saltiness,Salinidade
+HUD_PATIENCE,Paciencia,Patience,Paciência
+HUD_MISTAKES,Errores: {count}/{limit},Mistakes: {count}/{limit},Erros: {count}/{limit}
 EFFECT_RAIN,Lluvia,Rain,Chuva
 HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular

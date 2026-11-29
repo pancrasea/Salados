@@ -7,6 +7,8 @@ class_name LevelConfig extends Resource
 @export var level_id: String = ""
 @export var title_key: String = ""
 @export var money_goal: int = 50
+## Fallos permitidos por intento; el siguiente error termina el nivel.
+@export_range(0, 100, 1) var max_mistakes: int = 10
 @export var balance: RunBalance
 @export var front_station: PackedScene
 @export var left_station: PackedScene

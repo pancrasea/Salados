@@ -103,10 +103,12 @@ func _ready() -> void:
 	# Instanciar la tarjeta de pedido en el mundo, encima del sprite del cliente.
 	world_card = ORDER_CARD_SCENE.instantiate()
 	add_child(world_card)
+	# Dibujar el pedido por encima de la carpa y los demás sprites de la estación.
+	world_card.z_index = 100
 	# Centrar la tarjeta horizontalmente y colocarla sobre la cabeza del cliente.
 	# La tarjeta más alta queda centrada y por encima de la cabeza.
-	world_card.position = Vector2(-65.0, -320.0)
-	world_card.call("setup", self, 0)
+	world_card.position = Vector2(-110.0, -375.0)
+	world_card.call("setup", self, 0, true)
 
 
 ## Paciencia efectiva: la del arquetipo si la define (> 0); si no, la central

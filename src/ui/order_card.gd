@@ -1,7 +1,6 @@
 extends PanelContainer
-## Tarjeta de pedido para el HUD.
-## Muestra los tres preparados sobre el plato base, los extras, la paciencia
-## y la recompensa del cliente. Los pedidos individuales ocultan esa fila.
+## Tarjeta compartida por HUD y cliente. En el mundo muestra extras arriba,
+## preparados debajo y el plato base; el HUD conserva su tamaño original.
 ## Se actualiza via `setup(customer, index)` después de add_child.
 
 ## Referencia al cliente que representa esta tarjeta.
@@ -15,11 +14,13 @@ var _extras_row: HBoxContainer = null
 var _patience_bar: ProgressBar = null
 var _price_label: Label = null
 var _patience_style: StyleBoxFlat = null
+var _world_card: bool = false
 
 
-## Vincula esta tarjeta a un cliente; el índice se conserva por compatibilidad.
+## Vincula esta tarjeta a un cliente; `world_card` agranda y reordena solo la
+## cartilla sobre el cliente. Las actualizaciones posteriores conservan el modo.
 ## Debe llamarse DESPUÉS de add_child para que los nodos estén disponibles.
-func setup(customer: CustomerBase, _index: int) -> void:
+func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> void:
 	_disconnect_previous()
 
 	# Resolver nodos la primera vez (o si aún no se han resuelto).
@@ -33,6 +34,11 @@ func setup(customer: CustomerBase, _index: int) -> void:
 		# Duplicar estilo del fill para mutar color individualmente.
 		_patience_style = _patience_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
 		_patience_bar.add_theme_stylebox_override("fill", _patience_style)
+	if world_card and not _world_card:
+		_world_card = true
+		custom_minimum_size = Vector2(220.0, 265.0)
+		$VBox.move_child(_extras_row, 0)
+		$VBox.move_child(_prepared_row, 1)
 
 	_customer = customer
 	_rebuild_prepared(customer.order.prepared_ingredients if customer.order != null else [])
@@ -94,7 +100,7 @@ func _rebuild_prepared(ingredients: Array) -> void:
 			continue
 		var icon := TextureRect.new()
 		icon.texture = ingredient.icon
-		icon.custom_minimum_size = Vector2(30.0, 30.0)
+		icon.custom_minimum_size = Vector2(60.0, 60.0) if _world_card else Vector2(30.0, 30.0)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -112,7 +118,7 @@ func _rebuild_extras(extras: Array) -> void:
 		if extra.icon != null:
 			var rect := TextureRect.new()
 			rect.texture = extra.icon
-			rect.custom_minimum_size = Vector2(20.0, 20.0)
+			rect.custom_minimum_size = Vector2(40.0, 40.0) if _world_card else Vector2(20.0, 20.0)
 			rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

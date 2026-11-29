@@ -299,6 +299,11 @@ func _verify_target_and_drop():
 				break
 
 	# Sobre una mesa de trabajo el ítem se queda donde el jugador lo dejó.
+	# Varios clientes pueden solaparse: un drop rechazado suma un solo error.
+	if rejected_feedback and not successful_drop and data != null and data.is_final_product:
+		var gm := get_node_or_null("/root/GameManager")
+		if gm != null:
+			gm.call("record_mistake")
 	if not successful_drop and on_work_surface and not on_preparation_area:
 		successful_drop = true
 

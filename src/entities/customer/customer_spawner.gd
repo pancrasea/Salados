@@ -117,6 +117,9 @@ func spawn_customer() -> CustomerBase:
 func _on_customer_patience_expired(customer: CustomerBase) -> void:
 	FloatingText.spawn(self, customer.position + Vector2(0.0, -150.0) \
 		, tr("CUSTOMER_LEFT"), Color(0.96, 0.45, 0.4), 20)
+	var gm := _game_manager()
+	if gm != null:
+		gm.call("record_mistake")
 
 
 ## Removes a served or expired customer and closes the gap in the row.

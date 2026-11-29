@@ -22,6 +22,10 @@ var best_earnings: Dictionary = {}
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
 var _autosave_elapsed: float = 0.0
+## Entregas rechazadas y clientes perdidos durante el intento activo.
+var mistakes: int = 0
+## Emitida al cambiar el contador de errores de la jornada.
+signal mistakes_changed(count: int)
 
 ## Barra de salinidad del intento activo (0–100) y efecto que ya se disparó.
 var salinity: float = 0.0
@@ -174,6 +178,7 @@ func save_checkpoint() -> void:
 		"elapsed": _day_elapsed,
 		"money": money,
 		"earnings": day_earnings,
+		"mistakes": mistakes,
 		"raw": raw_stock,
 		"prepared": prepared_stock,
 		"jars_used": jars_used,
@@ -187,6 +192,8 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	_day_elapsed = clampf(float(checkpoint.get("elapsed", 0.0)), 0.0, _day_duration() - 0.1)
 	money = int(checkpoint.get("money", _starting_money()))
 	day_earnings = int(checkpoint.get("earnings", 0))
+	mistakes = maxi(int(checkpoint.get("mistakes", 0)), 0)
+	mistakes_changed.emit(mistakes)
 	money_changed.emit(money)
 	salinity = clampf(float(checkpoint.get("salinity", _initial_salinity())), 0.0, 100.0)
 	active_salinity_effect = _find_salinity_effect(str(checkpoint.get("salinity_effect_id", "")))
@@ -268,6 +275,20 @@ func _initial_salinity() -> float:
 	return selected_level.initial_salinity if selected_level != null else 0.0
 
 
+## Registra un intento de entrega fallido o un cliente que se marchó.
+## El nivel termina al superar el límite configurado, no al igualarlo.
+func record_mistake() -> void:
+	if not _attempt_active:
+		return
+	mistakes += 1
+	mistakes_changed.emit(mistakes)
+	var limit := selected_level.max_mistakes if selected_level != null else 10
+	if mistakes > limit:
+		day_ended.emit()
+	else:
+		save_checkpoint()
+
+
 func _find_salinity_effect(effect_id: String) -> LevelEffect:
 	if selected_level == null or effect_id == "":
 		return null
@@ -322,6 +343,8 @@ func start_day(deferred: bool = false) -> void:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
 	_attempt_active = true
+	mistakes = 0
+	mistakes_changed.emit(mistakes)
 	_autosave_elapsed = 0.0
 	salinity = clampf(_initial_salinity(), 0.0, 100.0)
 	active_salinity_effect = null
@@ -368,7 +391,8 @@ func end_day() -> Dictionary:
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
-		var won := day_earnings >= selected_level.money_goal
+		var lost_to_mistakes := mistakes > selected_level.max_mistakes
+		var won := day_earnings >= selected_level.money_goal and not lost_to_mistakes
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		if won:
 			completed_levels[level_id] = true
@@ -376,6 +400,8 @@ func end_day() -> Dictionary:
 			bank_money += maxi(day_earnings - rent, 0)
 		_active_checkpoint.clear()
 		last_settlement["won"] = won
+		last_settlement["loss_reason"] = "mistakes" if lost_to_mistakes else ""
+		last_settlement["mistakes"] = mistakes
 		last_settlement["goal"] = selected_level.money_goal
 		last_settlement["bank"] = bank_money
 		_save_progress()
