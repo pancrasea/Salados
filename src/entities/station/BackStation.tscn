@@ -217,9 +217,9 @@ texture = ExtResource("12_rcgfe")
 
 [node name="ZonaDespacho" type="ColorRect" parent="." unique_id=1968051478]
 offset_left = 1327.0
-offset_top = 741.0
+offset_top = 140.0
 offset_right = 1627.0
-offset_bottom = 901.0
+offset_bottom = 300.0
 mouse_filter = 2
 color = Color(0.11, 0.15, 0.19, 0.45)
 
@@ -234,7 +234,7 @@ theme_override_font_sizes/font_size = 20
 text = "DISPATCH_TITLE"
 
 [node name="DispatchZone" parent="." unique_id=1040047552 instance=ExtResource("7_qj16u")]
-position = Vector2(1477, 821)
+position = Vector2(1477, 220)
 
 [node name="JugoSpawn" type="Node2D" parent="." unique_id=784755835]
 position = Vector2(1107, 562)

@@ -30,6 +30,11 @@ signal customers_changed(customers: Array)
 ## Currently active customers in row order.
 var active_customers: Array[CustomerBase] = []
 var spawn_timer: Timer
+const MAX_EMPTY_WAIT: float = 2.0
+const LOW_PATIENCE_RATIO: float = 0.10
+var _empty_timer: Timer
+var _spawning_started: bool = false
+var _low_patience_triggered: Dictionary = {}
 
 
 ## Creates the timer and optionally spawns the first customer immediately.
@@ -45,6 +50,11 @@ func _ready() -> void:
 	spawn_timer.wait_time = maxf(spawn_interval, 0.1)
 	spawn_timer.timeout.connect(spawn_customer)
 	add_child(spawn_timer)
+	_empty_timer = Timer.new()
+	_empty_timer.one_shot = true
+	_empty_timer.wait_time = MAX_EMPTY_WAIT
+	_empty_timer.timeout.connect(_spawn_early)
+	add_child(_empty_timer)
 	# El arranque se difiere: main.gd llama start_spawning() cuando el HUD
 	# cierra el banner de objetivo para que el jugador tenga tiempo de leer.
 	if spawn_on_ready:
@@ -54,8 +64,34 @@ func _ready() -> void:
 ## Arranca el spawner: genera el primer cliente y enciende el timer automático.
 ## Llamar desde fuera cuando el juego esté listo (ej. al cerrar el banner).
 func start_spawning() -> void:
+	_spawning_started = true
 	spawn_customer()
 	spawn_timer.start()
+
+
+## Adelanta un cliente y reinicia el intervalo normal desde su llegada.
+func _spawn_early() -> void:
+	if _spawning_started and spawn_customer() != null:
+		spawn_timer.start()
+
+
+## Al vaciarse la fila, espera como máximo dos segundos por el siguiente.
+func _schedule_empty_spawn() -> void:
+	if _spawning_started and active_customers.is_empty() and _empty_timer.is_stopped():
+		_empty_timer.start()
+
+
+## Cada cliente bajo el 10 % adelanta una sola llegada si queda espacio.
+func _on_customer_patience_changed(customer: CustomerBase, remaining: float) -> void:
+	if not _spawning_started or not active_customers.has(customer) or remaining <= 0.0:
+		return
+	var customer_id := customer.get_instance_id()
+	if _low_patience_triggered.has(customer_id) or customer.patience_max <= 0.0:
+		return
+	if remaining / customer.patience_max < LOW_PATIENCE_RATIO \
+	and active_customers.size() < clampi(max_customers, 1, 3):
+		_low_patience_triggered[customer_id] = true
+		_spawn_early()
 
 
 ## Autoload GameManager. Se resuelve por ruta en vez del identificador global
@@ -99,10 +135,12 @@ func spawn_customer() -> CustomerBase:
 		customer.order = order_generator.generate()
 	add_child(customer)
 	active_customers.append(customer)
+	_empty_timer.stop()
 	customer.finished.connect(_on_customer_finished)
 	customer.tree_exited.connect(_on_customer_tree_exited.bind(customer))
 	customer.served.connect(_on_customer_served)
 	customer.patience_expired.connect(_on_customer_patience_expired)
+	customer.patience_changed.connect(_on_customer_patience_changed)
 	customer_spawned.emit(customer)
 	# Actualizar el índice real en la tarjeta del mundo (puede diferir del 0
 	# que se asignó en _ready si ya había clientes en la fila).
@@ -125,8 +163,10 @@ func _on_customer_patience_expired(customer: CustomerBase) -> void:
 ## Removes a served or expired customer and closes the gap in the row.
 func _on_customer_finished(customer: CustomerBase) -> void:
 	active_customers.erase(customer)
+	_low_patience_triggered.erase(customer.get_instance_id())
 	_arrange_customers()
 	customer.queue_free()
+	_schedule_empty_spawn()
 
 
 ## Paga el reward del arquetipo, con el tope configurable para pedidos sueltos.
@@ -148,7 +188,9 @@ func _on_customer_served(customer: CustomerBase) -> void:
 ## Keeps the active list and row positions correct if a customer is freed externally.
 func _on_customer_tree_exited(customer: CustomerBase) -> void:
 	active_customers.erase(customer)
+	_low_patience_triggered.erase(customer.get_instance_id())
 	_arrange_customers()
+	_schedule_empty_spawn()
 
 
 ## Closes any gaps left when a customer leaves the row.

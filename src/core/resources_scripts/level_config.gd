@@ -28,6 +28,8 @@ class_name LevelConfig extends Resource
 @export var customer_pool: Array[CustomerData] = []
 ## Multiplica la paciencia inicial del arquetipo en este nivel (1 = normal).
 @export_range(0.1, 5.0, 0.1) var customer_patience_multiplier: float = 1.0
+## Intervalo mínimo entre intentos de aparición; 0 usa el ritmo de RunBalance.
+@export_range(0.0, 120.0, 0.5) var min_customer_spawn_interval: float = 0.0
 @export var order_base: ItemData
 ## Pool y cantidad de ingredientes preparados para el encebollado del nivel.
 ## El sorteo permite repeticiones; el líquido de sopa queda fijo en la receta.

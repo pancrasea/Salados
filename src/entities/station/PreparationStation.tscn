@@ -199,10 +199,10 @@ text = "PREP_TRASH"
 position = Vector2(130, 1159)
 
 [node name="ZonaDespacho" type="ColorRect" parent="." unique_id=1337376582]
-offset_left = 818.0
-offset_top = 913.0
-offset_right = 1118.0
-offset_bottom = 1073.0
+offset_left = 810.0
+offset_top = 140.0
+offset_right = 1110.0
+offset_bottom = 300.0
 mouse_filter = 2
 color = Color(0.11, 0.15, 0.19, 0.45)
 
@@ -217,4 +217,4 @@ theme_override_font_sizes/font_size = 20
 text = "DISPATCH_TITLE"
 
 [node name="DispatchZone" parent="." unique_id=549202623 instance=ExtResource("3_dispatch")]
-position = Vector2(970, 998)
+position = Vector2(960, 220)

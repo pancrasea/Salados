@@ -76,19 +76,14 @@ func primer_pendiente() -> EncebolladoIngrediente:
 			return dato
 	return null
 
-## Muestra arriba del DropArea solo los puntos de los crudos pendientes.
-## Al terminar uno, sus tres puntos desaparecen junto con su icono.
+## Muestra siempre tres grupos de tres puntos: cada grupo lleno representa un
+## ingrediente que ocupa un espacio de la tabla, independientemente de los clics.
 func puntos_progreso() -> String:
-	if cantidad_en_fila() == 0:
-		return ""
-	var total := 0
-	for dato in _ingredientes:
-		if dato != null:
-			total += dato.clics_necesarios
-	var puntos: PackedStringArray = []
-	for indice in range(total):
-		puntos.append("●" if indice < clics else "○")
-	return " ".join(puntos)
+	var grupos: PackedStringArray = []
+	for indice in range(MAX_INGREDIENTES):
+		var marca := "●" if _ingredientes[indice] != null else "○"
+		grupos.append("%s %s %s" % [marca, marca, marca])
+	return "   ".join(grupos)
 
 ## Añade al primer espacio libre sin reiniciar los clics de los demás.
 func empezar(dato: EncebolladoIngrediente) -> void:

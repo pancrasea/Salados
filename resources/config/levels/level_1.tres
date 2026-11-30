@@ -39,6 +39,7 @@ back_station = ExtResource("6")
 music = ExtResource("7")
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9")])
 customer_patience_multiplier = 2.0
+min_customer_spawn_interval = 30.0
 order_base = ExtResource("10")
 prepared_ingredient_pool = Array[ExtResource("21")]([ExtResource("24"), ExtResource("25"), ExtResource("26")])
 prepared_ingredient_count = 3

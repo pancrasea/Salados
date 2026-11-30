@@ -474,6 +474,9 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 		return
 	if not selected_level.customer_pool.is_empty():
 		spawner.customer_data_pool = selected_level.customer_pool.duplicate()
+	spawner.spawn_interval = maxf(spawner.spawn_interval, selected_level.min_customer_spawn_interval)
+	if spawner.spawn_timer != null:
+		spawner.spawn_timer.wait_time = spawner.spawn_interval
 	var generator := spawner.order_generator
 	if generator == null:
 		return
