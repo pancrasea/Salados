@@ -19,6 +19,7 @@ const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn
 var _level_ui: Node = null
 var _starting_level: bool = false
 var _minigame_modal: MinigameDemo = null
+var _music_paused_for_minigame: bool = false
 
 func _ready() -> void:
 	GameManager.main = self
@@ -133,6 +134,9 @@ func return_to_menu() -> void:
 	if is_instance_valid(_minigame_modal):
 		_minigame_modal.queue_free()
 		_minigame_modal = null
+	if _music_paused_for_minigame:
+		AudioManager.resume_music()
+		_music_paused_for_minigame = false
 	GameManager.minigame_active = false
 	GameManager.teardown_stations()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -179,6 +183,7 @@ func _on_minigame_requested() -> void:
 	_minigame_modal = MINIGAME_DEMO_SCENE.instantiate() as MinigameDemo
 	add_child(_minigame_modal)
 	_minigame_modal.finished.connect(_on_minigame_finished)
+	_music_paused_for_minigame = AudioManager.pause_music()
 	get_tree().paused = true
 
 
@@ -188,6 +193,9 @@ func _on_minigame_finished(won: bool) -> void:
 	_minigame_modal.hide()
 	_minigame_modal.queue_free()
 	_minigame_modal = null
+	if _music_paused_for_minigame:
+		AudioManager.resume_music()
+		_music_paused_for_minigame = false
 	get_tree().paused = false
 
 

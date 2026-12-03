@@ -22,6 +22,7 @@ MINIGAME_DEMO_TITLE,Minijuego emergente,Pop-up minigame,Minijogo surpresa
 MINIGAME_DEMO_BODY,Prueba de resultado: elige ganar o perder para continuar.,Result test: choose win or lose to continue.,Teste de resultado: escolha ganhar ou perder para continuar.
 MINIGAME_WIN,Gana,Win,Ganhar
 MINIGAME_LOSE,Pierde,Lose,Perder
+MINIGAME_TIME,Tiempo: {seconds}s,Time: {seconds}s,Tempo: {seconds}s
 EFFECT_RAIN,Lluvia,Rain,Chuva
 HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular

@@ -11,7 +11,9 @@ class_name LevelConfig extends Resource
 @export_range(0, 100, 1) var max_mistakes: int = 10
 ## Cada intervalo de juego activo se sortea la aparición de un minijuego.
 @export_range(1.0, 120.0, 1.0) var minigame_check_interval: float = 10.0
+## Probabilidad base y aumento por cada 25 puntos completos de saladez.
 @export_range(0.0, 1.0, 0.01) var minigame_chance: float = 0.10
+@export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
 @export var balance: RunBalance
 @export var front_station: PackedScene
 @export var left_station: PackedScene

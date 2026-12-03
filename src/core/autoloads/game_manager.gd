@@ -385,11 +385,21 @@ func stop_day() -> void:
 		_day_timer.stop()
 
 
-## Cierra el minijuego de prueba y publica su resultado sin alterar la economía.
+## Cierra el minijuego; solo la victoria recupera el 20 % de paciencia máxima
+## para cada cliente que aún espera, y luego publica el resultado.
 func finish_minigame(won: bool) -> void:
 	if not minigame_active:
 		return
 	minigame_active = false
+	if won:
+		var front := get_station(Side.FRONT)
+		var spawner: CustomerSpawner = null
+		if front != null:
+			spawner = front.get_node_or_null("CustomerSpawner") as CustomerSpawner
+		if spawner != null:
+			for customer in spawner.active_customers:
+				if is_instance_valid(customer):
+					customer.restore_patience_fraction(0.20)
 	minigame_finished.emit(won)
 
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
@@ -447,7 +457,9 @@ func _process(delta: float) -> void:
 	var check_interval := selected_level.minigame_check_interval if selected_level != null else 10.0
 	if _minigame_check_elapsed >= check_interval:
 		_minigame_check_elapsed -= check_interval
-		var chance := selected_level.minigame_chance if selected_level != null else 0.10
+		var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
+		var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
+		var chance := clampf(base_chance + floori(salinity / 25.0) * step_chance, 0.0, 1.0)
 		if _attempt_active and not minigame_active and randf() < chance:
 			minigame_active = true
 			minigame_requested.emit()

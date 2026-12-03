@@ -83,3 +83,17 @@ func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 	music_player.volume_db = volume_db
 	music_player.bus = "MUSIC"
 	music_player.play()
+
+
+## Pausa la pista actual sin perder su posición; devuelve si cambió el estado.
+func pause_music() -> bool:
+	if not music_player.playing or music_player.stream_paused:
+		return false
+	music_player.stream_paused = true
+	return true
+
+
+## Continúa la misma pista desde donde quedó pausada.
+func resume_music() -> void:
+	if music_player.stream_paused:
+		music_player.stream_paused = false

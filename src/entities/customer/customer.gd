@@ -5,7 +5,7 @@ class_name CustomerBase
 
 ## Emitted when the customer's selectable state changes.
 signal selected_changed(customer: CustomerBase, selected: bool)
-## Emitted whenever patience decreases; remaining time is expressed in seconds.
+## Emitted whenever patience changes; remaining time is expressed in seconds.
 signal patience_changed(customer: CustomerBase, remaining: float)
 ## Emitted once when patience reaches zero.
 signal patience_expired(customer: CustomerBase)
@@ -137,6 +137,19 @@ func _on_salinity_effect_changed(effect: LevelEffect) -> void:
 	patience_remaining *= multiplier
 	patience_max *= multiplier
 	patience_bar.max_value = maxf(patience_max, 0.1)
+	_update_patience_display()
+	patience_changed.emit(self, patience_remaining)
+
+
+## Recupera una fracción de la paciencia máxima solo mientras espera;
+## actualiza el aspecto y avisa a las cartillas mediante patience_changed.
+func restore_patience_fraction(fraction: float) -> void:
+	if state != State.WAITING or customer_data == null or patience_max <= 0.0 or fraction <= 0.0:
+		return
+	var restored := minf(patience_remaining + patience_max * fraction, patience_max)
+	if restored == patience_remaining:
+		return
+	patience_remaining = restored
 	_update_patience_display()
 	patience_changed.emit(self, patience_remaining)
 

@@ -19,6 +19,10 @@ process_mode = 3
 layer = 30
 script = ExtResource("1_script")
 
+[node name="TimeLimit" type="Timer" parent="."]
+process_mode = 3
+one_shot = true
+
 [node name="Overlay" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,6 +56,16 @@ theme_override_constants/margin_bottom = 28
 layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
+
+[node name="TimeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
+layout_mode = 2
+alignment = 2
+
+[node name="TimeLabel" type="Label" parent="Overlay/Center/Panel/Margin/Content/TimeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 22
+text = "MINIGAME_TIME"
 
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
 layout_mode = 2
