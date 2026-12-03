@@ -110,6 +110,14 @@ shape = SubResource("RectangleShape2D_assembly")
 [node name="IngredientesEnMesa" type="Node2D" parent="." unique_id=1567281425]
 position = Vector2(1273, 778)
 
+[node name="ClearButton" type="Button" parent="."]
+offset_left = 1480.0
+offset_top = 748.0
+offset_right = 1620.0
+offset_bottom = 808.0
+theme_override_font_sizes/font_size = 22
+text = "PREP_CLEAR"
+
 [node name="ZonaPlatos" type="ColorRect" parent="." unique_id=1746078183]
 visible = false
 offset_left = 1330.0

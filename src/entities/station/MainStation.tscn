@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cc8mvrtof0flc"]
 
-[ext_resource type="Script" uid="uid://bexpx1tiqvgk3" path="res://src/entities/station/station.gd" id="1_cx8jq"]
+[ext_resource type="Script" path="res://src/entities/station/main_station.gd" id="1_cx8jq"]
 [ext_resource type="PackedScene" uid="uid://ctrashbin01" path="res://src/entities/station/trash_bin.tscn" id="2_jmkyi"]
 [ext_resource type="Texture2D" uid="uid://s5qeduu7tk2t" path="res://assets/sprites/environment/carreta_asset.png" id="3_66wod"]
 [ext_resource type="PackedScene" uid="uid://cf84hgeql0ots" path="res://src/entities/customer/CustomerSpawner.tscn" id="3_nupy7"]
@@ -22,6 +22,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_as38o"]
 size = Vector2(1383, 264)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aji_pile"]
+size = Vector2(145, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_limon_pile"]
+size = Vector2(120, 72)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chifle_pile"]
+size = Vector2(190, 85)
+
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_jr48m"]
 load_path = "res://.godot/imported/topings.png-fcb0365039caa0d37d6c828edcf17778.ctex"
 
@@ -42,7 +51,6 @@ region = Rect2(509, 581, 751, 296)
 
 [node name="MainStation" type="Node2D" unique_id=1321946310]
 script = ExtResource("1_cx8jq")
-metadata/_custom_type_script = "uid://bexpx1tiqvgk3"
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=695895792]
 anchors_preset = 15
@@ -91,6 +99,7 @@ foods = Array[ExtResource("8_item")]([ExtResource("14_maiz"), ExtResource("12_li
 item_scene = ExtResource("9_base")
 slot_spacing = 100.0
 first_slot_offset = Vector2(0, 0)
+spawn_on_ready = false
 show_name_labels = false
 item_scale = Vector2(0.2, 0.2)
 click_area_visual_factor = 1.25
@@ -122,3 +131,21 @@ texture = SubResource("AtlasTexture_jr48m")
 position = Vector2(182, 795.00006)
 scale = Vector2(0.2466711, 0.26689187)
 texture = SubResource("AtlasTexture_as38o")
+
+[node name="AjiPileArea" type="Area2D" parent="."]
+position = Vector2(231, 617)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea"]
+shape = SubResource("RectangleShape2D_aji_pile")
+
+[node name="LimonPileArea" type="Area2D" parent="."]
+position = Vector2(206, 716)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea"]
+shape = SubResource("RectangleShape2D_limon_pile")
+
+[node name="ChiflePileArea" type="Area2D" parent="."]
+position = Vector2(182, 795)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea"]
+shape = SubResource("RectangleShape2D_chifle_pile")

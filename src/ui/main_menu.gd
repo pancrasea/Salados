@@ -3,6 +3,7 @@ extends Control
 @onready var video: VideoStreamPlayer = $VideoStreamPlayer
 @onready var skip_btn: Button = $SkipBtn
 @onready var language_select: OptionButton = $LanguageSelect
+@onready var continue_button: Button = %ContinueButton
 
 const LANGUAGE_CODES = ["es", "en", "pt_BR"]
 const LANGUAGE_SETTINGS_PATH: String = "user://settings.cfg"
@@ -10,6 +11,8 @@ const SPANISH_BUTTON_ATLAS: String = "res://assets/sprites/ui/buttons/botones-21
 const SPANISH_CINEMATIC: String = "res://assets/cinematic_es.ogv"
 
 func _ready() -> void:
+	var resume_level := GameManager.get_resume_level()
+	continue_button.disabled = resume_level == null or not GameManager.is_level_unlocked(resume_level)
 	language_select.add_item("Español")
 	language_select.add_item("English")
 	language_select.add_item("Português (BR)")
@@ -71,6 +74,11 @@ func _apply_cinematic() -> void:
 
 func _on_play_button_pressed() -> void:
 	GameManager.go_to_level_select()
+	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
+
+
+func _on_continue_button_pressed() -> void:
+	GameManager.continue_level()
 	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
 
 

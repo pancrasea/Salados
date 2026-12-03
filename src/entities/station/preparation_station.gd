@@ -10,6 +10,20 @@ var _ingredientes: Array[ItemData] = []
 var _producto_actual: BaseItem = null
 
 @onready var ingredientes_en_mesa: Node2D = $IngredientesEnMesa
+@onready var clear_button: Button = $ClearButton
+
+
+func _ready() -> void:
+	clear_button.pressed.connect(_on_clear_button_pressed)
+	clear_button.disabled = true
+
+
+## Descarta los ingredientes pendientes de la mesa sin devolver stock al almacén.
+func _on_clear_button_pressed() -> void:
+	if _ingredientes.is_empty():
+		return
+	_ingredientes.clear()
+	_dibujar_ingredientes()
 
 ## BaseItem consulta esto para indicar si el drop en la mesa será aceptado.
 func can_receive_ingredient(item: ItemData) -> bool:
@@ -93,6 +107,7 @@ func _misma_identidad(a: ItemData, b: ItemData) -> bool:
 
 ## Los ingredientes pendientes quedan visibles en la mesa sin necesitar plato.
 func _dibujar_ingredientes() -> void:
+	clear_button.disabled = _ingredientes.is_empty()
 	for hijo in ingredientes_en_mesa.get_children():
 		ingredientes_en_mesa.remove_child(hijo)
 		hijo.queue_free()

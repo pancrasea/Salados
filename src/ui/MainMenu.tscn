@@ -13,6 +13,42 @@ file = "res://assets/cinematic.ogv"
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5uh16"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue"]
+bg_color = Color(0.13, 0.12, 0.09, 0.93)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.89, 0.78, 0.53, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_hover"]
+bg_color = Color(0.28, 0.23, 0.13, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.64, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_disabled"]
+bg_color = Color(0.1, 0.1, 0.1, 0.75)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.4, 0.4, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ihbld"]
 atlas = ExtResource("2_0ogta")
 region = Rect2(21.093702, 26.577908, 248.32231, 61.866344)
@@ -88,10 +124,10 @@ grow_vertical = 0
 text = "MENU_SKIP"
 
 [node name="MainContainer" type="Panel" parent="." unique_id=698530498]
-custom_minimum_size = Vector2(800, 749)
+custom_minimum_size = Vector2(800, 840)
 layout_mode = 1
 offset_right = 800.0
-offset_bottom = 749.0
+offset_bottom = 840.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_icyp6")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="MainContainer" unique_id=2089318788]
@@ -130,6 +166,20 @@ custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 texture_normal = SubResource("AtlasTexture_ihbld")
 texture_hover = SubResource("AtlasTexture_u6542")
+
+[node name="ContinueButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(248, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.74, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_continue")
+theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_continue_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_continue_disabled")
+text = "MENU_CONTINUE"
 
 [node name="GalleryButton" type="TextureButton" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1391169523]
 unique_name_in_owner = true
@@ -209,6 +259,7 @@ expand_mode = 3
 
 [connection signal="pressed" from="SkipBtn" to="." method="_on_skip_btn_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/GalleryButton" to="." method="_on_gallery_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ExitButton" to="." method="_on_exit_button_pressed"]
 [connection signal="pressed" from="OptionButtonContainer/OptionButton" to="." method="_on_option_button_pressed"]

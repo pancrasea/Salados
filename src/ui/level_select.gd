@@ -54,5 +54,5 @@ func _ready() -> void:
 func _choose_level(level: LevelConfig) -> void:
 	if not GameManager.is_level_unlocked(level):
 		return
-	GameManager.select_level(level)
+	GameManager.select_level(level, true)
 	GameManager.go_to_game()

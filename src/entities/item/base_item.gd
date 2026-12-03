@@ -13,6 +13,9 @@ var collected_ingredients: Array[ItemData] = []
 ## Productos de un combo que viajan juntos y definen su clave de entrega.
 var bundled_ingredients: Array[ItemData] = []
 var initial_position: Vector2 = Vector2.ZERO
+## Capa visual previa al arrastre; los toppings creados sobre el pilito usan 2.
+var _resting_z_index: int = 0
+var _capture_global_release: bool = false
 ## Estación que recibe este ítem con un clic. Solo las fuentes configuradas
 ## lo asignan; los demás BaseItem conservan el arrastre habitual.
 var click_receiver: Node = null
@@ -141,6 +144,8 @@ func _on_area_mouse_exited() -> void:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _exit_tree() -> void:
+	if BaseItem.current_item_dragging == self:
+		BaseItem.current_item_dragging = null
 	_set_source_hover(false)
 	if not _accepted_cutting_click:
 		_set_cutting_hover(false)
@@ -196,21 +201,44 @@ func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) 
 					queue_free()
 			return
 		if event.is_pressed():
-			if BaseItem.current_item_dragging == null or BaseItem.current_item_dragging == self:
-				BaseItem.current_item_dragging = self
-				is_dragging = true
-				initial_position = global_position
-				z_index = 100
-				Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+			begin_drag()
 		else:
-			if is_dragging:
-				is_dragging = false
-				BaseItem.current_item_dragging = null
-				z_index = 0
-				_valid_areas.clear()
-				queue_redraw()
-				Input.set_default_cursor_shape(Input.CURSOR_ARROW)
-				_verify_target_and_drop()
+			_finish_drag()
+
+
+## Inicia el arrastre. La fuente de toppings usa captura global para que el
+## mismo clic que crea la unidad también permita soltarla fuera del pilito.
+func begin_drag(capture_global_release: bool = false) -> void:
+	if is_dragging or (BaseItem.current_item_dragging != null \
+	and BaseItem.current_item_dragging != self):
+		return
+	BaseItem.current_item_dragging = self
+	is_dragging = true
+	_capture_global_release = capture_global_release
+	initial_position = global_position
+	_resting_z_index = z_index
+	z_index = 100
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+	global_position = get_global_mouse_position()
+
+
+func _input(event: InputEvent) -> void:
+	if _capture_global_release and is_dragging and event is InputEventMouseButton \
+	and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_finish_drag()
+
+
+func _finish_drag() -> void:
+	if not is_dragging:
+		return
+	is_dragging = false
+	_capture_global_release = false
+	BaseItem.current_item_dragging = null
+	z_index = _resting_z_index
+	_valid_areas.clear()
+	queue_redraw()
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	_verify_target_and_drop()
 
 func _verify_target_and_drop():
 	var overlapping_areas = $Area2D.get_overlapping_areas()

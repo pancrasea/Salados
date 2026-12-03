@@ -28,6 +28,7 @@ HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer
 MENU_PLAY,Jugar,Play,Jogar
+MENU_CONTINUE,Continuar,Continue,Continuar
 MENU_GALLERY,Galería,Gallery,Galeria
 MENU_HELP,Ayuda,Help,Ajuda
 MENU_EXIT,Salir,Exit,Sair
@@ -79,6 +80,7 @@ PREP_POT,Olla (líquido),Pot (broth),Panela (caldo)
 PREP_PLATES,Platos,Plates,Pratos
 PREP_INGREDIENTS,Ingredientes preparados,Prepared ingredients,Ingredientes preparados
 PREP_TRASH,Basura,Trash,Lixo
+PREP_CLEAR,Limpiar,Clear,Limpar
 PROCESS_ZONE,ZONA,AREA,ÁREA
 PROCESS_THREE_CLICKS,Haz tres clics,Click three times,Clique três vezes
 PROCESS_AVAILABLE,Zona disponible,Area available,Área disponível

@@ -65,11 +65,13 @@ func _ready() -> void:
 	_apply_stock_limits()
 
 
-## Cambia la configuración antes de crear estaciones y clientes.
-func select_level(level: LevelConfig) -> void:
+## Cambia la configuración antes de crear estaciones y clientes. Desde el
+## selector, `fresh_start` descarta el intento y limpia stock antes del spawn.
+func select_level(level: LevelConfig, fresh_start: bool = false) -> void:
 	if level == null or level.level_id == "" or not is_level_unlocked(level):
 		return
-	if not _active_checkpoint.is_empty() and _active_checkpoint.get("level_id", "") != level.level_id:
+	if fresh_start or (not _active_checkpoint.is_empty() \
+	and _active_checkpoint.get("level_id", "") != level.level_id):
 		_active_checkpoint.clear()
 		_save_progress()
 	selected_level = level
@@ -78,6 +80,11 @@ func select_level(level: LevelConfig) -> void:
 	else:
 		balance = load(BALANCE_PATH) as RunBalance
 	_apply_stock_limits()
+	if fresh_start:
+		stop_day()
+		_attempt_active = false
+		warehouse.reset()
+		materia_prima.reset_dia()
 
 
 ## Aplica el cupo y stock inicial del balance elegido.
@@ -488,15 +495,21 @@ func go_to_game() -> void:
 		main.start_game()
 
 
-## Play continúa el único intento pendiente; sin intento abre el selector.
+## Jugar siempre abre el selector; elegir allí inicia un intento nuevo.
 func go_to_level_select() -> void:
 	if is_instance_valid(main):
-		var resume_level := get_resume_level()
-		if resume_level != null and is_level_unlocked(resume_level):
-			select_level(resume_level)
-			main.start_game()
-		else:
-			main.show_level_select()
+		main.show_level_select()
+
+
+## Continúa el único intento guardado, si su nivel sigue desbloqueado.
+func continue_level() -> void:
+	if not is_instance_valid(main):
+		return
+	var resume_level := get_resume_level()
+	if resume_level == null or not is_level_unlocked(resume_level):
+		return
+	select_level(resume_level)
+	main.start_game()
 
 func go_to_menu() -> void:
 	if is_instance_valid(main):
