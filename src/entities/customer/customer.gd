@@ -304,19 +304,44 @@ func can_receive(item: ItemData) -> bool:
 	return customer_data.requested_item != null and item == customer_data.requested_item
 
 
-## Pago efectivo: los pedidos individuales del pool respetan el tope del
-## nivel; los platos con o sin agregados conservan el reward del arquetipo.
+## Pago efectivo: 
+## - Suma el price de los prepared_ingredients + extras del pedido.
+## - Si use_minimum_reward esta activo y el resultado es menor que 
+##   customer_data.reward, se devuleve customer_data.reward como piso.
+## - Pedidos individuales (standalone) respetan standalone_reward_cap.
 func reward_for_order() -> int:
 	if customer_data == null:
 		return 0
-	var reward := customer_data.reward
+	if order == null:
+		return customer_data.reward
+	
 	var game_manager := get_node_or_null("/root/GameManager")
-	if game_manager == null or order == null or not order.extras.is_empty():
-		return reward
-	var level := game_manager.get("selected_level") as LevelConfig
+	var level: LevelConfig = null
+	if game_manager != null:
+		level = game_manager.get("selected_level") as LevelConfig
+	
+	var multiplier := level.ingredient_price_multiplier if level != null else 1.0
+	
+	# Pedido individual: sin ingredientes preparados
 	if level != null and level.standalone_pool.has(order.base):
-		return mini(reward, level.standalone_reward_cap)
-	return reward
+		var base_price := int(round(order.base.price * multiplier)) if order.base != null else 0
+		var cap := level.standalone_reward_cap
+		return mini(maxi(base_price, 0), cap)
+	
+	# Pedido compuesto: suma preparados + extras
+	var total := 0
+	for ingredient in order.prepared_ingredients:
+		if ingredient != null:
+			total += int(round(ingredient.price * multiplier))
+	for extra in order.extras:
+		if extra != null:
+			total += int(round(extra.price * multiplier))
+	
+	# Piso por reward del arquetipo
+	if level != null and level.use_minimum_reward:
+		total = maxi(total, customer_data.reward)
+	
+	return maxi(total, 0)
 
 
 ## Accepts an item while this customer is still waiting; selection is NOT

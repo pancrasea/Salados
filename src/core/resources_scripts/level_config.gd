@@ -53,3 +53,7 @@ class_name LevelConfig extends Resource
 @export_range(0, 5, 1) var max_extras: int = 3
 ## Límite de toppings en extras; el jugo no consume este cupo.
 @export_range(0, 5, 1) var max_toppings: int = 3
+## Si true, el reward del arquetipo actúa como piso del pago calculado.
+@export var use_minimum_reward: bool = false
+## Multiplica el precio de cada ingrediente preparado antes de sumar (1 = sin cambios).
+@export_range(0.1, 10.0, 0.1) var ingredient_price_multiplier: float = 1.0

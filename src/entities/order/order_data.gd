@@ -92,7 +92,8 @@ static func sorted_prepared_ingredients(items: Array[ItemData]) -> Array[ItemDat
 
 
 ## Valor nominal del plato base y sus extras para interfaces; el pago efectivo
-## lo decide CustomerBase.reward_for_order() con los datos del cliente/nivel.
+## lo decide CustomerBase.reward_for_order() que usa los prepared_ingredients y el
+## multiplicador del nivel
 func price() -> int:
 	var total: int = 0
 	if base != null:
