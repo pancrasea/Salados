@@ -23,8 +23,7 @@ func _ready() -> void:
 	if deuda > 0:
 		texto += "\n\n" + tr("END_DEBT").format({"debt": deuda})
 	if datos.has("goal"):
-		var result_key := "LEVEL_RESULT_MISTAKES" if datos.get("loss_reason", "") == "mistakes" else ("LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE")
-		texto += "\n\n" + tr(result_key)
+		texto += "\n\n" + tr("LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE")
 		texto += "\n" + tr("LEVEL_GOAL_RESULT").format({"earned": ganado, "goal": int(datos["goal"])})
 		texto += "\n" + tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})
 	resumen.text = texto

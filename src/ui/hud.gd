@@ -102,15 +102,15 @@ func _on_salinity_changed(value: float) -> void:
 	salinity_value.text = "%d%%" % roundi(value)
 
 
-## La barra izquierda muestra la tolerancia restante; el error 11 agota un
-## límite de 10. El contador guarda el valor exacto para el jugador.
+## La barra izquierda muestra la cordura restante y se agota al alcanzar el
+## límite de errores; el contador sigue mostrando todos los errores.
 func _on_mistakes_changed(count: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
 	$PatiencePanel/Title.text = tr("HUD_PATIENCE")
-	patience_bar.max_value = limit + 1
-	patience_bar.value = maxi(limit + 1 - count, 0)
-	mistake_count.text = tr("HUD_MISTAKES").format({"count": count, "limit": limit})
+	patience_bar.max_value = maxi(limit, 1)
+	patience_bar.value = maxi(limit - count, 0)
+	mistake_count.text = tr("HUD_MISTAKES").format({"count": count})
 
 
 ## Muestra el nombre del efecto elegido al llegar al umbral.

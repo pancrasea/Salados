@@ -292,17 +292,13 @@ func _initial_salinity() -> float:
 
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
-## El nivel termina al superar el límite configurado, no al igualarlo.
+## Los errores agotan la cordura, pero no terminan la jornada.
 func record_mistake() -> void:
 	if not _attempt_active:
 		return
 	mistakes += 1
 	mistakes_changed.emit(mistakes)
-	var limit := selected_level.max_mistakes if selected_level != null else 10
-	if mistakes > limit:
-		day_ended.emit()
-	else:
-		save_checkpoint()
+	save_checkpoint()
 
 
 func _find_salinity_effect(effect_id: String) -> LevelEffect:
@@ -427,8 +423,7 @@ func end_day() -> Dictionary:
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
-		var lost_to_mistakes := mistakes > selected_level.max_mistakes
-		var won := day_earnings >= selected_level.money_goal and not lost_to_mistakes
+		var won := day_earnings >= selected_level.money_goal
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		if won:
 			completed_levels[level_id] = true
@@ -436,7 +431,6 @@ func end_day() -> Dictionary:
 			bank_money += maxi(day_earnings - rent, 0)
 		_active_checkpoint.clear()
 		last_settlement["won"] = won
-		last_settlement["loss_reason"] = "mistakes" if lost_to_mistakes else ""
 		last_settlement["mistakes"] = mistakes
 		last_settlement["goal"] = selected_level.money_goal
 		last_settlement["bank"] = bank_money
@@ -466,7 +460,12 @@ func _process(delta: float) -> void:
 		_minigame_check_elapsed -= check_interval
 		var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
 		var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
-		var chance := clampf(base_chance + floori(salinity / 25.0) * step_chance, 0.0, 1.0)
+		var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+		var sanity_bonus := selected_level.minigame_chance_when_sanity_empty if selected_level != null else 0.10
+		var chance := base_chance + floori(salinity / 25.0) * step_chance
+		if mistakes >= sanity_limit:
+			chance += sanity_bonus
+		chance = clampf(chance, 0.0, 1.0)
 		if _attempt_active and not minigame_active and randf() < chance:
 			minigame_active = true
 			minigame_requested.emit()
