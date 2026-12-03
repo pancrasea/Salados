@@ -22,6 +22,13 @@ var best_earnings: Dictionary = {}
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
 var _autosave_elapsed: float = 0.0
+var _minigame_check_elapsed: float = 0.0
+## True mientras el modal de minijuego mantiene la jornada en pausa.
+var minigame_active: bool = false
+## Pide a Main mostrar el modal; se emite solo durante una jornada activa.
+signal minigame_requested()
+## Resultado del modal de prueba, disponible para futuros minijuegos.
+signal minigame_finished(won: bool)
 ## Entregas rechazadas y clientes perdidos durante el intento activo.
 var mistakes: int = 0
 ## Emitida al cambiar el contador de errores de la jornada.
@@ -178,6 +185,7 @@ func save_checkpoint() -> void:
 		"elapsed": _day_elapsed,
 		"money": money,
 		"earnings": day_earnings,
+		"minigame_check_elapsed": _minigame_check_elapsed,
 		"mistakes": mistakes,
 		"raw": raw_stock,
 		"prepared": prepared_stock,
@@ -192,6 +200,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	_day_elapsed = clampf(float(checkpoint.get("elapsed", 0.0)), 0.0, _day_duration() - 0.1)
 	money = int(checkpoint.get("money", _starting_money()))
 	day_earnings = int(checkpoint.get("earnings", 0))
+	_minigame_check_elapsed = maxf(float(checkpoint.get("minigame_check_elapsed", 0.0)), 0.0)
 	mistakes = maxi(int(checkpoint.get("mistakes", 0)), 0)
 	mistakes_changed.emit(mistakes)
 	money_changed.emit(money)
@@ -343,6 +352,8 @@ func start_day(deferred: bool = false) -> void:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
 	_attempt_active = true
+	_minigame_check_elapsed = 0.0
+	minigame_active = false
 	mistakes = 0
 	mistakes_changed.emit(mistakes)
 	_autosave_elapsed = 0.0
@@ -372,6 +383,14 @@ func stop_day() -> void:
 	day_running = false
 	if is_instance_valid(_day_timer):
 		_day_timer.stop()
+
+
+## Cierra el minijuego de prueba y publica su resultado sin alterar la economía.
+func finish_minigame(won: bool) -> void:
+	if not minigame_active:
+		return
+	minigame_active = false
+	minigame_finished.emit(won)
 
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
 ## publica el resumen en `last_settlement`. Devuelve ese mismo resumen.
@@ -424,6 +443,14 @@ func _process(delta: float) -> void:
 		return
 	_day_elapsed += delta
 	_autosave_elapsed += delta
+	_minigame_check_elapsed += delta
+	var check_interval := selected_level.minigame_check_interval if selected_level != null else 10.0
+	if _minigame_check_elapsed >= check_interval:
+		_minigame_check_elapsed -= check_interval
+		var chance := selected_level.minigame_chance if selected_level != null else 0.10
+		if _attempt_active and not minigame_active and randf() < chance:
+			minigame_active = true
+			minigame_requested.emit()
 	if _autosave_elapsed >= 5.0:
 		_autosave_elapsed = 0.0
 		save_checkpoint()

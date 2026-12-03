@@ -35,6 +35,8 @@ func _apply_localized_atlas() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameManager.minigame_active:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if get_tree().paused:
 			_resume_game()

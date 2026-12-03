@@ -9,6 +9,7 @@ const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
 const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
+const MINIGAME_DEMO_SCENE = preload("res://src/ui/MinigameDemo.tscn")
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -17,9 +18,11 @@ const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStati
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
+var _minigame_modal: MinigameDemo = null
 
 func _ready() -> void:
 	GameManager.main = self
+	GameManager.minigame_requested.connect(_on_minigame_requested)
 	get_tree().paused = false
 	mouse_interaction.hide()
 	hud.hide()
@@ -127,6 +130,10 @@ func start_game() -> void:
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
 	GameManager.stop_day()
+	if is_instance_valid(_minigame_modal):
+		_minigame_modal.queue_free()
+		_minigame_modal = null
+	GameManager.minigame_active = false
 	GameManager.teardown_stations()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
 	if banner != null:
@@ -163,6 +170,25 @@ func _on_day_ended() -> void:
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
+
+
+## Muestra el minijuego de prueba sobre el HUD y pausa todos los timers del día.
+func _on_minigame_requested() -> void:
+	if is_instance_valid(_minigame_modal):
+		return
+	_minigame_modal = MINIGAME_DEMO_SCENE.instantiate() as MinigameDemo
+	add_child(_minigame_modal)
+	_minigame_modal.finished.connect(_on_minigame_finished)
+	get_tree().paused = true
+
+
+## Ganar o perder solo cierra el modal y reanuda la jornada congelada.
+func _on_minigame_finished(won: bool) -> void:
+	GameManager.finish_minigame(won)
+	_minigame_modal.hide()
+	_minigame_modal.queue_free()
+	_minigame_modal = null
+	get_tree().paused = false
 
 
 # Arranca el día y el spawner cuando el jugador cierra el banner de objetivo.
