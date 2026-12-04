@@ -417,16 +417,39 @@ func finish_minigame(won: bool) -> void:
 					customer.restore_patience_fraction(0.20)
 	minigame_finished.emit(won)
 
-## Calcula estrellas (0-3) basandose en errores.
-## 0 estrellas si no se gano; de lo contrario depende del ratio de errores
-## frente al limite configurado en el nivel.
+## Calcula estrellas (0–3) con un sistema de puntos relativo a los datos
+## del nivel. Factores: victoria/derrota, errores frente a max_mistakes,
+## eficiencia de servicio (servidos/total) y dinero extra sobre la meta.
+## - Derrota: siempre 0 estrellas.
+## - Victoria base: 100 puntos; se penaliza y bonifica por cada factor.
 func _calculate_starts(won: bool, error_count: int, max_errors: int) -> int:
 	if not won:
 		return 0
-	if error_count == 0:
+
+	var total_customers := customers_served + customers_lost
+	var goal := selected_level.money_goal if selected_level != null else 1
+	var excess := maxi(day_earnings - goal, 0)
+
+	var score := 100.0
+
+	# Factor errores: cada error quita (100 / max_errors / 2) puntos
+	# (con max_errors = 10, cada error cuesta 5 pts), tope en 30 pts.
+	var penalty_per_mistake := 100.0 / maxf(float(max_errors), 1.0) / 2.0
+	score -= minf(error_count * penalty_per_mistake, 30.0)
+
+	# Factor eficiencia: neutro en 50%; ±20 pts entre 0% y 100%.
+	if total_customers > 0:
+		var efficiency := float(customers_served) / float(total_customers)
+		score += (efficiency - 0.5) * 40.0
+
+	# Factor bonus secreto: cada 10% de la meta superado aporta ~1.5 pts,
+	# con tope en 30 pts (equivale a superar la meta en un 200%).
+	var bonus := minf((float(excess) / float(goal)) * 15.0, 30.0)
+	score += bonus
+
+	if score >= 95.0:
 		return 3
-	var third := maxi(max_errors / 3, 1)
-	if error_count <= third:
+	elif score >= 75.0:
 		return 2
 	return 1
 
