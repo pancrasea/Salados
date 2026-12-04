@@ -40,6 +40,9 @@ END_EARNINGS,Ganado hoy: ${earnings},Earned today: ${earnings},Ganho hoje: ${ear
 END_RENT,Renta: -${rent},Rent: -${rent},Aluguel: -${rent}
 END_BALANCE,Saldo: ${balance},Balance: ${balance},Saldo: ${balance}
 END_DEBT,"¡No alcanzó para la renta! Deuda: ${debt}","Not enough for rent! Debt: ${debt}","Não deu para pagar o aluguel! Dívida: ${debt}"
+END_NET,"Neto hoy: ${net}","Net today: ${net}","Líquido hoje: ${net}"
+END_STATS,"Atendidos: {served}  |  Perdidos: {lost}  |  Errores: {mistakes}","Served: {served}  |  Lost: {lost}  |  Mistakes: {mistakes}","Atendidos: {served}  |  Perdidos: {lost}  |  Erros: {mistakes}"
+END_STARS,"Calificación: {stars}","Rating: {stars}","Classificação: {stars}"
 OBJECTIVE_TITLE,¡A COCINAR!,LET'S COOK!,VAMOS COZINHAR!
 OBJECTIVE_BODY,"Objetivo: prepara y sirve encebollados antes de que se acabe el tiempo.
 

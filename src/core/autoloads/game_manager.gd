@@ -18,6 +18,7 @@ var selected_level: LevelConfig
 var bank_money: int = 0
 var completed_levels: Dictionary = {}
 var best_earnings: Dictionary = {}
+var best_stars: Dictionary = {} ## level_id -> int (0-3)
 ## Único intento pendiente; incluye level_id para retomarlo desde Play.
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
@@ -33,6 +34,10 @@ signal minigame_finished(won: bool)
 var mistakes: int = 0
 ## Emitida al cambiar el contador de errores de la jornada.
 signal mistakes_changed(count: int)
+## Clientes atendidos con éxito durante el intento activo
+var customers_served: int = 0
+## Clientes que se marcharon sin ser atendidos durante el intento activo.
+var customers_lost: int = 0
 
 ## Barra de salinidad del intento activo (0–100) y efecto que ya se disparó.
 var salinity: float = 0.0
@@ -144,6 +149,7 @@ func _save_progress() -> void:
 	file.set_value("progress", "bank_money", bank_money)
 	file.set_value("progress", "completed_levels", completed_levels)
 	file.set_value("progress", "best_earnings", best_earnings)
+	file.set_value("progress", "best_stars", best_stars)
 	file.set_value("progress", "active_checkpoint", _active_checkpoint)
 	if file.save(PROGRESS_PATH) != OK:
 		push_warning("No se pudo guardar el progreso de niveles.")
@@ -156,6 +162,7 @@ func _load_progress() -> void:
 	bank_money = int(file.get_value("progress", "bank_money", 0))
 	completed_levels = file.get_value("progress", "completed_levels", {})
 	best_earnings = file.get_value("progress", "best_earnings", {})
+	best_stars = file.get_value("progress", "best_stars", {})
 	_active_checkpoint = file.get_value("progress", "active_checkpoint", {})
 	# Migración de partidas creadas con el guardado anterior por nivel.
 	if _active_checkpoint.is_empty():
@@ -293,11 +300,13 @@ func _initial_salinity() -> float:
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
 ## Los errores agotan la cordura, pero no terminan la jornada.
-func record_mistake() -> void:
+func record_mistake(lost: bool = false) -> void:
 	if not _attempt_active:
 		return
 	mistakes += 1
 	mistakes_changed.emit(mistakes)
+	if lost:
+		customers_lost += 1
 	save_checkpoint()
 
 
@@ -319,6 +328,7 @@ func get_patience_time_multiplier() -> float:
 func record_customer_served() -> void:
 	if not _attempt_active or selected_level == null:
 		return
+	customers_served += 1
 	salinity = minf(salinity + selected_level.salinity_per_customer, 100.0)
 	salinity_changed.emit(salinity)
 	if active_salinity_effect == null and salinity >= selected_level.salinity_threshold \
@@ -360,6 +370,8 @@ func start_day(deferred: bool = false) -> void:
 	mistakes = 0
 	mistakes_changed.emit(mistakes)
 	_autosave_elapsed = 0.0
+	customers_served = 0
+	customers_lost = 0
 	salinity = clampf(_initial_salinity(), 0.0, 100.0)
 	active_salinity_effect = null
 	salinity_changed.emit(salinity)
@@ -405,6 +417,20 @@ func finish_minigame(won: bool) -> void:
 					customer.restore_patience_fraction(0.20)
 	minigame_finished.emit(won)
 
+## Calcula estrellas (0-3) basandose en errores.
+## 0 estrellas si no se gano; de lo contrario depende del ratio de errores
+## frente al limite configurado en el nivel.
+func _calculate_starts(won: bool, error_count: int, max_errors: int) -> int:
+	if not won:
+		return 0
+	if error_count == 0:
+		return 3
+	var third := maxi(max_errors / 3, 1)
+	if error_count <= third:
+		return 2
+	return 1
+
+
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
 ## publica el resumen en `last_settlement`. Devuelve ese mismo resumen.
 ## Lo llama `main.gd` al recibir `day_ended`.
@@ -415,26 +441,35 @@ func end_day() -> Dictionary:
 	var debt := maxi(rent - money, 0)
 	money -= rent
 	money_changed.emit(money)
+	var net_earnings := day_earnings - rent
 	last_settlement = {
 		"earnings": day_earnings,
 		"rent": rent,
+		"net_earnings": net_earnings,
 		"balance": money,
 		"debt": debt,
+		"customers_served": customers_served,
+		"customers_lost": customers_lost,
+		"mistakes": mistakes,
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
+		var max_err := selected_level.max_mistakes
 		var won := day_earnings >= selected_level.money_goal
+		var stars := _calculate_starts(won, mistakes, max_err)
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
+		best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
 		if won:
 			completed_levels[level_id] = true
 			# El banco recibe solo ganancias netas de niveles superados.
-			bank_money += maxi(day_earnings - rent, 0)
+			bank_money += maxi(net_earnings, 0)
 		_active_checkpoint.clear()
 		last_settlement["won"] = won
-		last_settlement["mistakes"] = mistakes
+		last_settlement["stars"] = stars
 		last_settlement["goal"] = selected_level.money_goal
 		last_settlement["bank"] = bank_money
 		_save_progress()
+	
 	day_settled.emit(day_earnings, rent, money)
 	return last_settlement
 
