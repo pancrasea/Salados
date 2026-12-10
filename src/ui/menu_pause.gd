@@ -73,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _pause_game() -> void:
 	AudioManager.play_sound(AudioManager.SFX.PAUSE)
+	AudioManager.set_music_muffled(true)
 	settings_overlay.hide()
 	show()
 	get_tree().paused = true
@@ -82,6 +83,7 @@ func _pause_game() -> void:
 	%ContinueButton.grab_focus()
 
 func _resume_game() -> void:
+	AudioManager.set_music_muffled(false)
 	get_tree().paused = false
 	settings_overlay.hide()
 	hide()
@@ -94,6 +96,7 @@ func _on_continue_button_pressed() -> void:
 	_resume_game()
 
 func _on_home_button_pressed() -> void:
+	AudioManager.set_music_muffled(false)
 	get_tree().paused = false
 	settings_overlay.hide()
 	hide()

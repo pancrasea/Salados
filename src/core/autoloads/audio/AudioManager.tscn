@@ -20,6 +20,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_sfx.wav" id="18_hit"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/correct_coin.wav" id="19_coin"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monkey.wav" id="20_monkey"]
+[ext_resource type="AudioStream" path="res://assets/audio/rain.wav" id="21_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hombre_enojado.wav" id="22_angry_man"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mujer_enojada.wav" id="23_angry_woman"]
 
 [sub_resource type="Resource" id="Resource_rd3ms"]
 script = ExtResource("2_u4njw")
@@ -94,6 +97,14 @@ source = ExtResource("19_coin")
 script = ExtResource("2_u4njw")
 source = ExtResource("20_monkey")
 
+[sub_resource type="Resource" id="Resource_angry_man"]
+script = ExtResource("2_u4njw")
+source = ExtResource("22_angry_man")
+
+[sub_resource type="Resource" id="Resource_angry_woman"]
+script = ExtResource("2_u4njw")
+source = ExtResource("23_angry_woman")
+
 [sub_resource type="Resource" id="Resource_rwqoj"]
 script = ExtResource("2_u4njw")
 source = ExtResource("11_v23o0")
@@ -124,7 +135,9 @@ SFX_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 12: SubResource("Resource_minigame_win"),
 13: SubResource("Resource_hit"),
 14: SubResource("Resource_coin"),
-15: SubResource("Resource_monkey")
+15: SubResource("Resource_monkey"),
+16: SubResource("Resource_angry_man"),
+17: SubResource("Resource_angry_woman")
 })
 MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 0: SubResource("Resource_rwqoj"),
@@ -132,5 +145,9 @@ MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 })
 
 [node name="MusicStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1675133168]
+
+[node name="RainPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("21_rain")
+bus = &"MUSIC"
 
 [node name="EffectsPool" type="Node" parent="." unique_id=1476871507]

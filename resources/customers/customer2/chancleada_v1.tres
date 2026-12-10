@@ -32,6 +32,7 @@ prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), Ext
 [resource]
 script = ExtResource("1_njkmp")
 display_name = "Chancleada"
+angry_voice_gender = 1
 texture = ExtResource("2_4u6a8")
 texture_alt = ExtResource("3_qyv5b")
 scale = Vector2(0.4, 0.4)

@@ -8,8 +8,11 @@ const AUDIO_SETTINGS_PATH: String = "user://audio_settings.cfg"
 var sfx_volume_scale: float = DEFAULT_SFX_VOLUME
 var music_volume_scale: float = DEFAULT_MUSIC_VOLUME
 var _music_base_db: float = -10.0
+var _music_muffle_bus: int = -1
+var _music_muffle_effect: int = -1
 
 @onready var music_player: AudioStreamPlayer = $MusicStreamPlayer
+@onready var rain_player: AudioStreamPlayer = $RainPlayer
 @onready var effects_pool: Node = $EffectsPool
 
 var sfx_players: Array[AudioStreamPlayer] = []
@@ -31,7 +34,9 @@ enum SFX {
 	MINIGAME_WIN,
 	HIT,
 	CORRECT_COIN,
-	MONKEY
+	MONKEY,
+	ANGRY_MAN,
+	ANGRY_WOMAN
 }
 
 enum MUSIC {
@@ -44,12 +49,80 @@ enum MUSIC {
 
 func _ready() -> void:
 	_load_audio_settings()
+	_prepare_music_muffle()
+	_prepare_rain_loop()
+	call_deferred("_bind_rain_effect")
 	# Los efectos breves deben terminar de sonar aunque el árbol se pause.
 	effects_pool.process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in range(0, POOL_SIZE):
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
 		effects_pool.add_child(player)
 		sfx_players.append(player)
+
+
+## El filtro vive solo en MUSIC. Crea ese bus si el layout del proyecto no
+## lo trae, sin afectar los efectos de sonido ni cambiar la pista actual.
+func _prepare_music_muffle() -> void:
+	_music_muffle_bus = AudioServer.get_bus_index(&"MUSIC")
+	if _music_muffle_bus < 0:
+		AudioServer.add_bus()
+		_music_muffle_bus = AudioServer.get_bus_count() - 1
+		AudioServer.set_bus_name(_music_muffle_bus, "MUSIC")
+		AudioServer.set_bus_send(_music_muffle_bus, &"Master")
+	var filter := AudioEffectLowPassFilter.new()
+	filter.cutoff_hz = 900.0
+	filter.db = AudioEffectFilter.FILTER_24DB
+	AudioServer.add_bus_effect(_music_muffle_bus, filter)
+	_music_muffle_effect = AudioServer.get_bus_effect_count(_music_muffle_bus) - 1
+	AudioServer.set_bus_effect_enabled(_music_muffle_bus, _music_muffle_effect, false)
+
+
+## Mantiene la música reproduciéndose mientras el menú pausa el árbol y
+## activa un paso bajo; al salir restaura el sonido y el modo de proceso.
+func set_music_muffled(enabled: bool) -> void:
+	if _music_muffle_bus < 0 or _music_muffle_effect < 0:
+		return
+	music_player.process_mode = Node.PROCESS_MODE_ALWAYS if enabled else Node.PROCESS_MODE_INHERIT
+	rain_player.process_mode = Node.PROCESS_MODE_ALWAYS if enabled else Node.PROCESS_MODE_INHERIT
+	AudioServer.set_bus_effect_enabled(_music_muffle_bus, _music_muffle_effect, enabled)
+
+
+## Repite los 20 segundos importados sin modificar el recurso WAV compartido.
+func _prepare_rain_loop() -> void:
+	var source := rain_player.stream as AudioStreamWAV
+	if source == null:
+		push_warning("RainPlayer necesita rain.wav como AudioStreamWAV.")
+		return
+	var loop := source.duplicate() as AudioStreamWAV
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_begin = 0
+	loop.loop_end = int(roundf(loop.get_length() * loop.mix_rate))
+	rain_player.stream = loop
+	rain_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
+
+
+## GameManager se crea después de AudioManager; enlaza su señal al diferido.
+func _bind_rain_effect() -> void:
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager == null:
+		return
+	var effect_signal: Signal = game_manager.get("salinity_effect_changed")
+	effect_signal.connect(_on_salinity_effect_changed)
+	_on_salinity_effect_changed(game_manager.get("active_salinity_effect") as LevelEffect)
+
+
+func _on_salinity_effect_changed(effect: LevelEffect) -> void:
+	if effect != null and effect.effect_id == "rain":
+		if not rain_player.playing:
+			rain_player.volume_db = music_player.volume_db
+			rain_player.play()
+	else:
+		stop_rain()
+
+
+## Detiene el ambiente al terminar o abandonar el nivel.
+func stop_rain() -> void:
+	rain_player.stop()
 	
 ## Un volumen opcional permite previsualizar un efecto al nivel del slider
 ## que se está moviendo, sin alterar la preferencia guardada de efectos.
@@ -104,6 +177,7 @@ func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 	music_player.stream = stream
 	_music_base_db = volume_db
 	music_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
+	rain_player.volume_db = music_player.volume_db
 	music_player.bus = "MUSIC"
 	music_player.play()
 
@@ -112,6 +186,7 @@ func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 func set_music_volume(value: float) -> void:
 	music_volume_scale = clampf(value, 0.0, 1.0)
 	music_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
+	rain_player.volume_db = music_player.volume_db
 	_save_audio_settings()
 
 

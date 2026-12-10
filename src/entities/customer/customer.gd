@@ -41,6 +41,7 @@ var is_selected: bool = false
 ## Ratio de paciencia (0.0–1.0) en el momento en que fue atendido.
 ## Solo válido después de que served se emita; usado para calcular el pago.
 var patience_ratio_at_serve: float = 1.0
+var _anger_voice_played: bool = false
 
 ## Tarjeta de pedido instanciada encima del sprite del cliente (mundo).
 ## El HUD la usa como referencia para no duplicar datos.
@@ -254,6 +255,7 @@ func _rebuild_extras_row(extras: Array) -> void:
 func _update_patience_display() -> void:
 	patience_bar.value = patience_remaining
 	var patience_ratio := patience_remaining / patience_bar.max_value
+	_update_anger_voice(patience_ratio)
 	_update_skin_by_patience(patience_ratio)
 	if patience_ratio > 0.6:
 		patience_fill_style.bg_color = Color("#57b66f")
@@ -261,6 +263,19 @@ func _update_patience_display() -> void:
 		patience_fill_style.bg_color = Color("#e5ae4b")
 	else:
 		patience_fill_style.bg_color = Color("#df5b52")
+
+
+## Suena una sola vez al cruzar el umbral de la apariencia enojada; si el
+## cliente recupera paciencia, una nueva caída podrá reproducirlo otra vez.
+func _update_anger_voice(ratio: float) -> void:
+	if ratio > 0.3:
+		_anger_voice_played = false
+	elif not _anger_voice_played and state == State.WAITING and customer_data != null:
+		_anger_voice_played = true
+		if customer_data.angry_voice_gender == 1:
+			AudioManager.play_sound(AudioManager.SFX.ANGRY_WOMAN)
+		else:
+			AudioManager.play_sound(AudioManager.SFX.ANGRY_MAN)
 
 
 ## Elige la variante con el umbral más bajo que ya alcanzó el cliente.

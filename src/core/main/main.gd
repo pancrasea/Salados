@@ -133,6 +133,7 @@ func start_game() -> void:
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
 	GameManager.stop_day()
+	AudioManager.stop_rain()
 	if is_instance_valid(_minigame_modal):
 		_minigame_modal.queue_free()
 		_minigame_modal = null
@@ -171,6 +172,7 @@ func on_game_resumed() -> void:
 # Lógica al terminar el día. Liquida la renta y muestra el resumen.
 func _on_day_ended() -> void:
 	GameManager.end_day()
+	AudioManager.stop_rain()
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()

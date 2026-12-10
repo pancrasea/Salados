@@ -6,6 +6,8 @@ class_name CustomerData
 
 ## Name shown by interfaces that display customer identity.
 @export var display_name: String = "Cliente"
+## Voz al entrar en el estado de enojo (30 % de paciencia o menos).
+@export_enum("Hombre", "Mujer") var angry_voice_gender: int = 0
 ## Sprite que se muestra en el Visual del cliente. Si es null se conserva
 ## la textura que tenga la escena como fallback.
 @export var texture: Texture2D
