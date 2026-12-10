@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/minigame_coins.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.12, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.89, 0.78, 0.53, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Minigame1" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_script")
+time_limit_seconds = 10.0
+
+[node name="TimeLimit" type="Timer" parent="."]
+process_mode = 3
+one_shot = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+custom_minimum_size = Vector2(760, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TimeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
+layout_mode = 2
+alignment = 2
+
+[node name="TimeLabel" type="Label" parent="Overlay/Center/Panel/Margin/Content/TimeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
+theme_override_font_sizes/font_size = 22
+text = "MINIGAME_TIME"
+
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
+theme_override_font_sizes/font_size = 34
+text = "MINIGAME_1_TITLE"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MINIGAME_1_BODY"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CoinsArea" type="Control" parent="Overlay/Center/Panel/Margin/Content"]
+custom_minimum_size = Vector2(680, 180)
+layout_mode = 2
+
+[node name="DropZones" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Small" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
+custom_minimum_size = Vector2(210, 150)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MINIGAME_SMALL"
+horizontal_alignment = 1
+
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Medium" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
+custom_minimum_size = Vector2(210, 150)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MINIGAME_MEDIUM"
+horizontal_alignment = 1
+
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Large" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
+custom_minimum_size = Vector2(210, 150)
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large"]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MINIGAME_LARGE"
+horizontal_alignment = 1
+
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1

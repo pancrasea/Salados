@@ -9,13 +9,17 @@ class_name LevelConfig extends Resource
 @export var money_goal: int = 50
 ## Errores necesarios para agotar la barra de cordura; no terminan el nivel.
 @export_range(0, 100, 1) var max_mistakes: int = 10
-## Cada intervalo de juego activo se sortea la aparición de un minijuego.
-@export_range(1.0, 120.0, 1.0) var minigame_check_interval: float = 10.0
-## Probabilidad base y aumento por cada 25 puntos completos de saladez.
+## Probabilidad al salir cada cliente y aumento por cada 25 puntos de saladez.
 @export_range(0.0, 1.0, 0.01) var minigame_chance: float = 0.10
 @export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
 ## Aumento único de probabilidad mientras la cordura está agotada.
 @export_range(0.0, 1.0, 0.01) var minigame_chance_when_sanity_empty: float = 0.10
+## Escenas elegibles al activarse un minijuego; cada nivel puede cambiar su pool.
+@export var minigame_scenes: Array[PackedScene] = [
+	preload("res://src/ui/Minigame1.tscn"),
+	preload("res://src/ui/Minigame2.tscn"),
+	preload("res://src/ui/Minigame3.tscn"),
+]
 @export var balance: RunBalance
 @export var front_station: PackedScene
 @export var left_station: PackedScene

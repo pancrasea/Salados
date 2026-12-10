@@ -3,13 +3,14 @@ extends Control
 @onready var scene_layer: CanvasLayer = $SceneLayer
 @onready var mouse_interaction: CanvasLayer = $MouseInteraction
 @onready var hud: CanvasLayer = $HUD
+@onready var visual_effects: CanvasLayer = $VisualEffects
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
 const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
-const MINIGAME_DEMO_SCENE = preload("res://src/ui/MinigameDemo.tscn")
+const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -110,6 +111,7 @@ func start_game() -> void:
 	get_tree().paused = false
 	mouse_interaction.show()
 	hud.show()
+	visual_effects.show()
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -150,6 +152,7 @@ func return_to_menu() -> void:
 	get_tree().paused = false
 	mouse_interaction.hide()
 	hud.hide()
+	visual_effects.hide()
 	change_screen(MAIN_MENU_SCENE)
 
 
@@ -170,17 +173,27 @@ func _on_day_ended() -> void:
 	GameManager.end_day()
 	mouse_interaction.hide()
 	hud.hide()
+	visual_effects.hide()
 	get_tree().paused = true
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
 
 
-## Muestra el minijuego de prueba sobre el HUD y pausa todos los timers del día.
+## Sortea una escena del pool del nivel y pausa la jornada mientras está abierta.
 func _on_minigame_requested() -> void:
 	if is_instance_valid(_minigame_modal):
 		return
-	_minigame_modal = MINIGAME_DEMO_SCENE.instantiate() as MinigameDemo
+	var minigame_scene: PackedScene = MINIGAME_FALLBACK_SCENE
+	var level: LevelConfig = GameManager.selected_level
+	if level != null and not level.minigame_scenes.is_empty():
+		minigame_scene = level.minigame_scenes.pick_random()
+	_open_minigame(minigame_scene)
+
+
+## Abre cualquier escena compatible con `MinigameDemo.finished(won)`.
+func _open_minigame(scene: PackedScene) -> void:
+	_minigame_modal = scene.instantiate() as MinigameDemo
 	add_child(_minigame_modal)
 	_minigame_modal.finished.connect(_on_minigame_finished)
 	_music_paused_for_minigame = AudioManager.pause_music()

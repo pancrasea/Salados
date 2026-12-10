@@ -1,0 +1,42 @@
+extends CanvasLayer
+
+## Superpone lluvia al efecto `rain` y una viñeta leve al agotar la cordura.
+## Solo representa el estado; GameManager conserva las reglas de juego.
+
+@onready var _effect_rect: ColorRect = $EffectRect
+@onready var _shader_material: ShaderMaterial = _effect_rect.material as ShaderMaterial
+
+var _game_manager: Node = null
+var _rain_active: bool = false
+var _tunnel_active: bool = false
+
+
+func _ready() -> void:
+	_game_manager = get_node_or_null("/root/GameManager")
+	if _game_manager == null:
+		return
+	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
+	effect_signal.connect(_on_salinity_effect_changed)
+	var mistakes_signal: Signal = _game_manager.get("mistakes_changed")
+	mistakes_signal.connect(_on_mistakes_changed)
+	_on_salinity_effect_changed(_game_manager.get("active_salinity_effect") as LevelEffect)
+	_on_mistakes_changed(int(_game_manager.get("mistakes")))
+
+
+func _on_salinity_effect_changed(effect: LevelEffect) -> void:
+	_rain_active = effect != null and effect.effect_id == "rain"
+	_update_shader()
+
+
+func _on_mistakes_changed(count: int) -> void:
+	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
+	var limit := level.max_mistakes if level != null else 10
+	_tunnel_active = count >= limit
+	_update_shader()
+
+
+func _update_shader() -> void:
+	if _shader_material == null:
+		return
+	_shader_material.set_shader_parameter("rain_strength", 1.0 if _rain_active else 0.0)
+	_shader_material.set_shader_parameter("tunnel_strength", 1.0 if _tunnel_active else 0.0)

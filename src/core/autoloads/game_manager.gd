@@ -22,7 +22,6 @@ var best_earnings: Dictionary = {}
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
 var _autosave_elapsed: float = 0.0
-var _minigame_check_elapsed: float = 0.0
 ## True mientras el modal de minijuego mantiene la jornada en pausa.
 var minigame_active: bool = false
 ## Pide a Main mostrar el modal; se emite solo durante una jornada activa.
@@ -192,7 +191,6 @@ func save_checkpoint() -> void:
 		"elapsed": _day_elapsed,
 		"money": money,
 		"earnings": day_earnings,
-		"minigame_check_elapsed": _minigame_check_elapsed,
 		"mistakes": mistakes,
 		"raw": raw_stock,
 		"prepared": prepared_stock,
@@ -207,7 +205,6 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	_day_elapsed = clampf(float(checkpoint.get("elapsed", 0.0)), 0.0, _day_duration() - 0.1)
 	money = int(checkpoint.get("money", _starting_money()))
 	day_earnings = int(checkpoint.get("earnings", 0))
-	_minigame_check_elapsed = maxf(float(checkpoint.get("minigame_check_elapsed", 0.0)), 0.0)
 	mistakes = maxi(int(checkpoint.get("mistakes", 0)), 0)
 	mistakes_changed.emit(mistakes)
 	money_changed.emit(money)
@@ -355,7 +352,6 @@ func start_day(deferred: bool = false) -> void:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
 	_attempt_active = true
-	_minigame_check_elapsed = 0.0
 	minigame_active = false
 	mistakes = 0
 	mistakes_changed.emit(mistakes)
@@ -404,6 +400,23 @@ func finish_minigame(won: bool) -> void:
 				if is_instance_valid(customer):
 					customer.restore_patience_fraction(0.20)
 	minigame_finished.emit(won)
+
+
+## Sortea un minijuego una vez al salir cada cliente, atendido o impaciente.
+## Conserva la probabilidad base y los aumentos por saladez y cordura agotada.
+func roll_minigame_after_customer_departure() -> void:
+	if not _attempt_active or not day_running or minigame_active:
+		return
+	var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
+	var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
+	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+	var sanity_bonus := selected_level.minigame_chance_when_sanity_empty if selected_level != null else 0.10
+	var chance := base_chance + floori(salinity / 25.0) * step_chance
+	if mistakes >= sanity_limit:
+		chance += sanity_bonus
+	if randf() < clampf(chance, 0.0, 1.0):
+		minigame_active = true
+		minigame_requested.emit()
 
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
 ## publica el resumen en `last_settlement`. Devuelve ese mismo resumen.
@@ -454,21 +467,6 @@ func _process(delta: float) -> void:
 		return
 	_day_elapsed += delta
 	_autosave_elapsed += delta
-	_minigame_check_elapsed += delta
-	var check_interval := selected_level.minigame_check_interval if selected_level != null else 10.0
-	if _minigame_check_elapsed >= check_interval:
-		_minigame_check_elapsed -= check_interval
-		var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
-		var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
-		var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
-		var sanity_bonus := selected_level.minigame_chance_when_sanity_empty if selected_level != null else 0.10
-		var chance := base_chance + floori(salinity / 25.0) * step_chance
-		if mistakes >= sanity_limit:
-			chance += sanity_bonus
-		chance = clampf(chance, 0.0, 1.0)
-		if _attempt_active and not minigame_active and randf() < chance:
-			minigame_active = true
-			minigame_requested.emit()
 	if _autosave_elapsed >= 5.0:
 		_autosave_elapsed = 0.0
 		save_checkpoint()

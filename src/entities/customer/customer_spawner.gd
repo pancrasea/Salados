@@ -167,6 +167,9 @@ func _on_customer_finished(customer: CustomerBase) -> void:
 	_arrange_customers()
 	customer.queue_free()
 	_schedule_empty_spawn()
+	var gm := _game_manager()
+	if gm != null:
+		gm.call("roll_minigame_after_customer_departure")
 
 
 ## Paga el reward del arquetipo, con el tope configurable para pedidos sueltos.

@@ -1,12 +1,12 @@
 extends CanvasLayer
 class_name MinigameDemo
 
-## Modal temporal de minijuego. `finished` solo informa el resultado elegido;
-## Main cierra el modal y reanuda la partida.
+## Base compartida por las tres escenas de minijuego. `finished` informa el
+## resultado; Main cierra la escena y reanuda la partida.
 signal finished(won: bool)
 
-## Tiempo real disponible para elegir un resultado; corre con el juego pausado.
-@export_range(1.0, 60.0, 1.0) var time_limit_seconds: float = 10.0
+## Tiempo real disponible para completar cada escena; corre con el juego pausado.
+@export_range(1.0, 60.0, 1.0) var time_limit_seconds: float = 5.0
 
 var _completed: bool = false
 @onready var _timer: Timer = $TimeLimit

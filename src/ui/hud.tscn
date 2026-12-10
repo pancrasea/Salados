@@ -193,6 +193,7 @@ theme_override_font_sizes/font_size = 24
 horizontal_alignment = 2
 
 [node name="SalinityPanel" type="Control" parent="."]
+visible = false
 anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
@@ -207,6 +208,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="PatiencePanel" type="Control" parent="."]
+visible = false
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5

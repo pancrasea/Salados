@@ -18,6 +18,15 @@ HUD_SALINITY,Saladez,Saltiness,Salinidade
 HUD_PATIENCE,Cordura,Sanity,Sanidade
 HUD_MISTAKES,Errores: {count},Mistakes: {count},Erros: {count}
 MINIGAME_DEMO_TITLE,Minijuego emergente,Pop-up minigame,Minijogo surpresa
+MINIGAME_1_TITLE,Minijuego #1,Minigame #1,Minijogo #1
+MINIGAME_2_TITLE,Minijuego #2,Minigame #2,Minijogo #2
+MINIGAME_2_BODY,Haz clic en las tres moscas antes de que acabe el tiempo.,Click all three flies before time runs out.,Clique nas três moscas antes que o tempo acabe.
+MINIGAME_3_TITLE,Minijuego #3: Fusibles,Minigame #3: Fuses,Minijogo #3: Fusíveis
+MINIGAME_3_BODY,Activa los tres fusibles.,Turn on all three fuses.,Ative os três fusíveis.
+MINIGAME_1_BODY,Ordena las seis monedas por tamaño.,Sort the six coins by size.,Organize as seis moedas por tamanho.
+MINIGAME_SMALL,Pequeñas,Small,Pequenas
+MINIGAME_MEDIUM,Medianas,Medium,Médias
+MINIGAME_LARGE,Grandes,Large,Grandes
 MINIGAME_DEMO_BODY,Prueba de resultado: elige ganar o perder para continuar.,Result test: choose win or lose to continue.,Teste de resultado: escolha ganhar ou perder para continuar.
 MINIGAME_WIN,Gana,Win,Ganhar
 MINIGAME_LOSE,Pierde,Lose,Perder
