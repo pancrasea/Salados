@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://d3r4uquulj0u4" path="res://src/ui/main_menu.gd" id="1_0ogta"]
 [ext_resource type="Texture2D" uid="uid://cytql4154ax01" path="res://assets/sprites/ui/buttons/botones-21.png" id="2_0ogta"]
 [ext_resource type="Texture2D" uid="uid://ca2h28qvlu26b" path="res://assets/sprites/ui/logos/Logo salados.png" id="2_ihbld"]
-[ext_resource type="Texture2D" uid="uid://ra1jmfnqj8ss" path="res://assets/backgrounds/Portada.png" id="2_u6542"]
+[ext_resource type="Texture2D" uid="uid://ra1jmfnqj8ss" path="res://assets/sprites/ui/fondos/Portada.png" id="2_u6542"]
 [ext_resource type="Texture2D" uid="uid://dwu3kpbwaf335" path="res://assets/sprites/ui/logos/logo studio.png" id="4_u6542"]
 
 [sub_resource type="VideoStreamTheora" id="VideoStreamTheora_u6542"]
@@ -12,6 +12,14 @@ file = "res://assets/cinematic.ogv"
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_icyp6"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5uh16"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u6542"]
+atlas = ExtResource("2_0ogta")
+region = Rect2(276.583, 26.578, 248.322, 61.866)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ihbld"]
+atlas = ExtResource("2_0ogta")
+region = Rect2(21.093702, 26.577908, 248.32231, 61.866344)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue"]
 bg_color = Color(0.13, 0.12, 0.09, 0.93)
@@ -48,14 +56,6 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ihbld"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(21.093702, 26.577908, 248.32231, 61.866344)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_u6542"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(276.583, 26.578, 248.322, 61.866)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dbyr8"]
 atlas = ExtResource("2_0ogta")
@@ -164,10 +164,11 @@ alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_ihbld")
-texture_hover = SubResource("AtlasTexture_u6542")
+texture_normal = SubResource("AtlasTexture_u6542")
+texture_hover = SubResource("AtlasTexture_ihbld")
+texture_disabled = SubResource("AtlasTexture_ihbld")
 
-[node name="ContinueButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer"]
+[node name="ContinueButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1009685425]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(248, 62)
 layout_mode = 2
@@ -176,8 +177,8 @@ theme_override_colors/font_hover_color = Color(1, 0.94, 0.74, 1)
 theme_override_colors/font_disabled_color = Color(0.55, 0.55, 0.55, 1)
 theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_continue")
-theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_continue_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_continue_disabled")
 text = "MENU_CONTINUE"
 
@@ -219,7 +220,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture_normal = SubResource("AtlasTexture_l8p87")
 
-[node name="LanguageSelect" type="OptionButton" parent="."]
+[node name="LanguageSelect" type="OptionButton" parent="." unique_id=37617657]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

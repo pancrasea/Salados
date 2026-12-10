@@ -39,6 +39,8 @@ signal food_spawned(food: ItemData, item: BaseItem)
 @export_range(0.0, 2.0, 0.05) var click_area_visual_factor: float = 0.0
 ## Multiplica solo el ancho del collider ajustado; 1.0 conserva el ancho actual.
 @export_range(1.0, 3.0, 0.05) var click_area_width_factor: float = 1.0
+## Amplía ambos ejes del collider sin alterar el sprite ni los demás spawners.
+@export_range(1.0, 3.0, 0.05) var click_area_multiplier: float = 1.0
 ## Slots (unidades visibles) por cada ItemData de `foods`. Acota cuántas
 ## unidades del mismo ingrediente se muestran a la vez.
 @export_range(1, 6, 1) var slots_per_item: int = 1
@@ -187,7 +189,7 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 	add_child(item)
 	if item.sprite_2d != null:
 		item.sprite_2d.scale *= item_visual_scale
-	_fit_click_area_to_sprite(item)
+	#_fit_click_area_to_sprite(item)
 	if show_name_labels:
 		_add_name_label(item, food)
 	item.tree_exited.connect(_on_food_exited.bind(flat_index))
@@ -196,7 +198,7 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 
 
 func _fit_click_area_to_sprite(item: BaseItem) -> void:
-	if click_area_visual_factor <= 0.0 or item.sprite_2d == null or item.sprite_2d.texture == null:
+	if click_area_visual_factor <= 0.0 and click_area_multiplier == 1.0:
 		return
 	var collider := item.get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
 	var rectangle: RectangleShape2D = null
@@ -204,11 +206,13 @@ func _fit_click_area_to_sprite(item: BaseItem) -> void:
 		rectangle = collider.shape as RectangleShape2D
 	if rectangle == null or rectangle.size.x <= 0.0 or rectangle.size.y <= 0.0:
 		return
-	var visual_size := item.sprite_2d.texture.get_size() * item.sprite_2d.scale.abs() * click_area_visual_factor
-	visual_size.x *= click_area_width_factor
+	var adjusted_size := rectangle.size
+	if click_area_visual_factor > 0.0 and item.sprite_2d != null and item.sprite_2d.texture != null:
+		adjusted_size = item.sprite_2d.texture.get_size() * item.sprite_2d.scale.abs() * click_area_visual_factor
+		adjusted_size.x *= click_area_width_factor
 	# La forma se duplica para no cambiar el collider compartido de otros ítems.
 	var adjusted_rectangle := rectangle.duplicate() as RectangleShape2D
-	adjusted_rectangle.size = visual_size
+	adjusted_rectangle.size = adjusted_size * click_area_multiplier
 	collider.shape = adjusted_rectangle
 
 

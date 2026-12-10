@@ -7,6 +7,6 @@
 script = ExtResource("1")
 name = "ITEM_CANGUIL"
 icon = ExtResource("2")
-price = 2
+price = 1
 item_id = "canguil"
 is_final_product = true

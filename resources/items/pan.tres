@@ -7,6 +7,6 @@
 script = ExtResource("1")
 name = "ITEM_PAN"
 icon = ExtResource("2")
-price = 2
+price = 1
 item_id = "pan"
 is_final_product = true

@@ -11,6 +11,6 @@ region = Rect2(600, 84, 356, 236)
 script = ExtResource("1")
 name = "ITEM_CHIFLE"
 icon = SubResource("AtlasTexture_k6aad")
-price = 3
+price = 1
 item_id = "chifle"
 is_final_product = true

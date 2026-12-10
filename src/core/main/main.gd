@@ -11,6 +11,7 @@ const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
+const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -21,6 +22,9 @@ var _level_ui: Node = null
 var _starting_level: bool = false
 var _minigame_modal: MinigameDemo = null
 var _music_paused_for_minigame: bool = false
+var _tutorial_modal: TutorialSlides = null
+var _tutorial_resume_game: bool = false
+var _tutorial_start_resumed_day: bool = false
 
 func _ready() -> void:
 	GameManager.main = self
@@ -77,6 +81,15 @@ func start_game() -> void:
 		var side: int = cfg[0]
 		var packed: PackedScene = cfg[1]
 		var node := packed.instantiate()
+		# Solo cambia el arte frontal: el spawner y las colisiones siguen en la escena.
+		
+		if side == GameManager.Side.FRONT and level != null and level.front_background != null:
+			var backdrop := node.get_node_or_null("Fondo") as TextureRect
+			if backdrop != null:
+				backdrop.texture = level.front_background
+				backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				
 		node.hide()
 		scene_layer.add_child(node)
 		stations[side] = node
@@ -101,7 +114,7 @@ func start_game() -> void:
 		_level_ui = level.ui_scene.instantiate()
 		add_child(_level_ui)
 	if level != null and level.music != null:
-		AudioManager.play_stream(level.music)
+		AudioManager.play_stream(level.music, level.music_volume_db)
 	else:
 		AudioManager.play_music(AudioManager.MUSIC.GAME_TRACK)
 	# start_day diferido: el timer y el spawner arrancan al cerrar el banner.
@@ -117,29 +130,61 @@ func start_game() -> void:
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
 	if banner != null:
 		banner.hide()
-	var hud_typed := hud as Node
-	if not resuming:
-		hud_typed.connect("objective_banner_closed", _on_objective_banner_closed, CONNECT_ONE_SHOT)
-		hud.call("show_objective_banner")
+#	var hud_typed := hud as Node
+#	if not resuming:
+#		hud_typed.connect("objective_banner_closed", _on_objective_banner_closed, CONNECT_ONE_SHOT)
 	var fade_out := create_tween()
 	fade_out.tween_property(curtain, "color:a", 0.0, 0.25)
 	await fade_out.finished
 	transition.queue_free()
 	_starting_level = false
-	if resuming:
+	# El tutorial abre antes de arrancar el reloj y los clientes del nivel 1.
+	if level != null and level.level_id == "level_1":
+		_tutorial_start_resumed_day = true
+		open_tutorial()
+	else:
 		_on_objective_banner_closed()
+
+
+## Abre las tres páginas con el juego congelado. Desde pausa conserva ese menú
+## al cerrar; el inicio automático del nivel 1 devuelve el control al juego.
+func open_tutorial(from_pause: bool = false) -> void:
+	if is_instance_valid(_tutorial_modal):
+		return
+	_tutorial_resume_game = not from_pause
+	_tutorial_modal = TUTORIAL_SCENE.instantiate() as TutorialSlides
+	add_child(_tutorial_modal)
+	_tutorial_modal.finished.connect(_on_tutorial_finished)
+	get_tree().paused = true
+
+
+func is_tutorial_active() -> bool:
+	return is_instance_valid(_tutorial_modal)
+
+
+func _on_tutorial_finished() -> void:
+	_tutorial_modal.queue_free()
+	_tutorial_modal = null
+	if _tutorial_resume_game:
+		get_tree().paused = false
+		if _tutorial_start_resumed_day:
+			_on_objective_banner_closed()
+	_tutorial_start_resumed_day = false
 
 
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
 	GameManager.stop_day()
+	if is_instance_valid(_tutorial_modal):
+		_tutorial_modal.queue_free()
+		_tutorial_modal = null
+	_tutorial_start_resumed_day = false
 	AudioManager.stop_rain()
 	if is_instance_valid(_minigame_modal):
+		AudioManager.end_minigame_music(_music_paused_for_minigame)
 		_minigame_modal.queue_free()
 		_minigame_modal = null
-	if _music_paused_for_minigame:
-		AudioManager.resume_music()
-		_music_paused_for_minigame = false
+	_music_paused_for_minigame = false
 	GameManager.minigame_active = false
 	GameManager.teardown_stations()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -198,7 +243,7 @@ func _open_minigame(scene: PackedScene) -> void:
 	_minigame_modal = scene.instantiate() as MinigameDemo
 	add_child(_minigame_modal)
 	_minigame_modal.finished.connect(_on_minigame_finished)
-	_music_paused_for_minigame = AudioManager.pause_music()
+	_music_paused_for_minigame = AudioManager.begin_minigame_music()
 	get_tree().paused = true
 
 
@@ -210,9 +255,8 @@ func _on_minigame_finished(won: bool) -> void:
 	_minigame_modal.hide()
 	_minigame_modal.queue_free()
 	_minigame_modal = null
-	if _music_paused_for_minigame:
-		AudioManager.resume_music()
-		_music_paused_for_minigame = false
+	AudioManager.end_minigame_music(_music_paused_for_minigame)
+	_music_paused_for_minigame = false
 	get_tree().paused = false
 
 

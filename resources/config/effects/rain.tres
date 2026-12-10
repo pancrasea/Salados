@@ -6,4 +6,4 @@
 script = ExtResource("1")
 effect_id = "rain"
 title_key = "EFFECT_RAIN"
-patience_time_multiplier = 0.8
+patience_time_multiplier = 0.6

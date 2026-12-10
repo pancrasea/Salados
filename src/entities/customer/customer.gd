@@ -319,44 +319,14 @@ func can_receive(item: ItemData) -> bool:
 	return customer_data.requested_item != null and item == customer_data.requested_item
 
 
-## Pago efectivo:
-## - Suma el price de los prepared_ingredients + extras del pedido.
-## - Si use_minimum_reward está activo y el resultado es menor que
-##   customer_data.reward, se devuelve customer_data.reward como piso.
-## - Pedidos individuales (standalone) respetan standalone_reward_cap.
+## Pago efectivo: precio del plato base más cada extra del pedido.
+## Los preparados internos definen la receta, pero no suman al precio de venta.
 func reward_for_order() -> int:
 	if customer_data == null:
 		return 0
 	if order == null:
 		return customer_data.reward
-
-	var game_manager := get_node_or_null("/root/GameManager")
-	var level: LevelConfig = null
-	if game_manager != null:
-		level = game_manager.get("selected_level") as LevelConfig
-
-	var multiplier := level.ingredient_price_multiplier if level != null else 1.0
-
-	# Pedido individual: sin ingredientes preparados
-	if level != null and level.standalone_pool.has(order.base):
-		var base_price := int(round(order.base.price * multiplier)) if order.base != null else 0
-		var cap := level.standalone_reward_cap
-		return mini(maxi(base_price, 0), cap)
-
-	# Pedido compuesto: suma preparados + extras
-	var total := 0
-	for ingredient in order.prepared_ingredients:
-		if ingredient != null:
-			total += int(round(ingredient.price * multiplier))
-	for extra in order.extras:
-		if extra != null:
-			total += int(round(extra.price * multiplier))
-
-	# Piso por reward del arquetipo
-	if level != null and level.use_minimum_reward:
-		total = maxi(total, customer_data.reward)
-
-	return maxi(total, 0)
+	return maxi(order.price(), 0)
 
 
 ## Accepts an item while this customer is still waiting; selection is NOT

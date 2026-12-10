@@ -2,16 +2,12 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhkwnxxqekyqg"
-path="res://.godot/imported/fondo_atras.jpg-baaec363ceb1cd69c9d25830a035db1b.ctex"
-metadata={
-"vram_texture": false
-}
+uid="uid://cd2htyb7m6qo7"
+valid=false
 
 [deps]
 
-source_file="res://assets/backgrounds/fondo_atras.jpg"
-dest_files=["res://.godot/imported/fondo_atras.jpg-baaec363ceb1cd69c9d25830a035db1b.ctex"]
+source_file="res://assets/sprites/ui/fondos/level4.jpg"
 
 [params]
 

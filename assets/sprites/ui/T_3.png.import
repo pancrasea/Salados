@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ra1jmfnqj8ss"
-path="res://.godot/imported/Portada.png-cc29c75e058f0929f8b15ca41785f808.ctex"
+uid="uid://658e1ps6ribo"
+path="res://.godot/imported/T_3.png-bce27336ead8f33e71ea40228b08297b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/Portada.png"
-dest_files=["res://.godot/imported/Portada.png-cc29c75e058f0929f8b15ca41785f808.ctex"]
+source_file="res://assets/sprites/ui/T_3.png"
+dest_files=["res://.godot/imported/T_3.png-bce27336ead8f33e71ea40228b08297b.ctex"]
 
 [params]
 

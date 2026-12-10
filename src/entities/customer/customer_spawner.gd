@@ -19,6 +19,8 @@ signal customers_changed(customers: Array)
 @export var order_generator: OrderGenerator
 ## Cuantas opciones iniciales de favorite_orders puede pedir cada cliente.
 @export_range(1, 3, 1) var customer_order_options: int = 3
+## Peso de las preferencias con jugo, inyectado por el nivel.
+@export_range(1.0, 10.0, 0.5) var juice_preference_weight: float = 1.0
 ## Maximum number of active customers; the hard limit is three.
 @export_range(1, 3, 1) var max_customers: int = 3
 ## Time between automatic spawn attempts, in seconds.
@@ -135,7 +137,7 @@ func spawn_customer() -> CustomerBase:
 	if order_generator != null:
 		# Asignado antes de add_child para que _ready pinte el pedido.
 		customer.order = order_generator.generate_for_customer(
-			customer.customer_data, customer_order_options
+			customer.customer_data, customer_order_options, juice_preference_weight
 		)
 	add_child(customer)
 	active_customers.append(customer)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b74auttk21vt4"
-path="res://.godot/imported/fondo_atras_alt.png-a2ec939258a5ac55edd647631974a2a4.ctex"
+uid="uid://chmub6na0nip4"
+path="res://.godot/imported/level3.png-71202cb58893e6c88e050282aec8616d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/fondo_atras_alt.png"
-dest_files=["res://.godot/imported/fondo_atras_alt.png-a2ec939258a5ac55edd647631974a2a4.ctex"]
+source_file="res://assets/sprites/ui/fondos/level3.png"
+dest_files=["res://.godot/imported/level3.png-71202cb58893e6c88e050282aec8616d.ctex"]
 
 [params]
 

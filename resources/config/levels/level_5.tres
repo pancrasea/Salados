@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b3x1hu4bropgr" path="res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://cprepstation1" path="res://src/entities/station/PreparationStation.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://6h1tgsfrar2a" path="res://src/entities/station/BackStation.tscn" id="6"]
-[ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/GAME_TRACK.mp3" id="7"]
+[ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/music/GAME_TRACK.mp3" id="7"]
 [ext_resource type="Resource" uid="uid://h0p1oe53ub4q" path="res://resources/customers/customer1/omelec_v1.tres" id="8"]
 [ext_resource type="Resource" uid="uid://6rbxjldn5s3m" path="res://resources/customers/customer2/chancleada_v1.tres" id="9"]
 [ext_resource type="Resource" uid="uid://nl3jb2lsawa2" path="res://resources/customers/customer3/toti_v1.tres" id="10"]
@@ -23,14 +23,16 @@
 [ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="24"]
 [ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
 [ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
+[ext_resource type="Texture2D" uid="uid://b1dh8wtlbrreo" path="res://assets/sprites/ui/fondos/level5.png" id="30_background"]
 
 [resource]
 script = ExtResource("1")
 level_id = "level_5"
 title_key = "LEVEL_5_NAME"
-money_goal = 110
+money_goal = 55
 balance = ExtResource("2")
 front_station = ExtResource("3")
+front_background = ExtResource("30_background")
 left_station = ExtResource("4")
 right_station = ExtResource("5")
 back_station = ExtResource("6")

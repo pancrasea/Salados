@@ -22,11 +22,15 @@ class_name LevelConfig extends Resource
 ]
 @export var balance: RunBalance
 @export var front_station: PackedScene
+## Textura opcional para Fondo de la estación de clientes; null conserva la escena.
+@export var front_background: Texture2D
 @export var left_station: PackedScene
 @export var right_station: PackedScene
 @export var back_station: PackedScene
 @export var ui_scene: PackedScene
 @export var music: AudioStream
+## Ganancia base de la pista del nivel, antes del slider global de música.
+@export_range(-40.0, 20.0, 0.001) var music_volume_db: float = -10.215
 
 ## Salinidad en puntos porcentuales. Al alcanzar el umbral se elige un efecto
 ## de la pool una sola vez por intento y permanece hasta terminar el día.
@@ -42,6 +46,8 @@ class_name LevelConfig extends Resource
 @export var customer_pool: Array[CustomerData] = []
 ## Cantidad de pedidos preferidos disponibles por cliente en este nivel.
 @export_range(1, 3, 1) var customer_order_options: int = 3
+## Peso de una preferencia con jugo frente a otra; 1 conserva el sorteo uniforme.
+@export_range(1.0, 10.0, 0.5) var juice_preference_weight: float = 1.0
 ## Multiplica la paciencia inicial del arquetipo en este nivel (1 = normal).
 @export_range(0.1, 5.0, 0.1) var customer_patience_multiplier: float = 1.0
 ## Intervalo mínimo entre intentos de aparición; 0 usa el ritmo de RunBalance.
@@ -52,7 +58,7 @@ class_name LevelConfig extends Resource
 @export var prepared_ingredient_pool: Array[ItemData] = []
 @export_range(1, 6, 1) var prepared_ingredient_count: int = 3
 @export var standalone_pool: Array[ItemData] = []
-## Pago máximo de un pedido individual del pool; los platos conservan reward.
+## Campo legado conservado para recursos existentes; el pago usa OrderData.price().
 @export_range(0, 100000, 1) var standalone_reward_cap: int = 10
 @export_range(0.0, 1.0, 0.05) var standalone_chance: float = 0.2
 @export var extras_pool: Array[ItemData] = []
@@ -62,7 +68,7 @@ class_name LevelConfig extends Resource
 @export_range(0, 5, 1) var max_extras: int = 3
 ## Límite de toppings en extras; el jugo no consume este cupo.
 @export_range(0, 5, 1) var max_toppings: int = 3
-## Si true, el reward del arquetipo actúa como piso del pago calculado.
+## Campo legado: el precio actual no usa un piso por arquetipo.
 @export var use_minimum_reward: bool = false
-## Multiplica el precio de cada ingrediente preparado antes de sumar (1 = sin cambios).
+## Campo legado: los preparados internos ya no suman al precio de venta.
 @export_range(0.1, 10.0, 0.1) var ingredient_price_multiplier: float = 1.0

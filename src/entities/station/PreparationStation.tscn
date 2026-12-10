@@ -1,11 +1,10 @@
 [gd_scene format=3 uid="uid://cprepstation1"]
 
 [ext_resource type="Script" uid="uid://cpdr06go35ch6" path="res://src/entities/station/preparation_station.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cuhgr0bfovcib" path="res://assets/backgrounds/fondo_dere.jpg" id="2_peek1"]
+[ext_resource type="Texture2D" uid="uid://c31pw5w5gtu4i" path="res://assets/sprites/ui/fondos/back_alley.jpg" id="2_peek1"]
 [ext_resource type="PackedScene" uid="uid://csouppot001" path="res://src/entities/station/soup_pot.tscn" id="2_pot"]
 [ext_resource type="Texture2D" uid="uid://bbxo3subh85w8" path="res://assets/sprites/environment/mesa_servir.png" id="3_6t4h4"]
 [ext_resource type="PackedScene" uid="uid://cdispatch001" path="res://src/entities/station/dispatch_zone.tscn" id="3_dispatch"]
-[ext_resource type="PackedScene" uid="uid://ctrashbin01" path="res://src/entities/station/trash_bin.tscn" id="4_trash"]
 [ext_resource type="Script" uid="uid://d32mm0dvlxby5" path="res://src/entities/item/food_spawner.gd" id="5_spawner"]
 [ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="6_item"]
 [ext_resource type="PackedScene" uid="uid://cprepj6on75a7" path="res://src/entities/item/base_item.tscn" id="7_base"]
@@ -111,11 +110,11 @@ shape = SubResource("RectangleShape2D_assembly")
 position = Vector2(1273, 778)
 
 [node name="ClearButton" type="Button" parent="."]
-offset_left = 1480.0
+offset_left = 1440.0
 offset_top = 748.0
-offset_right = 1620.0
+offset_right = 1660.0
 offset_bottom = 808.0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "PREP_CLEAR"
 
 [node name="ZonaPlatos" type="ColorRect" parent="." unique_id=1746078183]
@@ -177,40 +176,18 @@ slot_spacing = 243.0
 first_slot_offset = Vector2(-243, 0)
 show_name_labels = false
 item_scale = Vector2(2, 2)
+click_area_multiplier = 1.3
 slots_per_item = 3
 horizontal_groups = true
 row_spacing = 250.0
 stock_source = 1
 click_to_station = true
 
-[node name="ZonaBasura" type="ColorRect" parent="." unique_id=1410996426]
-visible = false
-offset_left = 90.0
-offset_top = 900.0
-offset_right = 270.0
-offset_bottom = 1020.0
-mouse_filter = 2
-color = Color(0.18, 0.11, 0.11, 0.35)
-
-[node name="Titulo" type="Label" parent="ZonaBasura" unique_id=1720588686]
-visible = false
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 172.0
-offset_bottom = 40.0
-theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
-text = "PREP_TRASH"
-
-[node name="TrashBin" parent="." unique_id=1992756239 instance=ExtResource("4_trash")]
-position = Vector2(130, 1159)
-
 [node name="ZonaDespacho" type="ColorRect" parent="." unique_id=1337376582]
-offset_left = 810.0
-offset_top = 140.0
-offset_right = 1110.0
-offset_bottom = 300.0
+offset_left = 2090.0
+offset_top = 400.0
+offset_right = 2390.0
+offset_bottom = 560.0
 mouse_filter = 2
 color = Color(0.11, 0.15, 0.19, 0.45)
 
@@ -219,10 +196,12 @@ layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 292.0
-offset_bottom = 40.0
+offset_bottom = 152.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "DISPATCH_TITLE"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="DispatchZone" parent="." unique_id=549202623 instance=ExtResource("3_dispatch")]
-position = Vector2(960, 220)
+position = Vector2(2240, 480)

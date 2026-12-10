@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cuhgr0bfovcib"
-path="res://.godot/imported/fondo_dere.jpg-e666b9d2bf7cceb20aea754229a45d14.ctex"
+uid="uid://dx10jxctr1lhu"
+path="res://.godot/imported/level2.png-3b6c14a50a08651c14f491face8c6991.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/fondo_dere.jpg"
-dest_files=["res://.godot/imported/fondo_dere.jpg-e666b9d2bf7cceb20aea754229a45d14.ctex"]
+source_file="res://assets/sprites/ui/fondos/level2.png"
+dest_files=["res://.godot/imported/level2.png-3b6c14a50a08651c14f491face8c6991.ctex"]
 
 [params]
 

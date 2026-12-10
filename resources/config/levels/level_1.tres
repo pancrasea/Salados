@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://src/entities/station/PreparationStation.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://src/entities/station/BackStation.tscn" id="6"]
-[ext_resource type="AudioStream" path="res://assets/audio/GAME_TRACK.mp3" id="7"]
+[ext_resource type="AudioStream" uid="uid://dd7oey87jgqw5" path="res://assets/audio/music/placeholder_music1.mp3" id="7"]
 [ext_resource type="Resource" path="res://resources/customers/customer1/omelec_v1.tres" id="8"]
 [ext_resource type="Resource" path="res://resources/customers/customer2/chancleada_v1.tres" id="9"]
 [ext_resource type="Resource" path="res://resources/items/encebollado.tres" id="10"]
@@ -26,7 +26,7 @@
 script = ExtResource("1")
 level_id = "level_1"
 title_key = "LEVEL_1_NAME"
-money_goal = 45
+money_goal = 23
 initial_salinity = 10.0
 salinity_per_customer = 10.0
 salinity_threshold = 60.0
@@ -37,6 +37,7 @@ left_station = ExtResource("4")
 right_station = ExtResource("5")
 back_station = ExtResource("6")
 music = ExtResource("7")
+music_volume_db = -14.945
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9")])
 customer_order_options = 1
 customer_patience_multiplier = 2.0

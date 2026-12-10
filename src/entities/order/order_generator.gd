@@ -33,7 +33,7 @@ class_name OrderGenerator extends Node
 ## Sortea un pedido entre las primeras preferencias del arquetipo. Duplica el
 ## recurso para que el pedido de un cliente no modifique la plantilla compartida.
 ## Los arquetipos sin preferencias conservan el generador anterior como respaldo.
-func generate_for_customer(customer_data: CustomerData, available_options: int) -> OrderData:
+func generate_for_customer(customer_data: CustomerData, available_options: int, juice_weight: float = 1.0) -> OrderData:
 	if customer_data != null and not customer_data.favorite_orders.is_empty():
 		var count := mini(clampi(available_options, 1, 3), customer_data.favorite_orders.size())
 		var choices: Array[OrderData] = []
@@ -41,13 +41,33 @@ func generate_for_customer(customer_data: CustomerData, available_options: int) 
 			if customer_data.favorite_orders[index] != null:
 				choices.append(customer_data.favorite_orders[index])
 		if not choices.is_empty():
-			var chosen: OrderData = choices.pick_random()
+			# Solo cambia el sorteo entre preferencias existentes del arquetipo.
+			var total_weight := 0.0
+			for choice in choices:
+				total_weight += maxf(juice_weight, 1.0) if _has_juice(choice) else 1.0
+			var roll := randf() * total_weight
+			var chosen: OrderData = choices.back()
+			for choice in choices:
+				roll -= maxf(juice_weight, 1.0) if _has_juice(choice) else 1.0
+				if roll < 0.0:
+					chosen = choice
+					break
 			var order := chosen.duplicate(true) as OrderData
 			# La primera preferencia siempre es el plato base sin jugo ni toppings.
 			if chosen == customer_data.favorite_orders[0]:
 				order.extras.clear()
 			return order
 	return generate()
+
+
+## Reconoce jugo servido solo o como agregado de un plato favorito.
+func _has_juice(order: OrderData) -> bool:
+	if order.base != null and order.base.item_id == "jugo_naranja":
+		return true
+	for extra in order.extras:
+		if extra != null and extra.item_id == "jugo_naranja":
+			return true
+	return false
 
 
 ## Devuelve un producto individual o el plato base con extras sin repetición.

@@ -15,7 +15,7 @@
 [ext_resource type="Resource" uid="uid://d0k2wagtesou5" path="res://resources/items/limon.tres" id="12_limon"]
 [ext_resource type="Resource" uid="uid://b0oknv14q3n6q" path="res://resources/items/maiz_tostado.tres" id="14_maiz"]
 [ext_resource type="Resource" uid="uid://nl3jb2lsawa2" path="res://resources/customers/customer3/toti_v1.tres" id="15_5gle3"]
-[ext_resource type="Texture2D" uid="uid://batqqqmaqsmyt" path="res://assets/backgrounds/fondo_frontal.jpg" id="17_vh7rw"]
+[ext_resource type="Texture2D" uid="uid://batqqqmaqsmyt" path="res://assets/sprites/ui/fondos/fondo_frontal.jpg" id="17_vh7rw"]
 [ext_resource type="Texture2D" uid="uid://b44dv176h8ilo" path="res://assets/sprites/items/topings.png" id="18_66wod"]
 [ext_resource type="Script" uid="uid://ndgco5b3lwgn" path="res://src/entities/station/draggable_zone.gd" id="18_draggable"]
 [ext_resource type="Texture2D" uid="uid://bhimas27g7jpk" path="res://assets/sprites/environment/mono_pidiendo.png" id="19_mono_ask"]

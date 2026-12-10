@@ -2,11 +2,6 @@ extends Control
 
 ## Construye las tarjetas desde LevelCatalog; no conoce niveles concretos.
 func _ready() -> void:
-	var background := ColorRect.new()
-	background.color = Color(0.05, 0.07, 0.08)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)

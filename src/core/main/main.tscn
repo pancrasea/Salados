@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b6drxt34olix6" path="res://src/ui/MenuPause.tscn" id="4_pause"]
 [ext_resource type="Script" path="res://src/ui/screen_effects.gd" id="5_effect_script"]
 [ext_resource type="Shader" path="res://src/ui/screen_effects.gdshader" id="6_effect_shader"]
+[ext_resource type="PackedScene" path="res://src/ui/GameCursor.tscn" id="7_cursor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_screen_effects"]
 shader = ExtResource("6_effect_shader")
@@ -46,3 +47,5 @@ process_mode = 3
 layer = 20
 
 [node name="MenuPause" parent="PauseLayer" unique_id=1100000002 instance=ExtResource("4_pause")]
+
+[node name="GameCursor" parent="." instance=ExtResource("7_cursor")]

@@ -85,13 +85,13 @@ func _on_money_changed(new_amount: int) -> void:
 	_update_goal()
 
 
-## Muestra ganancias de este intento frente a la meta del nivel activo.
+## La meta usa el saldo disponible; los gastos, como el mono, bajan el progreso.
 func _update_goal() -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	goal_label.visible = level != null
 	if level != null:
 		goal_label.text = tr("LEVEL_GOAL_PROGRESS").format({
-			"earned": int(_game_manager.get("day_earnings")), "goal": level.money_goal
+			"earned": int(_game_manager.get("money")), "goal": level.money_goal
 		})
 
 

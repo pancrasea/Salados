@@ -14,6 +14,7 @@ extends Control
 @onready var music_label: Label = $SettingsOverlay/SettingsPanel/Margin/Content/MusicRow/MusicLabel
 @onready var sfx_label: Label = $SettingsOverlay/SettingsPanel/Margin/Content/SfxRow/SfxLabel
 @onready var close_button: Button = $SettingsOverlay/SettingsPanel/Margin/Content/CloseButton
+@onready var tutorial_button: Button = $TutorialButton
 ## Espacia las muestras para que arrastrar un slider no apile sonidos.
 var _last_preview_msec: int = -1000
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_value_changed)
 	sfx_slider.value_changed.connect(_on_sfx_value_changed)
 	close_button.pressed.connect(_close_settings)
+	tutorial_button.pressed.connect(_on_tutorial_button_pressed)
 	hide()
 
 
@@ -39,6 +41,7 @@ func _localize_settings() -> void:
 	music_label.text = tr("PAUSE_AUDIO_MUSIC")
 	sfx_label.text = tr("PAUSE_AUDIO_EFFECTS")
 	close_button.text = tr("PAUSE_AUDIO_CLOSE")
+	tutorial_button.text = tr("PAUSE_TUTORIAL")
 
 
 ## Mantiene las regiones del atlas de pausa al cambiar su PNG por idioma.
@@ -59,7 +62,7 @@ func _apply_localized_atlas() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameManager.minigame_active:
+	if GameManager.minigame_active or (is_instance_valid(GameManager.main) and GameManager.main.is_tutorial_active()):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if settings_overlay.visible:
@@ -110,6 +113,12 @@ func _on_option_button_pressed() -> void:
 	_update_volume_labels()
 	settings_overlay.show()
 	music_slider.grab_focus()
+
+
+## Reabre el tutorial desde cualquier nivel y mantiene el menú de pausa detrás.
+func _on_tutorial_button_pressed() -> void:
+	if is_instance_valid(GameManager.main):
+		GameManager.main.open_tutorial(true)
 
 
 func _on_music_value_changed(value: float) -> void:

@@ -8,10 +8,13 @@ const AUDIO_SETTINGS_PATH: String = "user://audio_settings.cfg"
 var sfx_volume_scale: float = DEFAULT_SFX_VOLUME
 var music_volume_scale: float = DEFAULT_MUSIC_VOLUME
 var _music_base_db: float = -10.0
+## Igualación respecto a GAME_TRACK (-15.95 LUFS); se aplica antes del slider.
+const MINIGAME_BASE_DB: float = -16.385
 var _music_muffle_bus: int = -1
 var _music_muffle_effect: int = -1
 
 @onready var music_player: AudioStreamPlayer = $MusicStreamPlayer
+@onready var minigame_player: AudioStreamPlayer = $MinigameMusicPlayer
 @onready var rain_player: AudioStreamPlayer = $RainPlayer
 @onready var effects_pool: Node = $EffectsPool
 
@@ -51,6 +54,12 @@ func _ready() -> void:
 	_load_audio_settings()
 	_prepare_music_muffle()
 	_prepare_rain_loop()
+	var minigame_stream := minigame_player.stream as AudioStreamMP3
+	if minigame_stream != null:
+		minigame_stream.loop = true
+	minigame_player.volume_db = _scaled_volume_db(MINIGAME_BASE_DB, music_volume_scale)
+	# El minijuego se procesa aunque la jornada quede pausada.
+	minigame_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	call_deferred("_bind_rain_effect")
 	# Los efectos breves deben terminar de sonar aunque el árbol se pause.
 	effects_pool.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -174,6 +183,10 @@ func play_music(music: MUSIC) -> void:
 func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 	if stream == null:
 		return
+	# Las pistas de nivel se repiten aunque un MP3 nuevo aún no se haya reimportado.
+	var mp3 := stream as AudioStreamMP3
+	if mp3 != null:
+		mp3.loop = true
 	music_player.stream = stream
 	_music_base_db = volume_db
 	music_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
@@ -186,6 +199,7 @@ func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 func set_music_volume(value: float) -> void:
 	music_volume_scale = clampf(value, 0.0, 1.0)
 	music_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
+	minigame_player.volume_db = _scaled_volume_db(MINIGAME_BASE_DB, music_volume_scale)
 	rain_player.volume_db = music_player.volume_db
 	_save_audio_settings()
 
@@ -234,3 +248,22 @@ func pause_music() -> bool:
 func resume_music() -> void:
 	if music_player.stream_paused:
 		music_player.stream_paused = false
+
+
+## Pausa la pista del nivel y continúa la pista compartida de minijuegos.
+## Devuelve si la pista del nivel estaba sonando para restaurarla al cerrar.
+func begin_minigame_music() -> bool:
+	var resume_level := pause_music()
+	if minigame_player.stream_paused:
+		minigame_player.stream_paused = false
+	elif not minigame_player.playing:
+		minigame_player.play()
+	return resume_level
+
+
+## Conserva el segundo actual de la pista de minijuegos para la próxima vez.
+func end_minigame_music(resume_level: bool) -> void:
+	if minigame_player.playing and not minigame_player.stream_paused:
+		minigame_player.stream_paused = true
+	if resume_level:
+		resume_music()

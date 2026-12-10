@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dq3abb2m1j0qm"]
+
+[ext_resource type="Script" uid="uid://yst3167abkxj" path="res://src/ui/game_cursor.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c11raqu0m4mpc" path="res://assets/sprites/cursors/mano_cursor.png" id="2_hand"]
+[ext_resource type="Texture2D" uid="uid://bgdb24b750v74" path="res://assets/sprites/cursors/cuchillo_cursosr.png" id="3_knife"]
+
+[node name="GameCursor" type="CanvasLayer" unique_id=1273047209]
+process_mode = 3
+layer = 10000
+script = ExtResource("1_script")
+
+[node name="Mano" type="Sprite2D" parent="." unique_id=929948063]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("2_hand")
+
+[node name="Cuchillo" type="Sprite2D" parent="." unique_id=1393140810]
+visible = false
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("3_knife")

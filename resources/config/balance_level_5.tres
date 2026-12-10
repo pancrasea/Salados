@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RunBalance" format=3 uid="uid://bw732j2j1c886"]
+[gd_resource type="Resource" script_class="RunBalance" format=3 uid="uid://dfs6xn2at2xiv"]
 
 [ext_resource type="Script" uid="uid://jxo2mol1b585" path="res://src/core/resources_scripts/run_balance.gd" id="1_bal"]
 [ext_resource type="Script" uid="uid://b8v7kac2oopdd" path="res://src/core/resources_scripts/stock_item.gd" id="2_stock"]

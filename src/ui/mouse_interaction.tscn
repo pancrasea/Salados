@@ -9,7 +9,7 @@ script = ExtResource("1_kubse")
 [node name="left" type="TextureButton" parent="." unique_id=1223972218]
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 50.0
+offset_right = 85.0
 grow_vertical = 2
 
 [node name="Flecha" type="Control" parent="left"]
@@ -22,13 +22,14 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_navarr")
 direccion = 0
+tamano = 69.0
 
 [node name="right" type="TextureButton" parent="." unique_id=238538194]
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -49.0
+offset_left = -85.0
 grow_horizontal = 0
 grow_vertical = 2
 
@@ -42,6 +43,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_navarr")
 direccion = 1
+tamano = 69.0
 
 [node name="buttom" type="TextureButton" parent="." unique_id=1160394354]
 anchors_preset = 12
@@ -104,5 +106,3 @@ vertical_alignment = 1
 
 [connection signal="gui_input" from="left" to="." method="_on_left_gui_input"]
 [connection signal="gui_input" from="right" to="." method="_on_right_gui_input"]
-[connection signal="gui_input" from="buttom" to="." method="_on_buttom_gui_input"]
-[connection signal="gui_input" from="top" to="." method="_on_top_gui_input"]

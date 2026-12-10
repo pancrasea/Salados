@@ -1,8 +1,7 @@
 extends CanvasLayer
 
-## Controles de navegación entre secciones. W/A/D/S, las flechas del teclado
-## y las flechas de la UI abren la estación fija de cada dirección.
-## La etiqueta indica la sección actual.
+## Navegación horizontal con topes: A/← retrocede, D/→ avanza.
+## Corte/emplatado queda a la izquierda, clientes al centro y jugos a la derecha.
 
 @onready var left: Control = $left
 @onready var right: Control = $right
@@ -25,6 +24,8 @@ var _flash_tweens: Dictionary = {}
 
 
 func _ready() -> void:
+	buttom.hide()
+	top.hide()
 	_game_manager = get_node_or_null("/root/GameManager")
 	if _game_manager == null:
 		return
@@ -33,58 +34,35 @@ func _ready() -> void:
 	_on_station_changed(int(_game_manager.call("current_side")))
 
 
-## Atajos activos solo mientras se juega; cada tecla apunta a una estación
-## fija e ignora repeticiones al mantenerla pulsada.
+## Atajos activos solo durante la partida; no repite al mantener la tecla.
 func _input(event: InputEvent) -> void:
-	if not visible or get_tree().paused:
+	if not visible or get_tree().paused or _game_manager == null:
 		return
 	var key_event := event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
-	var target_side: int
 	match key_event.keycode:
-		KEY_W, KEY_UP:
-			target_side = SIDE_FRONT
 		KEY_A, KEY_LEFT:
-			target_side = SIDE_LEFT
+			_game_manager.call("turn_left")
 		KEY_D, KEY_RIGHT:
-			target_side = SIDE_RIGHT
-		KEY_S, KEY_DOWN:
-			target_side = SIDE_BACK
+			_game_manager.call("turn_right")
 		_:
 			return
-	_go_to_side(target_side)
 	get_viewport().set_input_as_handled()
 
 
 func _on_left_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_go_to_side(SIDE_LEFT)
+	if _game_manager != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_game_manager.call("turn_left")
 
 
 func _on_right_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_go_to_side(SIDE_RIGHT)
-
-
-func _on_buttom_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_go_to_side(SIDE_BACK)
-
-
-func _on_top_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_go_to_side(SIDE_FRONT)
-
-
-## Abre una estación fija mediante GameManager; lo comparten teclado y UI.
-func _go_to_side(side: int) -> void:
-	if _game_manager != null:
-		_game_manager.call("turn_to_side", side)
+	if _game_manager != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_game_manager.call("turn_right")
 
 
 ## Parpadeo continuo de una flecha mientras una estación necesita atención.
-## Desactivarlo restaura de inmediato la opacidad normal.
+## Desactivarlo restaura de inmediato el color normal.
 func set_arrow_warning(side: int, enabled: bool) -> void:
 	var arrow := _arrow_for_side(side)
 	if arrow == null:
@@ -94,13 +72,13 @@ func set_arrow_warning(side: int, enabled: bool) -> void:
 		if active != null:
 			active.kill()
 		_warning_tweens.erase(side)
-		arrow.modulate.a = 1.0
+		arrow.modulate = Color.WHITE
 		return
 	if _warning_tweens.has(side):
 		return
 	var tween := create_tween().set_loops()
-	tween.tween_property(arrow, "modulate:a", 0.25, 0.38)
-	tween.tween_property(arrow, "modulate:a", 1.0, 0.38)
+	tween.tween_property(arrow, "modulate", Color(1.0, 0.2, 0.2, 0.25), 0.38)
+	tween.tween_property(arrow, "modulate", Color(1.0, 0.2, 0.2, 1.0), 0.38)
 	_warning_tweens[side] = tween
 
 
@@ -112,11 +90,11 @@ func flash_arrow(side: int) -> void:
 	var previous := _flash_tweens.get(side) as Tween
 	if previous != null:
 		previous.kill()
-	arrow.modulate.a = 1.0
+	arrow.modulate = Color.WHITE
 	var tween := create_tween()
 	for pulse in 4:
-		tween.tween_property(arrow, "modulate:a", 0.2, 0.14)
-		tween.tween_property(arrow, "modulate:a", 1.0, 0.14)
+		tween.tween_property(arrow, "modulate", Color(1.0, 0.2, 0.2, 0.25), 0.14)
+		tween.tween_property(arrow, "modulate", Color.WHITE, 0.14)
 	_flash_tweens[side] = tween
 
 
@@ -131,6 +109,9 @@ func _arrow_for_side(side: int) -> Control:
 
 func _on_station_changed(side: int) -> void:
 	seccion_actual.text = tr("NAV_SECTION").format({"section": _side_name(side)})
+	# Los botones desaparecen al llegar al extremo correspondiente.
+	left.visible = side != SIDE_LEFT
+	right.visible = side != SIDE_BACK
 
 
 ## Nombre visible de cada lado para la etiqueta de sección actual.

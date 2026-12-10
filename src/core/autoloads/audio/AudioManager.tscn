@@ -10,8 +10,9 @@
 [ext_resource type="AudioStream" uid="uid://bv703y2j11eso" path="res://assets/audio/Deshilachar.wav" id="8_36jr2"]
 [ext_resource type="AudioStream" uid="uid://cpov25b50t0fo" path="res://assets/audio/Exprimiendo_Limon.wav" id="9_36jr2"]
 [ext_resource type="AudioStream" uid="uid://cqhd0o3vb7foh" path="res://assets/audio/Encebollado_a_la basura.wav" id="10_v23o0"]
-[ext_resource type="AudioStream" uid="uid://bwq3lvo0mh4so" path="res://assets/audio/MENU_TRACK.mp3" id="11_v23o0"]
-[ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/GAME_TRACK.mp3" id="12_luk1g"]
+[ext_resource type="AudioStream" uid="uid://bwq3lvo0mh4so" path="res://assets/audio/music/MENU_TRACK.mp3" id="11_v23o0"]
+[ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/music/GAME_TRACK.mp3" id="12_luk1g"]
+[ext_resource type="AudioStream" uid="uid://eqpew2u5wd3f" path="res://assets/audio/music/placeholder_minigame_music.mp3" id="24_minigame_music"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pause.wav" id="13_pause"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/correct_order.wav" id="14_correct"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/knife_cut.wav" id="15_knife"]
@@ -108,7 +109,7 @@ source = ExtResource("23_angry_woman")
 [sub_resource type="Resource" id="Resource_rwqoj"]
 script = ExtResource("2_u4njw")
 source = ExtResource("11_v23o0")
-volume_db = -11.585
+volume_db = -12.945
 metadata/_custom_type_script = "uid://b8bejo3e37bln"
 
 [sub_resource type="Resource" id="Resource_tsyu5"]
@@ -145,6 +146,10 @@ MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 })
 
 [node name="MusicStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1675133168]
+
+[node name="MinigameMusicPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("24_minigame_music")
+bus = &"MUSIC"
 
 [node name="RainPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("21_rain")

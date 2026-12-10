@@ -22,6 +22,8 @@ var best_stars: Dictionary = {} ## level_id -> int (0-3)
 ## Único intento pendiente; incluye level_id para retomarlo desde Play.
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
+var _sanity_failed: bool = false
+var _day_result_pending: bool = false
 var _autosave_elapsed: float = 0.0
 ## True mientras el modal de minijuego mantiene la jornada en pausa.
 var minigame_active: bool = false
@@ -127,6 +129,15 @@ func is_level_unlocked(level: LevelConfig) -> bool:
 			return previous == null or bool(completed_levels.get(previous.level_id, false))
 		previous = entry
 	return false
+
+
+## Siguiente entrada del catálogo, o null si el nivel actual es el último.
+func get_next_level() -> LevelConfig:
+	var levels := get_levels()
+	for index in levels.size() - 1:
+		if levels[index] == selected_level:
+			return levels[index + 1]
+	return null
 
 
 ## Devuelve el único intento guardado si corresponde al nivel solicitado.
@@ -305,15 +316,21 @@ func _initial_salinity() -> float:
 
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
-## Los errores agotan la cordura, pero no terminan la jornada.
+## Al alcanzar el límite de errores termina el intento como derrota inmediata.
 func record_mistake(lost: bool = false) -> void:
-	if not _attempt_active:
+	if not _attempt_active or _sanity_failed or _day_result_pending:
 		return
 	mistakes += 1
 	mistakes_changed.emit(mistakes)
 	if lost:
 		customers_lost += 1
-	save_checkpoint()
+	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+	if sanity_limit > 0 and mistakes >= sanity_limit:
+		_sanity_failed = true
+		stop_day()
+		_on_day_timer_timeout.call_deferred()
+	else:
+		save_checkpoint()
 
 
 func _find_salinity_effect(effect_id: String) -> LevelEffect:
@@ -346,8 +363,8 @@ func record_customer_served() -> void:
 			salinity_effect_changed.emit(active_salinity_effect)
 
 
-## Cobra al mono solo si está pidiendo y hay saldo; el gasto no reduce
-## day_earnings. Devuelve true cuando se aplicó la reducción de saladez.
+## Cobra al mono solo si está pidiendo y hay saldo. La meta sigue money;
+## day_earnings conserva los ingresos brutos para el resumen.
 func pay_monkey() -> bool:
 	if not _attempt_active or selected_level == null or monkey_cooldown \
 	or salinity <= MONKEY_SALINITY_THRESHOLD:
@@ -389,6 +406,8 @@ func start_day(deferred: bool = false) -> void:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
 	_attempt_active = true
+	_sanity_failed = false
+	_day_result_pending = false
 	minigame_active = false
 	mistakes = 0
 	mistakes_changed.emit(mistakes)
@@ -442,57 +461,30 @@ func finish_minigame(won: bool) -> void:
 	minigame_finished.emit(won)
 
 ## Sortea un minijuego una vez al salir cada cliente, atendido o impaciente.
-## Conserva la probabilidad base y los aumentos por saladez y cordura agotada.
+## Conserva la probabilidad base y el aumento por saladez.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active:
 		return
 	var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
 	var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
-	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
-	var sanity_bonus := selected_level.minigame_chance_when_sanity_empty if selected_level != null else 0.10
 	var chance := base_chance + floori(salinity / 25.0) * step_chance
-	if mistakes >= sanity_limit:
-		chance += sanity_bonus
 	if randf() < clampf(chance, 0.0, 1.0):
 		minigame_active = true
 		minigame_requested.emit()
 
 
-## Calcula estrellas (0–3) con un sistema de puntos relativo a los datos
-## del nivel. Factores: victoria/derrota, errores frente a max_mistakes,
-## eficiencia de servicio (servidos/total) y dinero extra sobre la meta.
-## - Derrota: siempre 0 estrellas.
-## - Victoria base: 100 puntos; se penaliza y bonifica por cada factor.
-func _calculate_stars(won: bool, error_count: int, max_errors: int) -> int:
+## Victoria da tres estrellas: pierde una por cordura incompleta y otra si el
+## saldo no supera la meta en más del 50 %. Una derrota siempre obtiene cero.
+func _calculate_stars(won: bool, error_count: int, goal_money: int) -> int:
 	if not won:
 		return 0
-
-	var total_customers := customers_served + customers_lost
-	var goal := maxi(selected_level.money_goal, 1) if selected_level != null else 1
-	var excess := maxi(day_earnings - goal, 0)
-
-	var score := 100.0
-
-	# Factor errores: cada error quita (100 / max_errors / 2) puntos
-	# (con max_errors = 10, cada error cuesta 5 pts), tope en 30 pts.
-	var penalty_per_mistake := 100.0 / maxf(float(max_errors), 1.0) / 2.0
-	score -= minf(error_count * penalty_per_mistake, 30.0)
-
-	# Factor eficiencia: neutro en 50%; ±20 pts entre 0% y 100%.
-	if total_customers > 0:
-		var efficiency := float(customers_served) / float(total_customers)
-		score += (efficiency - 0.5) * 40.0
-
-	# Factor bonus secreto: cada 10% de la meta superado aporta ~1.5 pts,
-	# con tope en 30 pts (equivale a superar la meta en un 200%).
-	var bonus := minf((float(excess) / float(goal)) * 15.0, 30.0)
-	score += bonus
-
-	if score >= 95.0:
-		return 3
-	elif score >= 75.0:
-		return 2
-	return 1
+	var stars := 3
+	if error_count > 0:
+		stars -= 1
+	var goal := selected_level.money_goal if selected_level != null else 0
+	if goal_money * 2 <= goal * 3:
+		stars -= 1
+	return stars
 
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
 ## publica el resumen en `last_settlement`. Devuelve ese mismo resumen.
@@ -501,10 +493,13 @@ func end_day() -> Dictionary:
 	stop_day()
 	_attempt_active = false
 	var rent := _rent_cost()
+	# La meta se evalúa con el mismo saldo que mostró el HUD durante el día.
+	var goal_money := money
 	var debt := maxi(rent - money, 0)
 	money -= rent
 	money_changed.emit(money)
-	var net_earnings := day_earnings - rent
+	# El banco recibe ingresos reales: ventas menos compras y renta, sin capital inicial.
+	var net_earnings := goal_money - _starting_money() - rent
 	last_settlement = {
 		"earnings": day_earnings,
 		"rent": rent,
@@ -517,9 +512,8 @@ func end_day() -> Dictionary:
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
-		var max_err := selected_level.max_mistakes
-		var won := day_earnings >= selected_level.money_goal
-		var stars := _calculate_stars(won, mistakes, max_err)
+		var won := not _sanity_failed and goal_money >= selected_level.money_goal
+		var stars := _calculate_stars(won, mistakes, goal_money)
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
 		if won:
@@ -530,6 +524,7 @@ func end_day() -> Dictionary:
 		last_settlement["won"] = won
 		last_settlement["stars"] = stars
 		last_settlement["goal"] = selected_level.money_goal
+		last_settlement["goal_progress"] = goal_money
 		last_settlement["bank"] = bank_money
 		_save_progress()
 
@@ -559,6 +554,9 @@ func _process(delta: float) -> void:
 	day_tick.emit(remaining)
 
 func _on_day_timer_timeout() -> void:
+	if not _attempt_active or _day_result_pending:
+		return
+	_day_result_pending = true
 	day_running = false
 	day_ended.emit()
 
@@ -581,6 +579,15 @@ func go_to_game() -> void:
 func go_to_level_select() -> void:
 	if is_instance_valid(main):
 		main.show_level_select()
+
+
+## Inicia un intento nuevo del siguiente nivel tras una victoria.
+func go_to_next_level() -> void:
+	var next_level := get_next_level()
+	if next_level == null or not is_level_unlocked(next_level) or not is_instance_valid(main):
+		return
+	select_level(next_level, true)
+	main.start_game()
 
 
 ## Continúa el único intento guardado, si su nivel sigue desbloqueado.
@@ -609,6 +616,7 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 	if not selected_level.customer_pool.is_empty():
 		spawner.customer_data_pool = selected_level.customer_pool.duplicate()
 	spawner.customer_order_options = selected_level.customer_order_options
+	spawner.juice_preference_weight = selected_level.juice_preference_weight
 	spawner.spawn_interval = maxf(spawner.spawn_interval, selected_level.min_customer_spawn_interval)
 	if spawner.spawn_timer != null:
 		spawner.spawn_timer.wait_time = spawner.spawn_interval
@@ -639,7 +647,13 @@ enum Turn { LEFT, RIGHT, BACK }
 ## información de la sección correspondiente (precios, crudos, preparados).
 signal station_changed(side: int)
 
-const SideOrder: Array = [Side.FRONT, Side.LEFT, Side.BACK, Side.RIGHT]
+## Orden horizontal jugable: corte/emplatado, clientes y jugos.
+const SideOrder: Array = [Side.LEFT, Side.FRONT, Side.BACK]
+
+## Corte y emplatado comparten una vista: cada raíz conserva sus nodos y lógica.
+const COMBINED_SCALE := 0.55
+const CUT_ORIGIN := Vector2(420.0, 500.0)
+const PREP_ORIGIN := Vector2(420.0, 0.0)
 
 var _stations: Dictionary = {}   # Side → Station
 var _current_side: int = Side.FRONT
@@ -652,6 +666,19 @@ func setup_stations(stations: Dictionary) -> void:
 	_station_generation += 1
 	_is_animating = false
 	_stations = stations
+	var cut := get_station(Side.LEFT)
+	var prep := get_station(Side.RIGHT)
+	if is_instance_valid(cut) and is_instance_valid(prep):
+		cut.scale = Vector2.ONE * COMBINED_SCALE
+		prep.scale = Vector2.ONE * COMBINED_SCALE
+		# La imagen de fondo acompaña a las dos estaciones durante el deslizamiento.
+		var backdrop := cut.get_node_or_null("Fondo") as Control
+		if backdrop != null:
+			backdrop.scale = Vector2.ONE / COMBINED_SCALE
+			backdrop.position = -CUT_ORIGIN / COMBINED_SCALE
+		var prep_backdrop := prep.get_node_or_null("Fondo") as CanvasItem
+		if prep_backdrop != null:
+			prep_backdrop.hide()
 	show_side(Side.FRONT)
 
 
@@ -674,17 +701,19 @@ func get_station(side: int) -> Station:
 	return _stations.get(side, null)
 
 func show_side(side: int) -> void:
-	for s in _stations.values():
+	side = _combined_side(side)
+	for key in _stations:
+		var s: Station = _stations[key]
 		if is_instance_valid(s):
 			s.hide()
-			s.position = Vector2.ZERO
+			s.position = _station_origin(key)
 			_set_interaction_enabled(s, false)
 
 	var target: Station = _stations.get(side, null)
-	if is_instance_valid(target):
-		target.show()
-		target.position = Vector2.ZERO
-		_set_interaction_enabled(target, true)
+	for station in _visible_stations(side):
+		station.show()
+		station.position = _station_origin(_side_of_station(station))
+		_set_interaction_enabled(station, true)
 
 	_current_side = side
 	current_station = target
@@ -708,31 +737,63 @@ func turn_right() -> void:
 	_turn(Turn.RIGHT)
 
 func turn_back() -> void:
-	_turn(Turn.BACK)
+	turn_to_side(Side.BACK)
 
 ## Navega directamente a un lado, usando la transición direccional.
 ## Si ese lado ya está visible o hay una transición en curso, no hace nada.
 func turn_to_side(side: int) -> void:
-	_transition_to(side)
+	_transition_to(_combined_side(side))
 
 func _turn(direction: int) -> void:
 	var index: int = SideOrder.find(_current_side)
 	if index == -1:
 		return
 
-	var next_index: int = index
 	match direction:
-		Turn.LEFT:  next_index = (index + 1) % SideOrder.size()
-		Turn.RIGHT: next_index = (index - 1 + SideOrder.size()) % SideOrder.size()
-		Turn.BACK:  next_index = (index + 2) % SideOrder.size()
+		Turn.LEFT:
+			if index > 0:
+				_transition_to(SideOrder[index - 1])
+		Turn.RIGHT:
+			if index < SideOrder.size() - 1:
+				_transition_to(SideOrder[index + 1])
+		Turn.BACK:
+			_transition_to(Side.BACK)
 
-	var next_side: int = SideOrder[next_index]
-	_transition_to(next_side)
+
+## Derecha y izquierda abren la misma vista; LEFT es su lado canónico.
+func _combined_side(side: int) -> int:
+	return Side.LEFT if side == Side.RIGHT else side
+
+
+func _station_origin(side: int) -> Vector2:
+	match side:
+		Side.LEFT: return CUT_ORIGIN
+		Side.RIGHT: return PREP_ORIGIN
+	return Vector2.ZERO
+
+
+func _side_of_station(station: Station) -> int:
+	for side in _stations:
+		if _stations[side] == station:
+			return side
+	return Side.FRONT
+
+
+## Mantiene las dos raíces activas juntas sin cambiar get_station() ni sus scripts.
+func _visible_stations(side: int) -> Array[Station]:
+	var result: Array[Station] = []
+	var sides: Array = [Side.LEFT, Side.RIGHT] if side == Side.LEFT else [side]
+	for key in sides:
+		var station: Station = _stations.get(key, null)
+		if is_instance_valid(station):
+			result.append(station)
+	return result
 
 
 ## La estación destino entra desde su dirección cardinal y desplaza la actual
 ## hacia el lado opuesto. Los botones y las teclas comparten esta animación.
 func _transition_to(next_side: int) -> void:
+	next_side = _combined_side(next_side)
 	if _is_animating or next_side == _current_side:
 		return
 	var current_st: Station = _stations.get(_current_side, null)
@@ -744,35 +805,30 @@ func _transition_to(next_side: int) -> void:
 	_is_animating = true
 	var generation := _station_generation
 
-	if is_instance_valid(current_st):
-		_set_interaction_enabled(current_st, false)
-	_set_interaction_enabled(next_st, false)
+	for station in _visible_stations(_current_side):
+		_set_interaction_enabled(station, false)
+	for station in _visible_stations(next_side):
+		_set_interaction_enabled(station, false)
 
-	var viewport_size := get_viewport().get_visible_rect().size
-	var travel := Vector2.ZERO
-	match next_side:
-		Side.FRONT:
-			travel = Vector2(0.0, -viewport_size.y)
-		Side.LEFT:
-			travel = Vector2(-viewport_size.x, 0.0)
-		Side.RIGHT:
-			travel = Vector2(viewport_size.x, 0.0)
-		Side.BACK:
-			travel = Vector2(0.0, viewport_size.y)
+	# El destino entra desde el lado donde está en la secuencia, sin rodear extremos.
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var travel := Vector2(viewport_width if SideOrder.find(next_side) > SideOrder.find(_current_side) else -viewport_width, 0.0)
 
 	var start_pos_next := travel
 	var end_pos_current := -travel
 
-	next_st.position = start_pos_next
-	next_st.show()
+	for station in _visible_stations(next_side):
+		station.position = _station_origin(_side_of_station(station)) + start_pos_next
+		station.show()
 
 	var tween := create_tween().set_parallel(true)
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_OUT)
 
-	if is_instance_valid(current_st):
-		tween.tween_property(current_st, "position", end_pos_current, slide_duration)
-	tween.tween_property(next_st, "position", Vector2.ZERO, slide_duration)
+	for station in _visible_stations(_current_side):
+		tween.tween_property(station, "position", _station_origin(_side_of_station(station)) + end_pos_current, slide_duration)
+	for station in _visible_stations(next_side):
+		tween.tween_property(station, "position", _station_origin(_side_of_station(station)), slide_duration)
 
 	await tween.finished
 	# Al volver al menú, Main libera las estaciones mientras este await espera.
@@ -784,11 +840,12 @@ func _transition_to(next_side: int) -> void:
 		_is_animating = false
 		return
 
-	if is_instance_valid(current_st):
-		current_st.hide()
-		current_st.position = Vector2.ZERO
+	for station in _visible_stations(_current_side):
+		station.hide()
+		station.position = _station_origin(_side_of_station(station))
 
-	_set_interaction_enabled(next_st, true)
+	for station in _visible_stations(next_side):
+		_set_interaction_enabled(station, true)
 	_current_side = next_side
 	current_station = next_st
 	station_changed.emit(next_side)

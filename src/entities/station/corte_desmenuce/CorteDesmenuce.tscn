@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b3x1hu4bropgr"]
 
 [ext_resource type="Script" uid="uid://brnct65djgr6r" path="res://src/entities/station/corte_desmenuce/corte_desmenuce.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://dcbc07l6dir7v" path="res://assets/backgrounds/fondo_izq.jpg" id="2_ya1tv"]
+[ext_resource type="Texture2D" uid="uid://c31pw5w5gtu4i" path="res://assets/sprites/ui/fondos/back_alley.jpg" id="2_ya1tv"]
 [ext_resource type="PackedScene" uid="uid://colioqqg4bngg" path="res://src/entities/station/corte_desmenuce/components/zona_procesamiento.tscn" id="2_zona"]
 [ext_resource type="Texture2D" uid="uid://bow0m4xtqik30" path="res://assets/sprites/environment/tabla_de_corte.png" id="3_iphls"]
 [ext_resource type="Theme" uid="uid://b3asdm38a2piv" path="res://src/ui/themes/corte_theme.tres" id="3_theme"]
@@ -83,6 +83,7 @@ first_slot_offset = Vector2(0, 0)
 show_name_labels = false
 click_area_visual_factor = 1.25
 click_area_width_factor = 1.3
+click_area_multiplier = 1.3
 stock_source = 2
 click_to_station = true
 

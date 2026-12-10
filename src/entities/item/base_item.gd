@@ -160,12 +160,13 @@ func _set_cutting_hover(enabled: bool) -> void:
 		(click_receiver as CorteDesmenuce).set_ingredient_hover(data, enabled)
 
 
-## El vaso arrastrable y los ítems clicables de preparación resaltan su sprite
+## El vaso vacío o lleno y los ítems clicables de preparación resaltan su sprite
 ## visible. El crudo de corte conserva el contorno en el sprite fijo de la mesa.
 func _set_source_hover(enabled: bool) -> void:
 	if sprite_2d == null or sprite_2d.texture == null:
 		return
-	var is_juice_cup := data != null and data.item_id == "naranja" and get_parent() is BackStation
+	var is_juice_cup := data != null and data.item_id in ["naranja", "jugo_naranja"] \
+		and get_parent() is BackStation
 	var is_preparation_source := is_instance_valid(click_receiver) \
 		and click_receiver is PreparationStation
 	if not (is_juice_cup or is_preparation_source):

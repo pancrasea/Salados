@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://batqqqmaqsmyt"
-path="res://.godot/imported/fondo_frontal.jpg-4401d805f47cfa388f7fd2602a93b3ca.ctex"
+uid="uid://c31pw5w5gtu4i"
+path="res://.godot/imported/back_alley.jpg-39769a42a765299e837dd6084ea17934.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/fondo_frontal.jpg"
-dest_files=["res://.godot/imported/fondo_frontal.jpg-4401d805f47cfa388f7fd2602a93b3ca.ctex"]
+source_file="res://assets/sprites/ui/fondos/back_alley.jpg"
+dest_files=["res://.godot/imported/back_alley.jpg-39769a42a765299e837dd6084ea17934.ctex"]
 
 [params]
 

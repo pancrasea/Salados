@@ -3,6 +3,8 @@ PAUSE_AUDIO_TITLE,Audio,Audio,Áudio
 PAUSE_AUDIO_MUSIC,Música,Music,Música
 PAUSE_AUDIO_EFFECTS,Efectos,Effects,Efeitos
 PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
+PAUSE_TUTORIAL,Tutorial,Tutorial,Tutorial
+TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
 LEVEL_SELECT_TITLE,Selecciona un nivel,Select a level,Escolha um nível
 LEVEL_BANK,Banco: ${amount},Bank: ${amount},Banco: ${amount}
 LEVEL_CARD,{name}  |  Meta: ${goal}  |  {seconds}s  |  {status},{name}  |  Goal: ${goal}  |  {seconds}s  |  {status},{name}  |  Meta: ${goal}  |  {seconds}s  |  {status}
@@ -16,7 +18,7 @@ LEVEL_4_NAME,Nivel 4: Doble sazón,Level 4: Double seasoning,Nível 4: Tempero d
 LEVEL_5_NAME,Nivel 5: Gran jornada,Level 5: Big shift,Nível 5: Grande jornada
 LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
-LEVEL_GOAL_RESULT,Ganado: ${earned} / Meta: ${goal},Earned: ${earned} / Goal: ${goal},Ganho: ${earned} / Meta: ${goal}
+LEVEL_GOAL_RESULT,Dinero: ${earned} / Meta: ${goal},Money: ${earned} / Goal: ${goal},Dinheiro: ${earned} / Meta: ${goal}
 LEVEL_GOAL_PROGRESS,Meta del día: ${earned} / ${goal},Daily goal: ${earned} / ${goal},Meta do dia: ${earned} / ${goal}
 HUD_SALINITY,Saladez,Saltiness,Salinidade
 HUD_PATIENCE,Cordura,Sanity,Sanidade
@@ -49,6 +51,7 @@ MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets
 MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
 END_TITLE,Día terminado,Day over,Dia encerrado
 END_RETURN,Volver al menú,Back to menu,Voltar ao menu
+END_NEXT_LEVEL,Siguiente nivel,Next level,Próximo nível
 END_EARNINGS,Ganado hoy: ${earnings},Earned today: ${earnings},Ganho hoje: ${earnings}
 END_RENT,Renta: -${rent},Rent: -${rent},Aluguel: -${rent}
 END_BALANCE,Saldo: ${balance},Balance: ${balance},Saldo: ${balance}
@@ -72,7 +75,7 @@ Receita: caldo + cebola, atum e mandioca, direto na mesa de preparo. Prepare os 
 Use as setas ou W/A/S/D para trocar de estação. Clique nos ingredientes para colocá-los na área de trabalho."
 OBJECTIVE_CONTINUE,Haz clic para continuar,Click to continue,Clique para continuar
 HUD_HINT_FRONT,Combina el encebollado con jugo o toppings y entrégalo al cliente que lo pida.,Combine encebollado with juice or toppings and serve it to the customer who ordered it.,Combine o encebollado com suco ou acompanhamentos e entregue ao cliente que pediu.
-HUD_HINT_LEFT,Haz clic en la materia prima y luego 3 clics en la zona para prepararla.,Click a raw ingredient then click the area 3 times to prepare it.,Clique no ingrediente cru e depois 3 vezes na área para prepará-lo.
+HUD_HINT_LEFT,Pica abajo y junta el caldo con 3 ingredientes arriba para preparar el encebollado.,Chop below; combine broth and 3 ingredients above to prepare the encebollado.,Corte embaixo; junte o caldo com 3 ingredientes acima para preparar o encebollado.
 HUD_HINT_RIGHT,Haz clic en el líquido y los 3 ingredientes para juntarlos; despacha el encebollado.,Click the broth and 3 ingredients to combine them; dispatch the encebollado.,Clique no caldo e nos 3 ingredientes para juntá-los; despache o encebollado.
 HUD_PRICE_SECTION,Precio por plato,Price per dish,Preço por prato
 HUD_RAW_SECTION,Materia prima,Raw ingredients,Ingredientes crus
@@ -82,8 +85,8 @@ HUD_STOCK_ROW,{item}   {current}/{limit},{item}   {current}/{limit},{item}   {cu
 HUD_COUNT_ROW,{item}   {count},{item}   {count},{item}   {count}
 NAV_SECTION,SECCIÓN: {section},STATION: {section},ESTAÇÃO: {section}
 NAV_FRONT,PRINCIPAL,MAIN,PRINCIPAL
-NAV_LEFT,CORTE / DESMENUCE,CHOP / SHRED,CORTE / DESFIAR
-NAV_RIGHT,PREPARACIÓN,PREPARATION,PREPARO
+NAV_LEFT,CORTE / EMPLATADO,CHOP / PLATE,CORTE / MONTAGEM
+NAV_RIGHT,CORTE / EMPLATADO,CHOP / PLATE,CORTE / MONTAGEM
 NAV_BACK,JUGOS,JUICES,SUCOS
 DISPATCH_TITLE,Despacho a clientes,Dispatch to customers,Despacho aos clientes
 RAW_TITLE,Materia prima,Raw ingredients,Ingredientes crus

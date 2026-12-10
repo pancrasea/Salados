@@ -34,7 +34,6 @@ var _click_tweens: Dictionary = {}
 
 const SIDE_LEFT: int = 1
 const SIDE_RIGHT: int = 2
-const SIDE_BACK: int = 3
 
 func _ready() -> void:
 	zona_central.ingrediente_terminado.connect(_cuando_termina_ingrediente)
@@ -59,7 +58,7 @@ func _on_station_changed(_side: int) -> void:
 
 
 ## Los sprites fijos permanecen visibles en rojo al agotarse su stock; la
-## flecha de atrás avisa mientras falta al menos un crudo en esta estación.
+## flecha derecha avisa mientras falta al menos un crudo en esta estación.
 func _refresh_raw_stock_visuals() -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager == null:
@@ -81,7 +80,7 @@ func _refresh_raw_stock_visuals() -> void:
 	if navigation != null:
 		var on_cutting_station := is_visible_in_tree() \
 			and int(game_manager.call("current_side")) == SIDE_LEFT
-		navigation.call("set_arrow_warning", SIDE_BACK, any_empty and on_cutting_station)
+		navigation.call("set_arrow_warning", SIDE_RIGHT, any_empty and on_cutting_station)
 
 
 func _flash_right_arrow() -> void:
@@ -93,7 +92,7 @@ func _flash_right_arrow() -> void:
 func _exit_tree() -> void:
 	var navigation := get_node_or_null("/root/Main/MouseInteraction")
 	if navigation != null:
-		navigation.call("set_arrow_warning", SIDE_BACK, false)
+		navigation.call("set_arrow_warning", SIDE_RIGHT, false)
 
 
 ## Enciende el contorno del sprite fijo correspondiente al crudo bajo el cursor.
@@ -168,7 +167,7 @@ func _process(_delta: float) -> void:
 		_clear_ingredient_outline(fixed_sprite)
 		return
 	var local_mouse := fixed_sprite.to_local(get_global_mouse_position())
-	var image_rect := Rect2(-texture.get_size() / 2.0, texture.get_size())
+	var image_rect := Rect2(-texture.get_size() / 2.0, texture.get_size()) 
 	if not image_rect.has_point(local_mouse):
 		_clear_ingredient_outline(fixed_sprite)
 
@@ -182,13 +181,20 @@ func _input(event: InputEvent) -> void:
 		return
 	if BaseItem.current_item_dragging != null or not zona_central.esta_ocupada():
 		return
-	var rectangulo := drop_shape.shape as RectangleShape2D
-	if rectangulo == null:
-		return
-	var posicion_local := drop_shape.to_local(get_global_mouse_position())
-	if Rect2(-rectangulo.size / 2.0, rectangulo.size).has_point(posicion_local):
+	if mouse_over_cutting_area():
 		zona_central.procesar_click()
 		_refrescar_puntos()
+
+
+## Misma hitbox para procesar ingredientes y para mostrar el cursor de cuchillo.
+func mouse_over_cutting_area() -> bool:
+	if not is_visible_in_tree():
+		return false
+	var rectangulo := drop_shape.shape as RectangleShape2D
+	if rectangulo == null:
+		return false
+	var posicion_local := drop_shape.to_local(get_global_mouse_position())
+	return Rect2(-rectangulo.size / 2.0, rectangulo.size).has_point(posicion_local)
 
 ## BaseItem llama recibir_item al pulsar en la fuente o al soltar en DropArea.
 func recibir_item(item: ItemData) -> bool:
