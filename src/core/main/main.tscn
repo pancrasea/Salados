@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://dl02jj5ury3y8" path="res://src/ui/mouse_interaction.tscn" id="2_mouse"]
 [ext_resource type="PackedScene" uid="uid://c0mp4r181u03p" path="res://src/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" uid="uid://b6drxt34olix6" path="res://src/ui/MenuPause.tscn" id="4_pause"]
-[ext_resource type="Script" path="res://src/ui/screen_effects.gd" id="5_effect_script"]
-[ext_resource type="Shader" path="res://src/ui/screen_effects.gdshader" id="6_effect_shader"]
-[ext_resource type="PackedScene" path="res://src/ui/GameCursor.tscn" id="7_cursor"]
+[ext_resource type="Script" uid="uid://c1iymg68dk073" path="res://src/ui/screen_effects.gd" id="5_effect_script"]
+[ext_resource type="Shader" uid="uid://clj8dyqq5ak1h" path="res://src/ui/screen_effects.gdshader" id="6_effect_shader"]
+[ext_resource type="PackedScene" uid="uid://dq3abb2m1j0qm" path="res://src/ui/GameCursor.tscn" id="7_cursor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_screen_effects"]
 shader = ExtResource("6_effect_shader")
+shader_parameter/rain_strength = 0.0
+shader_parameter/tunnel_strength = 0.0
 
 [node name="Main" type="Control" unique_id=64781277]
 layout_mode = 3
@@ -27,12 +29,12 @@ script = ExtResource("1_6t2ow")
 
 [node name="HUD" parent="." unique_id=-949288395 instance=ExtResource("3_hud")]
 
-[node name="VisualEffects" type="CanvasLayer" parent="."]
-visible = false
+[node name="VisualEffects" type="CanvasLayer" parent="." unique_id=281609130]
 layer = 11
+visible = false
 script = ExtResource("5_effect_script")
 
-[node name="EffectRect" type="ColorRect" parent="VisualEffects"]
+[node name="EffectRect" type="ColorRect" parent="VisualEffects" unique_id=1328573568]
 material = SubResource("ShaderMaterial_screen_effects")
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,7 +42,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
 [node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1100000001]
 process_mode = 3
@@ -48,11 +49,12 @@ layer = 20
 
 [node name="MenuPause" parent="PauseLayer" unique_id=1100000002 instance=ExtResource("4_pause")]
 
-[node name="DebugMinigames" type="CanvasLayer" parent="."]
-visible = false
+[node name="DebugMinigames" type="CanvasLayer" parent="." unique_id=790020549]
 layer = 12
+visible = false
 
-[node name="Buttons" type="HBoxContainer" parent="DebugMinigames"]
+[node name="Buttons" type="HBoxContainer" parent="DebugMinigames" unique_id=35699567]
+visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -63,22 +65,25 @@ offset_bottom = 44.0
 grow_horizontal = 2
 theme_override_constants/separation = 8
 
-[node name="Coins" type="Button" parent="DebugMinigames/Buttons"]
+[node name="Coins" type="Button" parent="DebugMinigames/Buttons" unique_id=1649090946]
+visible = false
 custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
 text = "MINIGAME_DEBUG_COINS"
 
-[node name="Flies" type="Button" parent="DebugMinigames/Buttons"]
+[node name="Flies" type="Button" parent="DebugMinigames/Buttons" unique_id=1699743162]
+visible = false
 custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
 text = "MINIGAME_DEBUG_FLIES"
 
-[node name="Fuses" type="Button" parent="DebugMinigames/Buttons"]
+[node name="Fuses" type="Button" parent="DebugMinigames/Buttons" unique_id=820529152]
+visible = false
 custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
 text = "MINIGAME_DEBUG_FUSES"
 
-[node name="GameCursor" parent="." instance=ExtResource("7_cursor")]
+[node name="GameCursor" parent="." unique_id=944279066 instance=ExtResource("7_cursor")]
 
 [connection signal="pressed" from="DebugMinigames/Buttons/Coins" to="." method="_on_debug_coins_pressed"]
 [connection signal="pressed" from="DebugMinigames/Buttons/Flies" to="." method="_on_debug_flies_pressed"]
