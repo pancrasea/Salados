@@ -11,6 +11,7 @@ region = Rect2(1466.6533, 760.9835, 138.18188, 195.70264)
 script = ExtResource("1_w0jbx")
 name = "ITEM_JUGO_NARANJA"
 icon = SubResource("AtlasTexture_wxak0")
+price = 4
 item_id = "jugo_naranja"
 is_final_product = true
 metadata/_custom_type_script = "uid://3lbagxejrkv8"

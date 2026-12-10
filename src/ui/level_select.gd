@@ -33,11 +33,18 @@ func _ready() -> void:
 		var button := Button.new()
 		var unlocked := GameManager.is_level_unlocked(level)
 		var status := tr("LEVEL_AVAILABLE") if unlocked else tr("LEVEL_LOCKED")
+		# Partidas anteriores al sistema de estrellas conservan una victoria visible.
+		var completed := bool(GameManager.completed_levels.get(level.level_id, false))
+		var stars_int := clampi(int(GameManager.best_stars.get(level.level_id, 1 if completed else 0)), 0, 3)
+		var stars_str := ""
+		if completed:
+			stars_str = "\n" + "★".repeat(stars_int) + "☆".repeat(3 - stars_int)
+
 		button.text = tr("LEVEL_CARD").format({
 			"name": tr(level.title_key), "goal": level.money_goal,
 			"seconds": int(level.balance.day_duration) if level.balance != null else 120,
 			"status": status,
-		})
+		}) + stars_str
 		button.custom_minimum_size = Vector2(0, 86)
 		button.add_theme_font_size_override("font_size", 22)
 		button.disabled = not unlocked

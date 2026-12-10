@@ -13,4 +13,5 @@ region = Rect2(817, 634, 321, 213)
 script = ExtResource("1")
 name = "ITEM_CEBOLLA_CORTADA"
 icon = SubResource("AtlasTexture_ai6av")
+price = 4
 item_id = "cebolla_cortada"

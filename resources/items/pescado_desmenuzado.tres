@@ -13,4 +13,5 @@ region = Rect2(160, 627, 384, 228)
 script = ExtResource("1")
 name = "ITEM_ALBACORA_DESMENUZADA"
 icon = SubResource("AtlasTexture_4wj4j")
+price = 5
 item_id = "albacora_desmenuzada"

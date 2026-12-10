@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelConfig" format=3]
+[gd_resource type="Resource" script_class="LevelConfig" format=3 uid="uid://bhwsgunxjwohd"]
 
 [ext_resource type="Script" path="res://src/core/resources_scripts/level_config.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/config/balance_level_3.tres" id="2"]
@@ -18,36 +18,32 @@
 [ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
 [ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="21"]
 [ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
-[ext_resource type="Script" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
-[ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="24"]
-[ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
-[ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
+[ext_resource type="Script" uid="uid://brq4u0mydpmpc" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
+[ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="24"]
+[ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
+[ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
 
 [resource]
 script = ExtResource("1")
 level_id = "level_3"
 title_key = "LEVEL_3_NAME"
 money_goal = 85
-initial_salinity = 40.0
-salinity_per_customer = 10.0
-salinity_threshold = 60.0
-salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
 balance = ExtResource("2")
 front_station = ExtResource("3")
 left_station = ExtResource("4")
 right_station = ExtResource("5")
 back_station = ExtResource("6")
 music = ExtResource("7")
+initial_salinity = 40.0
+salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9"), ExtResource("10")])
 customer_patience_multiplier = 2.0
 min_customer_spawn_interval = 30.0
 order_base = ExtResource("12")
 prepared_ingredient_pool = Array[ExtResource("21")]([ExtResource("24"), ExtResource("25"), ExtResource("26")])
-prepared_ingredient_count = 3
 standalone_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("16")])
-standalone_reward_cap = 10
-standalone_chance = 0.2
 extras_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16")])
-min_extras = 0
 max_extras = 2
 max_toppings = 1
+use_minimum_reward = true
+ingredient_price_multiplier = 1.2000000000000002
