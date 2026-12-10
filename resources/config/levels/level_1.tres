@@ -38,6 +38,7 @@ right_station = ExtResource("5")
 back_station = ExtResource("6")
 music = ExtResource("7")
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9")])
+customer_order_options = 1
 customer_patience_multiplier = 2.0
 min_customer_spawn_interval = 30.0
 order_base = ExtResource("10")

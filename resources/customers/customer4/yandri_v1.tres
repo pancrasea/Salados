@@ -3,11 +3,38 @@
 [ext_resource type="Script" uid="uid://yvcolwcuf4a0" path="res://src/core/resources_scripts/customer_data.gd" id="1_m6yi0"]
 [ext_resource type="Texture2D" uid="uid://lct70rnmywrx" path="res://assets/sprites/customers/yandri/yandry 1.png" id="2_exgwh"]
 [ext_resource type="Texture2D" uid="uid://bovtvcwurosg" path="res://assets/sprites/customers/yandri/yandry 2.png" id="3_wsl0u"]
+[ext_resource type="Script" uid="uid://hlb3jcovk2p4" path="res://src/entities/order/order_data.gd" id="4_order"]
+[ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="5_item"]
+[ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="6_soup"]
+[ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="7_onion"]
+[ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="8_fish"]
+[ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="9_yuca"]
+[ext_resource type="Resource" uid="uid://d38cwj0qh00k" path="res://resources/items/jugo_naranja.tres" id="10_juice"]
+[ext_resource type="Script" uid="uid://dlcckoubh3a8q" path="res://src/core/resources_scripts/customer_skin_variant.gd" id="10_qnrrc"]
+[ext_resource type="Resource" uid="uid://bpb7mdaexy70q" path="res://resources/items/chifle.tres" id="11_chifle"]
+
+[sub_resource type="Resource" id="Order_first"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("8_fish"), ExtResource("7_onion"), ExtResource("9_yuca")])
+
+[sub_resource type="Resource" id="Order_second"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+extras = Array[ExtResource("5_item")]([ExtResource("10_juice")])
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("8_fish"), ExtResource("7_onion"), ExtResource("9_yuca")])
+
+[sub_resource type="Resource" id="Order_third"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+extras = Array[ExtResource("5_item")]([ExtResource("11_chifle")])
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("8_fish"), ExtResource("7_onion"), ExtResource("9_yuca")])
 
 [resource]
 script = ExtResource("1_m6yi0")
 texture = ExtResource("2_exgwh")
 texture_alt = ExtResource("3_wsl0u")
 scale = Vector2(0.4, 0.4)
+favorite_orders = Array[ExtResource("4_order")]([SubResource("Order_first"), SubResource("Order_second"), SubResource("Order_third")])
 reward = 12
 metadata/_custom_type_script = "uid://yvcolwcuf4a0"

@@ -35,6 +35,9 @@ signal mistakes_changed(count: int)
 
 ## Barra de salinidad del intento activo (0–100) y efecto que ya se disparó.
 var salinity: float = 0.0
+## Tras pagar, el mono queda inactivo hasta superar otra vez el 50 %.
+var monkey_cooldown: bool = false
+const MONKEY_SALINITY_THRESHOLD: float = 50.0
 var active_salinity_effect: LevelEffect = null
 ## Emitida al cambiar la barra, en puntos porcentuales.
 signal salinity_changed(value: float)
@@ -196,6 +199,7 @@ func save_checkpoint() -> void:
 		"prepared": prepared_stock,
 		"jars_used": jars_used,
 		"salinity": salinity,
+		"monkey_cooldown": monkey_cooldown,
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 	}
 	_save_progress()
@@ -209,6 +213,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	mistakes_changed.emit(mistakes)
 	money_changed.emit(money)
 	salinity = clampf(float(checkpoint.get("salinity", _initial_salinity())), 0.0, 100.0)
+	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
 	active_salinity_effect = _find_salinity_effect(str(checkpoint.get("salinity_effect_id", "")))
 	salinity_changed.emit(salinity)
 	if active_salinity_effect != null:
@@ -317,12 +322,30 @@ func record_customer_served() -> void:
 	if not _attempt_active or selected_level == null:
 		return
 	salinity = minf(salinity + selected_level.salinity_per_customer, 100.0)
+	if salinity > MONKEY_SALINITY_THRESHOLD:
+		monkey_cooldown = false
 	salinity_changed.emit(salinity)
 	if active_salinity_effect == null and salinity >= selected_level.salinity_threshold \
 	and not selected_level.salinity_effects.is_empty():
 		active_salinity_effect = selected_level.salinity_effects.pick_random()
 		if active_salinity_effect != null:
 			salinity_effect_changed.emit(active_salinity_effect)
+
+
+## Cobra al mono solo si está pidiendo y hay saldo; el gasto no reduce
+## day_earnings. Devuelve true cuando se aplicó la reducción de saladez.
+func pay_monkey() -> bool:
+	if not _attempt_active or selected_level == null or monkey_cooldown \
+	or salinity <= MONKEY_SALINITY_THRESHOLD:
+		return false
+	if not spend_money(selected_level.monkey_cost):
+		return false
+	AudioManager.play_sound(AudioManager.SFX.MONKEY)
+	monkey_cooldown = true
+	salinity = maxf(salinity - selected_level.monkey_salinity_reduction, 0.0)
+	salinity_changed.emit(salinity)
+	save_checkpoint()
+	return true
 
 
 # =========================================================
@@ -357,6 +380,7 @@ func start_day(deferred: bool = false) -> void:
 	mistakes_changed.emit(mistakes)
 	_autosave_elapsed = 0.0
 	salinity = clampf(_initial_salinity(), 0.0, 100.0)
+	monkey_cooldown = false
 	active_salinity_effect = null
 	salinity_changed.emit(salinity)
 	salinity_effect_changed.emit(null)
@@ -523,6 +547,7 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 		return
 	if not selected_level.customer_pool.is_empty():
 		spawner.customer_data_pool = selected_level.customer_pool.duplicate()
+	spawner.customer_order_options = selected_level.customer_order_options
 	spawner.spawn_interval = maxf(spawner.spawn_interval, selected_level.min_customer_spawn_interval)
 	if spawner.spawn_timer != null:
 		spawner.spawn_timer.wait_time = spawner.spawn_interval

@@ -12,6 +12,14 @@
 [ext_resource type="AudioStream" uid="uid://cqhd0o3vb7foh" path="res://assets/audio/Encebollado_a_la basura.wav" id="10_v23o0"]
 [ext_resource type="AudioStream" uid="uid://bwq3lvo0mh4so" path="res://assets/audio/MENU_TRACK.mp3" id="11_v23o0"]
 [ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/GAME_TRACK.mp3" id="12_luk1g"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pause.wav" id="13_pause"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/correct_order.wav" id="14_correct"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/knife_cut.wav" id="15_knife"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pickup.wav" id="16_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/minigame_win.wav" id="17_minigame_win"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_sfx.wav" id="18_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/correct_coin.wav" id="19_coin"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monkey.wav" id="20_monkey"]
 
 [sub_resource type="Resource" id="Resource_rd3ms"]
 script = ExtResource("2_u4njw")
@@ -53,6 +61,39 @@ script = ExtResource("2_u4njw")
 source = ExtResource("10_v23o0")
 metadata/_custom_type_script = "uid://b8bejo3e37bln"
 
+[sub_resource type="Resource" id="Resource_pause"]
+script = ExtResource("2_u4njw")
+source = ExtResource("13_pause")
+
+[sub_resource type="Resource" id="Resource_correct"]
+script = ExtResource("2_u4njw")
+source = ExtResource("14_correct")
+
+[sub_resource type="Resource" id="Resource_knife"]
+script = ExtResource("2_u4njw")
+source = ExtResource("15_knife")
+
+[sub_resource type="Resource" id="Resource_pickup"]
+script = ExtResource("2_u4njw")
+source = ExtResource("16_pickup")
+volume_db = -8.874
+
+[sub_resource type="Resource" id="Resource_minigame_win"]
+script = ExtResource("2_u4njw")
+source = ExtResource("17_minigame_win")
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("2_u4njw")
+source = ExtResource("18_hit")
+
+[sub_resource type="Resource" id="Resource_coin"]
+script = ExtResource("2_u4njw")
+source = ExtResource("19_coin")
+
+[sub_resource type="Resource" id="Resource_monkey"]
+script = ExtResource("2_u4njw")
+source = ExtResource("20_monkey")
+
 [sub_resource type="Resource" id="Resource_rwqoj"]
 script = ExtResource("2_u4njw")
 source = ExtResource("11_v23o0")
@@ -75,7 +116,15 @@ SFX_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 4: SubResource("Resource_36jr2"),
 5: SubResource("Resource_v23o0"),
 6: SubResource("Resource_luk1g"),
-7: SubResource("Resource_2un7b")
+7: SubResource("Resource_2un7b"),
+8: SubResource("Resource_pause"),
+9: SubResource("Resource_correct"),
+10: SubResource("Resource_knife"),
+11: SubResource("Resource_pickup"),
+12: SubResource("Resource_minigame_win"),
+13: SubResource("Resource_hit"),
+14: SubResource("Resource_coin"),
+15: SubResource("Resource_monkey")
 })
 MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 0: SubResource("Resource_rwqoj"),

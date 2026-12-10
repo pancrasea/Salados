@@ -5,16 +5,40 @@ extends Control
 ## Se activa con Escape (ui_cancel) y llama a main.gd para pausar/reanudar
 ## el timer del día junto con get_tree().paused.
 
+@onready var settings_overlay: Control = $SettingsOverlay
+@onready var music_slider: HSlider = $SettingsOverlay/SettingsPanel/Margin/Content/MusicRow/MusicSlider
+@onready var sfx_slider: HSlider = $SettingsOverlay/SettingsPanel/Margin/Content/SfxRow/SfxSlider
+@onready var music_value: Label = $SettingsOverlay/SettingsPanel/Margin/Content/MusicRow/MusicValue
+@onready var sfx_value: Label = $SettingsOverlay/SettingsPanel/Margin/Content/SfxRow/SfxValue
+@onready var settings_title: Label = $SettingsOverlay/SettingsPanel/Margin/Content/Title
+@onready var music_label: Label = $SettingsOverlay/SettingsPanel/Margin/Content/MusicRow/MusicLabel
+@onready var sfx_label: Label = $SettingsOverlay/SettingsPanel/Margin/Content/SfxRow/SfxLabel
+@onready var close_button: Button = $SettingsOverlay/SettingsPanel/Margin/Content/CloseButton
+## Espacia las muestras para que arrastrar un slider no apile sonidos.
+var _last_preview_msec: int = -1000
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_localized_atlas()
+	_localize_settings()
+	music_slider.value_changed.connect(_on_music_value_changed)
+	sfx_slider.value_changed.connect(_on_sfx_value_changed)
+	close_button.pressed.connect(_close_settings)
 	hide()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_apply_localized_atlas()
+		_localize_settings()
+
+
+func _localize_settings() -> void:
+	settings_title.text = tr("PAUSE_AUDIO_TITLE")
+	music_label.text = tr("PAUSE_AUDIO_MUSIC")
+	sfx_label.text = tr("PAUSE_AUDIO_EFFECTS")
+	close_button.text = tr("PAUSE_AUDIO_CLOSE")
 
 
 ## Mantiene las regiones del atlas de pausa al cambiar su PNG por idioma.
@@ -38,7 +62,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if GameManager.minigame_active:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if get_tree().paused:
+		if settings_overlay.visible:
+			_close_settings()
+		elif get_tree().paused:
 			_resume_game()
 		else:
 			_pause_game()
@@ -46,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_game() -> void:
+	AudioManager.play_sound(AudioManager.SFX.PAUSE)
+	settings_overlay.hide()
 	show()
 	get_tree().paused = true
 	# Detener el contador del día mientras está pausado.
@@ -55,6 +83,7 @@ func _pause_game() -> void:
 
 func _resume_game() -> void:
 	get_tree().paused = false
+	settings_overlay.hide()
 	hide()
 	# Reanudar el contador del día.
 	if is_instance_valid(GameManager.main):
@@ -66,9 +95,45 @@ func _on_continue_button_pressed() -> void:
 
 func _on_home_button_pressed() -> void:
 	get_tree().paused = false
+	settings_overlay.hide()
 	hide()
 	GameManager.go_to_menu()
 	
 
 func _on_option_button_pressed() -> void:
-	pass
+	## Carga las preferencias actuales sin volver a guardar ni emitir cambios.
+	music_slider.set_value_no_signal(roundf(AudioManager.music_volume_scale * 100.0))
+	sfx_slider.set_value_no_signal(roundf(AudioManager.sfx_volume_scale * 100.0))
+	_update_volume_labels()
+	settings_overlay.show()
+	music_slider.grab_focus()
+
+
+func _on_music_value_changed(value: float) -> void:
+	AudioManager.set_music_volume(value / 100.0)
+	_update_volume_labels()
+	_preview_volume(value / 100.0)
+
+
+func _on_sfx_value_changed(value: float) -> void:
+	AudioManager.set_sfx_volume(value / 100.0)
+	_update_volume_labels()
+	_preview_volume(value / 100.0)
+
+
+func _preview_volume(scale: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_preview_msec < 120:
+		return
+	_last_preview_msec = now
+	AudioManager.play_sound(AudioManager.SFX.CORRECT_COIN, scale)
+
+
+func _update_volume_labels() -> void:
+	music_value.text = "%d%%" % int(music_slider.value)
+	sfx_value.text = "%d%%" % int(sfx_slider.value)
+
+
+func _close_settings() -> void:
+	settings_overlay.hide()
+	%OptionButton.grab_focus()

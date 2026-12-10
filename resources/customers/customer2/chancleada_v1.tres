@@ -3,6 +3,31 @@
 [ext_resource type="Script" uid="uid://yvcolwcuf4a0" path="res://src/core/resources_scripts/customer_data.gd" id="1_njkmp"]
 [ext_resource type="Texture2D" uid="uid://d4my6mjp7kew" path="res://assets/sprites/customers/chancleada/Chancleada 1.png" id="2_4u6a8"]
 [ext_resource type="Texture2D" uid="uid://83iyrxseghej" path="res://assets/sprites/customers/chancleada/Chancleada 2.png" id="3_qyv5b"]
+[ext_resource type="Script" uid="uid://hlb3jcovk2p4" path="res://src/entities/order/order_data.gd" id="4_order"]
+[ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="5_item"]
+[ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="6_soup"]
+[ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="7_onion"]
+[ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="8_fish"]
+[ext_resource type="Script" uid="uid://dlcckoubh3a8q" path="res://src/core/resources_scripts/customer_skin_variant.gd" id="9_0ke8w"]
+[ext_resource type="Resource" uid="uid://d38cwj0qh00k" path="res://resources/items/jugo_naranja.tres" id="10_juice"]
+[ext_resource type="Resource" uid="uid://d0k2wagtesou5" path="res://resources/items/limon.tres" id="11_limon"]
+
+[sub_resource type="Resource" id="Order_first"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), ExtResource("7_onion"), ExtResource("8_fish")])
+
+[sub_resource type="Resource" id="Order_second"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+extras = Array[ExtResource("5_item")]([ExtResource("10_juice")])
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), ExtResource("7_onion"), ExtResource("8_fish")])
+
+[sub_resource type="Resource" id="Order_third"]
+script = ExtResource("4_order")
+base = ExtResource("6_soup")
+extras = Array[ExtResource("5_item")]([ExtResource("11_limon")])
+prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), ExtResource("7_onion"), ExtResource("8_fish")])
 
 [resource]
 script = ExtResource("1_njkmp")
@@ -10,5 +35,6 @@ display_name = "Chancleada"
 texture = ExtResource("2_4u6a8")
 texture_alt = ExtResource("3_qyv5b")
 scale = Vector2(0.4, 0.4)
+favorite_orders = Array[ExtResource("4_order")]([SubResource("Order_first"), SubResource("Order_second"), SubResource("Order_third")])
 reward = 15
 metadata/_custom_type_script = "uid://yvcolwcuf4a0"

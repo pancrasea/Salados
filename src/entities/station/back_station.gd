@@ -53,12 +53,13 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		return
 	if item not in fruits_progress.keys():
 		fruits_progress[item] = PASOS_POR_JUGO
-	
+	# Suena al iniciar el llenado del vaso, no al aparecer el jugo terminado.
+	if jugo_progress.value >= jugo_progress.max_value:
+		AudioManager.play_sound(AudioManager.SFX.Exprimir_Limon)
 	fruits_progress[item]-= 1
 	jugo_progress.value-= 1.0
 	
 	if fruits_progress[item] == 0:
-		AudioManager.play_sound(AudioManager.SFX.Exprimir_Limon)
 		fruits_progress.erase(item)
 		item.queue_free()
 		print("EXPRIMIDA POR COMPLETO")

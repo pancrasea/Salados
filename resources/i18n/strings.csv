@@ -1,4 +1,8 @@
 keys,es,en,pt_BR
+PAUSE_AUDIO_TITLE,Audio,Audio,Áudio
+PAUSE_AUDIO_MUSIC,Música,Music,Música
+PAUSE_AUDIO_EFFECTS,Efectos,Effects,Efeitos
+PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
 LEVEL_SELECT_TITLE,Selecciona un nivel,Select a level,Escolha um nível
 LEVEL_BANK,Banco: ${amount},Bank: ${amount},Banco: ${amount}
 LEVEL_CARD,{name}  |  Meta: ${goal}  |  {seconds}s  |  {status},{name}  |  Goal: ${goal}  |  {seconds}s  |  {status},{name}  |  Meta: ${goal}  |  {seconds}s  |  {status}

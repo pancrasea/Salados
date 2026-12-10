@@ -17,6 +17,8 @@ signal customers_changed(customers: Array)
 ## Optional generator; when assigned, each spawned customer receives a
 ## random OrderData before entering the tree (so its HUD shows the order).
 @export var order_generator: OrderGenerator
+## Cuantas opciones iniciales de favorite_orders puede pedir cada cliente.
+@export_range(1, 3, 1) var customer_order_options: int = 3
 ## Maximum number of active customers; the hard limit is three.
 @export_range(1, 3, 1) var max_customers: int = 3
 ## Time between automatic spawn attempts, in seconds.
@@ -132,7 +134,9 @@ func spawn_customer() -> CustomerBase:
 		customer.customer_data = customer_data_pool[randi() % customer_data_pool.size()]
 	if order_generator != null:
 		# Asignado antes de add_child para que _ready pinte el pedido.
-		customer.order = order_generator.generate()
+		customer.order = order_generator.generate_for_customer(
+			customer.customer_data, customer_order_options
+		)
 	add_child(customer)
 	active_customers.append(customer)
 	_empty_timer.stop()
@@ -175,6 +179,7 @@ func _on_customer_finished(customer: CustomerBase) -> void:
 ## Paga el reward del arquetipo, con el tope configurable para pedidos sueltos.
 ## La paciencia no altera el pago.
 func _on_customer_served(customer: CustomerBase) -> void:
+	AudioManager.play_sound(AudioManager.SFX.CORRECT_ORDER)
 	if customer.customer_data == null:
 		return
 

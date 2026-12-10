@@ -54,6 +54,7 @@ func recibir_ingrediente(item: ItemData) -> bool:
 			_ingredientes.pop_back()
 			return false
 		_ingredientes.clear()
+	AudioManager.play_sound(AudioManager.SFX.PICKUP)
 	_dibujar_ingredientes()
 	return true
 

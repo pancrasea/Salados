@@ -328,6 +328,8 @@ func _verify_target_and_drop():
 
 	# Sobre una mesa de trabajo el ítem se queda donde el jugador lo dejó.
 	# Varios clientes pueden solaparse: un drop rechazado suma un solo error.
+	if rejected_feedback and not successful_drop:
+		AudioManager.play_sound(AudioManager.SFX.HIT)
 	if rejected_feedback and not successful_drop and data != null and data.is_final_product:
 		var gm := get_node_or_null("/root/GameManager")
 		if gm != null:

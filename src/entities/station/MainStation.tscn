@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cc8mvrtof0flc"]
 
-[ext_resource type="Script" path="res://src/entities/station/main_station.gd" id="1_cx8jq"]
+[ext_resource type="Script" uid="uid://bk1ql3idcebf5" path="res://src/entities/station/main_station.gd" id="1_cx8jq"]
 [ext_resource type="PackedScene" uid="uid://ctrashbin01" path="res://src/entities/station/trash_bin.tscn" id="2_jmkyi"]
 [ext_resource type="Texture2D" uid="uid://s5qeduu7tk2t" path="res://assets/sprites/environment/carreta_asset.png" id="3_66wod"]
 [ext_resource type="PackedScene" uid="uid://cf84hgeql0ots" path="res://src/entities/customer/CustomerSpawner.tscn" id="3_nupy7"]
@@ -18,18 +18,10 @@
 [ext_resource type="Texture2D" uid="uid://batqqqmaqsmyt" path="res://assets/backgrounds/fondo_frontal.jpg" id="17_vh7rw"]
 [ext_resource type="Texture2D" uid="uid://b44dv176h8ilo" path="res://assets/sprites/items/topings.png" id="18_66wod"]
 [ext_resource type="Script" uid="uid://ndgco5b3lwgn" path="res://src/entities/station/draggable_zone.gd" id="18_draggable"]
+[ext_resource type="Texture2D" uid="uid://bhimas27g7jpk" path="res://assets/sprites/environment/mono_pidiendo.png" id="19_mono_ask"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_as38o"]
 size = Vector2(1383, 264)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_aji_pile"]
-size = Vector2(145, 100)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_limon_pile"]
-size = Vector2(120, 72)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_chifle_pile"]
-size = Vector2(190, 85)
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_jr48m"]
 load_path = "res://.godot/imported/topings.png-fcb0365039caa0d37d6c828edcf17778.ctex"
@@ -48,6 +40,18 @@ region = Rect2(54, 663, 430, 223)
 [sub_resource type="AtlasTexture" id="AtlasTexture_as38o"]
 atlas = ExtResource("18_66wod")
 region = Rect2(509, 581, 751, 296)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aji_pile"]
+size = Vector2(145, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_limon_pile"]
+size = Vector2(120, 72)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chifle_pile"]
+size = Vector2(190, 85)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mono"]
+size = Vector2(260, 270)
 
 [node name="MainStation" type="Node2D" unique_id=1321946310]
 script = ExtResource("1_cx8jq")
@@ -132,20 +136,48 @@ position = Vector2(182, 795.00006)
 scale = Vector2(0.2466711, 0.26689187)
 texture = SubResource("AtlasTexture_as38o")
 
-[node name="AjiPileArea" type="Area2D" parent="."]
+[node name="AjiPileArea" type="Area2D" parent="." unique_id=179639432]
 position = Vector2(231, 617)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea" unique_id=1001034427]
 shape = SubResource("RectangleShape2D_aji_pile")
 
-[node name="LimonPileArea" type="Area2D" parent="."]
+[node name="LimonPileArea" type="Area2D" parent="." unique_id=582287544]
 position = Vector2(206, 716)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea" unique_id=1993676833]
 shape = SubResource("RectangleShape2D_limon_pile")
 
-[node name="ChiflePileArea" type="Area2D" parent="."]
+[node name="ChiflePileArea" type="Area2D" parent="." unique_id=818904583]
 position = Vector2(182, 795)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea" unique_id=956671030]
 shape = SubResource("RectangleShape2D_chifle_pile")
+
+[node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
+z_index = 5
+position = Vector2(171, 992)
+
+[node name="MonoSprite" type="Sprite2D" parent="MonoArea" unique_id=1575013887]
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("19_mono_ask")
+
+[node name="HoverOverlay" type="Sprite2D" parent="MonoArea/MonoSprite" unique_id=286730969]
+visible = false
+modulate = Color(0.35, 1, 0.45, 0.4)
+texture = ExtResource("19_mono_ask")
+
+[node name="PriceLabel" type="Label" parent="MonoArea" unique_id=1286406892]
+offset_left = -40.0
+offset_top = -174.0
+offset_right = 50.0
+offset_bottom = -130.0
+theme_override_colors/font_color = Color(0.96, 0.98, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.16, 0.1, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 30
+text = "$50"
+metadata/_edit_use_anchors_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MonoArea" unique_id=1298806857]
+shape = SubResource("RectangleShape2D_mono")

@@ -202,6 +202,8 @@ func _open_minigame(scene: PackedScene) -> void:
 
 ## Ganar o perder solo cierra el modal y reanuda la jornada congelada.
 func _on_minigame_finished(won: bool) -> void:
+	if won:
+		AudioManager.play_sound(AudioManager.SFX.MINIGAME_WIN)
 	GameManager.finish_minigame(won)
 	_minigame_modal.hide()
 	_minigame_modal.queue_free()

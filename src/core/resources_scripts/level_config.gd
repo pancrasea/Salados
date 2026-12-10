@@ -34,9 +34,14 @@ class_name LevelConfig extends Resource
 @export_range(0.0, 100.0, 1.0) var salinity_per_customer: float = 10.0
 @export_range(0.0, 100.0, 1.0) var salinity_threshold: float = 60.0
 @export var salinity_effects: Array[LevelEffect] = []
+## Precio del mono y puntos de saladez que quita cada pago.
+@export_range(0, 100000, 1) var monkey_cost: int = 50
+@export_range(0.0, 100.0, 1.0) var monkey_salinity_reduction: float = 50.0
 
 ## Clientes y pedidos disponibles durante este nivel.
 @export var customer_pool: Array[CustomerData] = []
+## Cantidad de pedidos preferidos disponibles por cliente en este nivel.
+@export_range(1, 3, 1) var customer_order_options: int = 3
 ## Multiplica la paciencia inicial del arquetipo en este nivel (1 = normal).
 @export_range(0.1, 5.0, 0.1) var customer_patience_multiplier: float = 1.0
 ## Intervalo mínimo entre intentos de aparición; 0 usa el ritmo de RunBalance.

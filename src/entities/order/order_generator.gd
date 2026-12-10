@@ -30,6 +30,26 @@ class_name OrderGenerator extends Node
 @export_range(0, 5, 1) var max_toppings: int = 3
 
 
+## Sortea un pedido entre las primeras preferencias del arquetipo. Duplica el
+## recurso para que el pedido de un cliente no modifique la plantilla compartida.
+## Los arquetipos sin preferencias conservan el generador anterior como respaldo.
+func generate_for_customer(customer_data: CustomerData, available_options: int) -> OrderData:
+	if customer_data != null and not customer_data.favorite_orders.is_empty():
+		var count := mini(clampi(available_options, 1, 3), customer_data.favorite_orders.size())
+		var choices: Array[OrderData] = []
+		for index in count:
+			if customer_data.favorite_orders[index] != null:
+				choices.append(customer_data.favorite_orders[index])
+		if not choices.is_empty():
+			var chosen: OrderData = choices.pick_random()
+			var order := chosen.duplicate(true) as OrderData
+			# La primera preferencia siempre es el plato base sin jugo ni toppings.
+			if chosen == customer_data.favorite_orders[0]:
+				order.extras.clear()
+			return order
+	return generate()
+
+
 ## Devuelve un producto individual o el plato base con extras sin repetición.
 ## Si no hay pool de individuales, conserva el flujo anterior.
 func generate() -> OrderData:

@@ -20,6 +20,9 @@ class_name CustomerData
 ## Item definition that must be delivered to satisfy this order.
 ## Solo se usa en modo clásico (sin OrderData); en la demo se ignora.
 @export var requested_item: ItemData
+## Tres pedidos preferidos, en orden de desbloqueo. El spawner sortea solo
+## entre las primeras opciones habilitadas por LevelConfig.
+@export var favorite_orders: Array[OrderData] = []
 ## Pago fijo por atender a este arquetipo; no se aplica un multiplicador.
 @export_range(0, 100000, 1) var reward: int = 10
 ## Campo legado reservado; el pago actual usa reward sin multiplicadores.

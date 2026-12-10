@@ -63,6 +63,7 @@ func _process(delta: float) -> void:
 
 
 func _on_fly_clicked(fly: MinigameFly) -> void:
+	AudioManager.play_sound(AudioManager.SFX.HIT)
 	_flies.erase(fly)
 	_velocities.erase(fly)
 	_turn_time.erase(fly)

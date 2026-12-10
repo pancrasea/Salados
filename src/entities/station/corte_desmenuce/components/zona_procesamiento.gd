@@ -16,6 +16,8 @@ const MAX_INGREDIENTES: int = 3
 var actual: EncebolladoIngrediente
 var clics: int = 0
 var _ingredientes: Array[EncebolladoIngrediente] = [null, null, null]
+## Orden de llegada de los espacios ocupados; los iconos y puntos no se mueven.
+var _turnos: Array[int] = []
 
 @onready var titulo: Label = $Contenido/Titulo
 @onready var instruccion: Label = $Contenido/Instruccion
@@ -71,18 +73,19 @@ func pendientes_de(item: ItemData) -> int:
 	return cantidad
 
 func primer_pendiente() -> EncebolladoIngrediente:
-	for dato in _ingredientes:
-		if dato != null:
-			return dato
-	return null
+	return _ingredientes[_turnos[0]] if not _turnos.is_empty() else null
 
-## Muestra siempre tres grupos de tres puntos: cada grupo lleno representa un
-## ingrediente que ocupa un espacio de la tabla, independientemente de los clics.
+## Mantiene nueve contornos fijos. Las ternas se muestran en orden inverso
+## al de entrada para vaciarse de derecha a izquierda, igual que sus puntos.
 func puntos_progreso() -> String:
 	var grupos: PackedStringArray = []
-	for indice in range(MAX_INGREDIENTES):
-		var marca := "●" if _ingredientes[indice] != null else "○"
-		grupos.append("%s %s %s" % [marca, marca, marca])
+	for indice in range(MAX_INGREDIENTES - 1, -1, -1):
+		var marcas: PackedStringArray = []
+		for punto in range(3):
+			var lleno := _ingredientes[indice] != null \
+				and (_turnos.is_empty() or indice != _turnos[0] or punto < 3 - clics)
+			marcas.append("●" if lleno else "○")
+		grupos.append(" ".join(marcas))
 	return "   ".join(grupos)
 
 ## Añade al primer espacio libre sin reiniciar los clics de los demás.
@@ -95,6 +98,7 @@ func empezar(dato: EncebolladoIngrediente) -> void:
 		for indice in range(MAX_INGREDIENTES):
 			if _ingredientes[indice] == null:
 				_ingredientes[indice] = dato
+				_turnos.append(indice)
 				_dibujar_espacio(indice)
 				return
 		return
@@ -110,19 +114,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		clics = min(clics + 1, actual.clics_necesarios)
 		
-		match actual.id:
-			&"cebolla_colorada":
-				AudioManager.play_sound(
-					AudioManager.SFX.Cortando_Cebolla
-				)
-			&"yuca":
-				AudioManager.play_sound(
-					AudioManager.SFX.Cortar_Yuca
-				)
-			&"albacora":
-				AudioManager.play_sound(
-					AudioManager.SFX.Deshilachar
-				)
+		AudioManager.play_sound(AudioManager.SFX.KNIFE_CUT)
 
 		var terminado: bool = clics >= actual.clics_necesarios
 		var terminado_id: StringName = actual.id
@@ -140,16 +132,17 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Un clic en cualquier punto del DropArea avanza solo el primer ingrediente.
 func procesar_click() -> void:
-	if tipo_aceptado != 2 or _ingredientes[0] == null:
+	if tipo_aceptado != 2 or _turnos.is_empty():
 		return
-	var dato := _ingredientes[0]
+	var indice := _turnos[0]
+	var dato := _ingredientes[indice]
 	clics = mini(clics + 1, dato.clics_necesarios)
+	AudioManager.play_sound(AudioManager.SFX.KNIFE_CUT)
 	if clics >= dato.clics_necesarios:
-		_ingredientes.remove_at(0)
-		_ingredientes.append(null)
+		_ingredientes[indice] = null
+		_turnos.pop_front()
 		clics = 0
-		for indice in range(MAX_INGREDIENTES):
-			_dibujar_espacio(indice)
+		_dibujar_espacio(indice)
 		ingrediente_terminado.emit(dato.id)
 
 func _dibujar_espacio(indice: int) -> void:

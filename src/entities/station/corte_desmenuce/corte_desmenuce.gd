@@ -213,6 +213,7 @@ func recibir_item(item: ItemData) -> bool:
 
 	# BaseItem consume el nodo aceptado; cada espacio conserva su ItemData.
 	zona_central.empezar(dato)
+	AudioManager.play_sound(AudioManager.SFX.PICKUP)
 	_sincronizar_entrada_activa()
 	_refrescar_puntos()
 	mensaje.text = tr("RAW_ADDED").format({

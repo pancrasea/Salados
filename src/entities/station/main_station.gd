@@ -3,17 +3,32 @@ extends Station
 ## Estación principal: los pilitos fijos crean un topping al hacer clic.
 ## El pilito Aji conserva el ItemData maiz_tostado usado por los pedidos.
 const HOVER_SHADER := preload("res://src/entities/item/cutting_hover_outline.gdshader")
+const MONO_PIDIENDO := preload("res://assets/sprites/environment/mono_pidiendo.png")
+const MONO_COOLDOWN := preload("res://assets/sprites/environment/mono_cooldown.png")
 
 var _active_toppings: Dictionary = {}
 var _hovered_pile: String = ""
+var _monkey_hovered: bool = false
+var _monkey_pressed: bool = false
 
 @onready var _topping_source: FoodSpawner = $Agregados
+@onready var _monkey_area: Area2D = $MonoArea
+@onready var _monkey_sprite: Sprite2D = $MonoArea/MonoSprite
+@onready var _monkey_overlay: Sprite2D = $MonoArea/MonoSprite/HoverOverlay
+@onready var _monkey_price: Label = $MonoArea/PriceLabel
 
 
 func _ready() -> void:
 	_bind_pile($AjiPileArea, "maiz_tostado")
 	_bind_pile($LimonPileArea, "limon")
 	_bind_pile($ChiflePileArea, "chifle")
+	_monkey_area.mouse_entered.connect(_on_monkey_hover.bind(true))
+	_monkey_area.mouse_exited.connect(_on_monkey_hover.bind(false))
+	_monkey_area.input_event.connect(_on_monkey_input)
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager != null:
+		game_manager.connect("salinity_changed", Callable(self, "_refresh_monkey"))
+		_refresh_monkey()
 
 
 func _bind_pile(area: Area2D, item_id: String) -> void:
@@ -63,6 +78,60 @@ func _set_pile_hover(item_id: String, enabled: bool) -> void:
 func _process(_delta: float) -> void:
 	if _hovered_pile != "" and not is_visible_in_tree():
 		_set_pile_hover(_hovered_pile, false)
+	if _monkey_hovered and not is_visible_in_tree():
+		_on_monkey_hover(false)
+
+
+## El mono pide dinero por encima de media barra; tras pagar conserva su
+## sprite de cooldown hasta que la saladez vuelve a superar ese umbral.
+func _refresh_monkey(_value: float = 0.0) -> void:
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager == null:
+		return
+	var asking: bool = float(game_manager.get("salinity")) > 50.0 \
+		and not bool(game_manager.get("monkey_cooldown"))
+	var cooling: bool = bool(game_manager.get("monkey_cooldown")) and not asking
+	_monkey_area.visible = asking or cooling
+	_monkey_area.input_pickable = asking
+	_monkey_sprite.texture = MONO_PIDIENDO if asking else MONO_COOLDOWN
+	_monkey_overlay.texture = _monkey_sprite.texture
+	_monkey_price.visible = asking
+	var level := game_manager.get("selected_level") as LevelConfig
+	if level != null:
+		_monkey_price.text = "$%d" % level.monkey_cost
+	if not asking:
+		_on_monkey_hover(false)
+
+
+func _on_monkey_hover(enabled: bool) -> void:
+	_monkey_hovered = enabled
+	if not enabled:
+		_monkey_pressed = false
+	_monkey_overlay.visible = enabled
+	_monkey_overlay.modulate.a = 0.65 if _monkey_pressed else 0.4
+	if BaseItem.current_item_dragging == null:
+		Input.set_default_cursor_shape(
+			Input.CURSOR_POINTING_HAND if enabled else Input.CURSOR_ARROW
+		)
+
+
+## El pago se confirma al soltar el clic sobre el mono; sin saldo no cambia
+## la barra ni se activa el cooldown.
+func _on_monkey_input(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
+	if not (event is InputEventMouseButton):
+		return
+	var click := event as InputEventMouseButton
+	if click.button_index != MOUSE_BUTTON_LEFT or BaseItem.current_item_dragging != null:
+		return
+	if click.pressed:
+		_monkey_pressed = true
+		_monkey_overlay.modulate.a = 0.65
+	elif _monkey_pressed:
+		_monkey_pressed = false
+		var game_manager := get_node_or_null("/root/GameManager")
+		if game_manager != null:
+			game_manager.call("pay_monkey")
+		_refresh_monkey()
 
 
 ## Un clic crea una unidad sobre el pilito y empieza a arrastrarla enseguida.

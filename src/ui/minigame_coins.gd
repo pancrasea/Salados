@@ -125,6 +125,7 @@ func _drop_coin(mouse_position: Vector2) -> void:
 	var category := int(coin.get_meta("category"))
 	var accepted := _drop_zones[category].get_global_rect().has_point(mouse_position)
 	if accepted:
+		AudioManager.play_sound(AudioManager.SFX.CORRECT_COIN)
 		var slots := _drop_zones[category].get_node("Column/Slots") as VBoxContainer
 		_coins_area.remove_child(coin)
 		slots.add_child(coin)
@@ -137,6 +138,7 @@ func _drop_coin(mouse_position: Vector2) -> void:
 		if _placed_count == COIN_COUNTS * COIN_SIZES:
 			_finish(true)
 	else:
+		AudioManager.play_sound(AudioManager.SFX.HIT)
 		var origin: Vector2 = coin.get_meta("origin")
 		coin.position = origin
 		coin.z_index = 0
