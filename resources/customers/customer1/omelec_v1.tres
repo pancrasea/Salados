@@ -26,7 +26,7 @@ prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("8_fish"), ExtR
 [sub_resource type="Resource" id="Order_third"]
 script = ExtResource("4_order")
 base = ExtResource("6_soup")
-extras = Array[ExtResource("5_item")]([ExtResource("11_chifle")])
+extras = Array[ExtResource("5_item")]([ExtResource("10_juice"), ExtResource("11_chifle")])
 prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("8_fish"), ExtResource("8_fish"), ExtResource("9_yuca")])
 
 [resource]

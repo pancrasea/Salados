@@ -168,13 +168,14 @@ func _on_customer_patience_expired(customer: CustomerBase) -> void:
 
 ## Removes a served or expired customer and closes the gap in the row.
 func _on_customer_finished(customer: CustomerBase) -> void:
+	var was_served := customer.state == CustomerBase.State.SERVED
 	active_customers.erase(customer)
 	_low_patience_triggered.erase(customer.get_instance_id())
 	_arrange_customers()
 	customer.queue_free()
 	_schedule_empty_spawn()
 	var gm := _game_manager()
-	if gm != null:
+	if gm != null and was_served:
 		gm.call("roll_minigame_after_customer_departure")
 
 

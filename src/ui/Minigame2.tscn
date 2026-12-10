@@ -1,50 +1,52 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1xdl7ehs0gdn"]
 
-[ext_resource type="Script" path="res://src/ui/minigame_flies.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cnrnlxt7gm07f" path="res://src/ui/minigame_flies.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://css8h8i10guwg" path="res://assets/sprites/minigames/backgrounds/minijuego_moscas.png" id="2_background"]
+[ext_resource type="Script" uid="uid://chn7d1rqgcdni" path="res://src/ui/minigame_pie_timer.gd" id="3_pie"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.09, 0.12, 0.13, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.89, 0.78, 0.53, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="StyleBoxEmpty" id="StyleBoxFlat_panel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fly_area"]
-bg_color = Color(0.16, 0.17, 0.18, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.49, 0.51, 0.53, 1)
+bg_color = Color(0.16, 0.17, 0.18, 0)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="Minigame2" type="CanvasLayer"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_pie"]
+radius = 59.0
+
+[node name="Minigame2" type="CanvasLayer" unique_id=2096358219]
 process_mode = 3
 layer = 30
 script = ExtResource("1_script")
+time_limit_seconds = 10.0
 
-[node name="TimeLimit" type="Timer" parent="."]
+[node name="TimeLimit" type="Timer" parent="." unique_id=1747474362]
 process_mode = 3
 one_shot = true
 
-[node name="Overlay" type="ColorRect" parent="."]
+[node name="Overlay" type="ColorRect" parent="." unique_id=2091910059]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-color = Color(0, 0, 0, 0.72)
+color = Color(0, 0, 0, 1)
 
-[node name="Center" type="CenterContainer" parent="Overlay"]
+[node name="Background" type="TextureRect" parent="Overlay" unique_id=804161352]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Center" type="CenterContainer" parent="Overlay" unique_id=189072341]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,48 +54,53 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
-custom_minimum_size = Vector2(760, 500)
+[node name="Panel" type="PanelContainer" parent="Overlay/Center" unique_id=1105301910]
+custom_minimum_size = Vector2(1350, 760)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel" unique_id=93429866]
 layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 28
 
-[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
+[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel/Margin" unique_id=839652120]
 layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="TimeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
-layout_mode = 2
-alignment = 2
-
-[node name="TimeLabel" type="Label" parent="Overlay/Center/Panel/Margin/Content/TimeRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
-theme_override_font_sizes/font_size = 22
-text = "MINIGAME_TIME"
-
-[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1577994511]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
 theme_override_font_sizes/font_size = 34
 text = "MINIGAME_2_TITLE"
 horizontal_alignment = 1
 
-[node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
+[node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=237767643]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MINIGAME_2_BODY"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FlyArea" type="Panel" parent="Overlay/Center/Panel/Margin/Content"]
-custom_minimum_size = Vector2(660, 270)
+[node name="FlyArea" type="Panel" parent="Overlay/Center/Panel/Margin/Content" unique_id=1109928151]
+custom_minimum_size = Vector2(1250, 600)
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_fly_area")
+
+[node name="PieTimer" type="Area2D" parent="." unique_id=1624886439]
+editor_description = "Mueve PieTimer; CollisionShape2D solo marca su tamaño."
+z_index = 100
+position = Vector2(329, 222)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+script = ExtResource("3_pie")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PieTimer" unique_id=209990170]
+shape = SubResource("CircleShape2D_pie")

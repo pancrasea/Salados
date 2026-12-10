@@ -1,39 +1,43 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1y3rqwt63eyx"]
 
-[ext_resource type="Script" path="res://src/ui/minigame_coins.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://d3efmya5jaj8s" path="res://src/ui/minigame_coins.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c7r1qidfa56ws" path="res://assets/sprites/minigames/backgrounds/minijuego_monedas.png" id="2_background"]
+[ext_resource type="Script" uid="uid://chn7d1rqgcdni" path="res://src/ui/minigame_pie_timer.gd" id="3_pie"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.09, 0.12, 0.13, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.89, 0.78, 0.53, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[sub_resource type="CircleShape2D" id="CircleShape2D_pie"]
+radius = 59.03389
 
-[node name="Minigame1" type="CanvasLayer"]
+[node name="Minigame1" type="CanvasLayer" unique_id=150312564]
 process_mode = 3
 layer = 30
 script = ExtResource("1_script")
 time_limit_seconds = 10.0
 
-[node name="TimeLimit" type="Timer" parent="."]
+[node name="TimeLimit" type="Timer" parent="." unique_id=500378435]
 process_mode = 3
 one_shot = true
 
-[node name="Overlay" type="ColorRect" parent="."]
+[node name="Overlay" type="ColorRect" parent="." unique_id=1025751815]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-color = Color(0, 0, 0, 0.72)
+color = Color(0, 0, 0, 1)
 
-[node name="Center" type="CenterContainer" parent="Overlay"]
+[node name="Background" type="TextureRect" parent="Overlay" unique_id=1638829439]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Center" type="Control" parent="Overlay" unique_id=638169404]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,109 +45,151 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
-custom_minimum_size = Vector2(760, 520)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+[node name="Panel" type="Control" parent="Overlay/Center" unique_id=1608917251]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 28
+[node name="Margin" type="Control" parent="Overlay/Center/Panel" unique_id=2039435670]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
+[node name="Content" type="Control" parent="Overlay/Center/Panel/Margin" unique_id=203543984]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="TimeRow" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
-layout_mode = 2
-alignment = 2
-
-[node name="TimeLabel" type="Label" parent="Overlay/Center/Panel/Margin/Content/TimeRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
-theme_override_font_sizes/font_size = 22
-text = "MINIGAME_TIME"
-
-[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
-layout_mode = 2
+[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1861139479]
+layout_mode = 0
+offset_left = 1108.0
+offset_top = 182.0
+offset_right = 1508.0
+offset_bottom = 252.0
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
 theme_override_font_sizes/font_size = 34
 text = "MINIGAME_1_TITLE"
 horizontal_alignment = 1
 
-[node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
-layout_mode = 2
+[node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1438828207]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 300.0
+offset_right = 945.0
+offset_bottom = 350.0
 theme_override_font_sizes/font_size = 20
 text = "MINIGAME_1_BODY"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CoinsArea" type="Control" parent="Overlay/Center/Panel/Margin/Content"]
-custom_minimum_size = Vector2(680, 180)
-layout_mode = 2
+[node name="CoinsArea" type="Control" parent="Overlay/Center/Panel/Margin/Content" unique_id=1340902952]
+anchors_preset = 0
+offset_left = 270.0
+offset_top = 355.0
+offset_right = 970.0
+offset_bottom = 850.0
 
-[node name="DropZones" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/Content"]
+[node name="DropZones" type="Control" parent="Overlay/Center/Panel/Margin/Content" unique_id=991196932]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Small" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1103104413]
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 837.0
+offset_right = 1648.0
+offset_bottom = 945.0
+
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small" unique_id=1424169147]
 layout_mode = 2
-theme_override_constants/separation = 12
 alignment = 1
 
-[node name="Small" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
-custom_minimum_size = Vector2(210, 150)
-layout_mode = 2
-
-[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small"]
-layout_mode = 2
-alignment = 1
-
-[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column"]
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column" unique_id=1469631335]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "MINIGAME_SMALL"
 horizontal_alignment = 1
 
-[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column"]
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column" unique_id=1865188245]
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="Medium" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
-custom_minimum_size = Vector2(210, 150)
-layout_mode = 2
+[node name="Medium" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1692628629]
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 624.0
+offset_right = 1651.0
+offset_bottom = 815.0
 
-[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium"]
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium" unique_id=200057987]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column"]
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column" unique_id=2054827532]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "MINIGAME_MEDIUM"
 horizontal_alignment = 1
 
-[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column"]
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column" unique_id=2095744820]
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="Large" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones"]
-custom_minimum_size = Vector2(210, 150)
-layout_mode = 2
+[node name="Large" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1106583757]
+layout_mode = 0
+offset_left = 1030.0
+offset_top = 270.0
+offset_right = 1656.0
+offset_bottom = 605.0
 
-[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large"]
+[node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large" unique_id=1045304203]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column"]
+[node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column" unique_id=1876028471]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "MINIGAME_LARGE"
 horizontal_alignment = 1
 
-[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column"]
+[node name="Slots" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column" unique_id=1136010528]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1
+
+[node name="PieTimer" type="Area2D" parent="." unique_id=574898239]
+editor_description = "Mueve PieTimer; CollisionShape2D solo marca su tamaño."
+z_index = 100
+position = Vector2(330, 222)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+script = ExtResource("3_pie")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PieTimer" unique_id=1158050385]
+shape = SubResource("CircleShape2D_pie")

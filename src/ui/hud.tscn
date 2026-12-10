@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c78edq54i6fpt" path="res://src/ui/hud.gd" id="1_hudsc"]
 [ext_resource type="Texture2D" uid="uid://cytql4154ax01" path="res://assets/sprites/ui/buttons/botones-21.png" id="2_4rn03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/BARRA_SALADEZ.png" id="3_salinity_frame"]
+[ext_resource type="Texture2D" path="res://assets/sprites/BARRA_SAL_RELLENO.png" id="4_salinity_fill"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_snmo6"]
 atlas = ExtResource("2_4rn03")
@@ -215,18 +217,17 @@ theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
-[node name="SalinityBar" type="ProgressBar" parent="SalinityPanel" unique_id=806739221]
+[node name="SalinityBar" type="TextureProgressBar" parent="SalinityPanel" unique_id=806739221]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 53.0
 offset_top = 34.0
-offset_right = 87.0
-offset_bottom = 386.0
+offset_right = 140.0
+offset_bottom = 396.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_salinity_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_salinity_fill")
+nine_patch_stretch = true
 fill_mode = 3
-show_percentage = false
+texture_progress = ExtResource("4_salinity_fill")
+texture_over = ExtResource("3_salinity_frame")
 
 [node name="SalinityValue" type="Label" parent="SalinityPanel" unique_id=1502914925]
 unique_name_in_owner = true

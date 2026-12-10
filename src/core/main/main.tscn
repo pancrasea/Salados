@@ -48,4 +48,38 @@ layer = 20
 
 [node name="MenuPause" parent="PauseLayer" unique_id=1100000002 instance=ExtResource("4_pause")]
 
+[node name="DebugMinigames" type="CanvasLayer" parent="."]
+visible = false
+layer = 12
+
+[node name="Buttons" type="HBoxContainer" parent="DebugMinigames"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -330.0
+offset_top = 4.0
+offset_right = 330.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="Coins" type="Button" parent="DebugMinigames/Buttons"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+text = "MINIGAME_DEBUG_COINS"
+
+[node name="Flies" type="Button" parent="DebugMinigames/Buttons"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+text = "MINIGAME_DEBUG_FLIES"
+
+[node name="Fuses" type="Button" parent="DebugMinigames/Buttons"]
+custom_minimum_size = Vector2(210, 40)
+layout_mode = 2
+text = "MINIGAME_DEBUG_FUSES"
+
 [node name="GameCursor" parent="." instance=ExtResource("7_cursor")]
+
+[connection signal="pressed" from="DebugMinigames/Buttons/Coins" to="." method="_on_debug_coins_pressed"]
+[connection signal="pressed" from="DebugMinigames/Buttons/Flies" to="." method="_on_debug_flies_pressed"]
+[connection signal="pressed" from="DebugMinigames/Buttons/Fuses" to="." method="_on_debug_fuses_pressed"]

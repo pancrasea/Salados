@@ -22,7 +22,6 @@ var best_stars: Dictionary = {} ## level_id -> int (0-3)
 ## Único intento pendiente; incluye level_id para retomarlo desde Play.
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
-var _sanity_failed: bool = false
 var _day_result_pending: bool = false
 var _autosave_elapsed: float = 0.0
 ## True mientras el modal de minijuego mantiene la jornada en pausa.
@@ -35,6 +34,10 @@ signal minigame_finished(won: bool)
 var mistakes: int = 0
 ## Emitida al cambiar el contador de errores de la jornada.
 signal mistakes_changed(count: int)
+## Daño actual de cordura: sube con errores y baja al servir clientes.
+var sanity_damage: int = 0
+## Emitida al cambiar el daño de cordura; la UI lo convierte en barra restante.
+signal sanity_changed(damage: int)
 ## Clientes atendidos con éxito durante el intento activo
 var customers_served: int = 0
 ## Clientes que se marcharon sin ser atendidos durante el intento activo.
@@ -213,6 +216,7 @@ func save_checkpoint() -> void:
 		"money": money,
 		"earnings": day_earnings,
 		"mistakes": mistakes,
+		"sanity_damage": sanity_damage,
 		"customers_served": customers_served,
 		"customers_lost": customers_lost,
 		"raw": raw_stock,
@@ -230,9 +234,12 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	money = int(checkpoint.get("money", _starting_money()))
 	day_earnings = int(checkpoint.get("earnings", 0))
 	mistakes = maxi(int(checkpoint.get("mistakes", 0)), 0)
+	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+	sanity_damage = clampi(int(checkpoint.get("sanity_damage", mini(mistakes, sanity_limit))), 0, maxi(sanity_limit, 0))
 	customers_served = maxi(int(checkpoint.get("customers_served", 0)), 0)
 	customers_lost = maxi(int(checkpoint.get("customers_lost", 0)), 0)
 	mistakes_changed.emit(mistakes)
+	sanity_changed.emit(sanity_damage)
 	money_changed.emit(money)
 	salinity = clampf(float(checkpoint.get("salinity", _initial_salinity())), 0.0, 100.0)
 	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
@@ -316,21 +323,18 @@ func _initial_salinity() -> float:
 
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
-## Al alcanzar el límite de errores termina el intento como derrota inmediata.
+## Los errores cuentan siempre; el daño de cordura se detiene en el límite.
 func record_mistake(lost: bool = false) -> void:
-	if not _attempt_active or _sanity_failed or _day_result_pending:
+	if not _attempt_active or _day_result_pending:
 		return
 	mistakes += 1
+	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+	sanity_damage = mini(sanity_damage + 1, maxi(sanity_limit, 0))
 	mistakes_changed.emit(mistakes)
+	sanity_changed.emit(sanity_damage)
 	if lost:
 		customers_lost += 1
-	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
-	if sanity_limit > 0 and mistakes >= sanity_limit:
-		_sanity_failed = true
-		stop_day()
-		_on_day_timer_timeout.call_deferred()
-	else:
-		save_checkpoint()
+	save_checkpoint()
 
 
 func _find_salinity_effect(effect_id: String) -> LevelEffect:
@@ -347,11 +351,15 @@ func get_patience_time_multiplier() -> float:
 	return active_salinity_effect.patience_time_multiplier if active_salinity_effect != null else 1.0
 
 
-## Sube la barra tras una entrega aceptada y elige un efecto al cruzar el umbral.
+## Cada entrega recupera una unidad de cordura, sube la saladez y puede
+## activar un efecto al cruzar el umbral.
 func record_customer_served() -> void:
 	if not _attempt_active or selected_level == null:
 		return
 	customers_served += 1
+	if sanity_damage > 0:
+		sanity_damage -= 1
+		sanity_changed.emit(sanity_damage)
 	salinity = minf(salinity + selected_level.salinity_per_customer, 100.0)
 	if salinity > MONKEY_SALINITY_THRESHOLD:
 		monkey_cooldown = false
@@ -361,6 +369,7 @@ func record_customer_served() -> void:
 		active_salinity_effect = selected_level.salinity_effects.pick_random()
 		if active_salinity_effect != null:
 			salinity_effect_changed.emit(active_salinity_effect)
+	save_checkpoint()
 
 
 ## Cobra al mono solo si está pidiendo y hay saldo. La meta sigue money;
@@ -375,6 +384,10 @@ func pay_monkey() -> bool:
 	monkey_cooldown = true
 	salinity = maxf(salinity - selected_level.monkey_salinity_reduction, 0.0)
 	salinity_changed.emit(salinity)
+	# El pago apaga el efecto actual; shader, audio y HUD escuchan esta señal.
+	if active_salinity_effect != null:
+		active_salinity_effect = null
+		salinity_effect_changed.emit(null)
 	save_checkpoint()
 	return true
 
@@ -406,11 +419,12 @@ func start_day(deferred: bool = false) -> void:
 		materia_prima.reset_dia()
 	_day_elapsed = 0.0
 	_attempt_active = true
-	_sanity_failed = false
 	_day_result_pending = false
 	minigame_active = false
 	mistakes = 0
+	sanity_damage = 0
 	mistakes_changed.emit(mistakes)
+	sanity_changed.emit(sanity_damage)
 	_autosave_elapsed = 0.0
 	customers_served = 0
 	customers_lost = 0
@@ -443,8 +457,8 @@ func stop_day() -> void:
 		_day_timer.stop()
 
 
-## Cierra el minijuego; solo la victoria recupera el 20 % de paciencia máxima
-## para cada cliente que aún espera, y luego publica el resultado.
+## Cierra el minijuego; solo la victoria llena la paciencia de cada cliente
+## que aún espera, y luego publica el resultado.
 func finish_minigame(won: bool) -> void:
 	if not minigame_active:
 		return
@@ -457,32 +471,36 @@ func finish_minigame(won: bool) -> void:
 		if spawner != null:
 			for customer in spawner.active_customers:
 				if is_instance_valid(customer):
-					customer.restore_patience_fraction(0.20)
+					customer.restore_patience_fraction(1.0)
 	minigame_finished.emit(won)
 
-## Sortea un minijuego una vez al salir cada cliente, atendido o impaciente.
-## Conserva la probabilidad base y el aumento por saladez.
+## Sortea al finalizar una entrega correcta, solo desde el umbral alto de saladez.
+## Conserva la probabilidad base y los aumentos por saladez y cordura agotada.
 func roll_minigame_after_customer_departure() -> void:
-	if not _attempt_active or not day_running or minigame_active:
+	if not _attempt_active or not day_running or minigame_active or selected_level == null \
+	or salinity < selected_level.salinity_threshold:
 		return
-	var base_chance := selected_level.minigame_chance if selected_level != null else 0.10
-	var step_chance := selected_level.minigame_chance_per_salinity_step if selected_level != null else 0.05
+	var base_chance := selected_level.minigame_chance
+	var step_chance := selected_level.minigame_chance_per_salinity_step
 	var chance := base_chance + floori(salinity / 25.0) * step_chance
+	var sanity_limit := selected_level.max_mistakes
+	if sanity_limit > 0 and sanity_damage >= sanity_limit:
+		chance += selected_level.minigame_chance_when_sanity_empty
 	if randf() < clampf(chance, 0.0, 1.0):
 		minigame_active = true
 		minigame_requested.emit()
 
 
 ## Victoria da tres estrellas: pierde una por cordura incompleta y otra si el
-## saldo no supera la meta en más del 50 %. Una derrota siempre obtiene cero.
-func _calculate_stars(won: bool, error_count: int, goal_money: int) -> int:
+## saldo no supera la meta por más de $6. Una derrota siempre obtiene cero.
+func _calculate_stars(won: bool, current_sanity_damage: int, goal_money: int) -> int:
 	if not won:
 		return 0
 	var stars := 3
-	if error_count > 0:
+	if current_sanity_damage > 0:
 		stars -= 1
 	var goal := selected_level.money_goal if selected_level != null else 0
-	if goal_money * 2 <= goal * 3:
+	if goal_money <= goal + 6:
 		stars -= 1
 	return stars
 
@@ -509,11 +527,12 @@ func end_day() -> Dictionary:
 		"customers_served": customers_served,
 		"customers_lost": customers_lost,
 		"mistakes": mistakes,
+		"sanity_damage": sanity_damage,
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
-		var won := not _sanity_failed and goal_money >= selected_level.money_goal
-		var stars := _calculate_stars(won, mistakes, goal_money)
+		var won := goal_money >= selected_level.money_goal
+		var stars := _calculate_stars(won, sanity_damage, goal_money)
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
 		if won:

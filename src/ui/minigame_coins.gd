@@ -5,6 +5,11 @@ extends "res://src/ui/minigame_demo.gd"
 
 const COIN_COUNTS := 2
 const COIN_SIZES := 3
+const COIN_TEXTURES = [
+	preload("res://assets/sprites/minigames/objects/moneda_pequenia.png"),
+	preload("res://assets/sprites/minigames/objects/moneda_mediana.png"),
+	preload("res://assets/sprites/minigames/objects/moneda_grande.png"),
+]
 
 @onready var _coins_area: Control = $Overlay/Center/Panel/Margin/Content/CoinsArea
 @onready var _drop_zones: Array[PanelContainer] = [
@@ -36,23 +41,30 @@ func _spawn_coins() -> void:
 	categories.shuffle()
 	for index in categories.size():
 		var category: int = categories[index]
-		var width := randi_range(42 + category * 24, 52 + category * 24)
-		var height := randi_range(30, 38)
+		var width := randi_range(78 + category * 28, 90 + category * 28)
+		var height := width
 		var coin := Panel.new()
 		coin.custom_minimum_size = Vector2(width, height)
 		coin.size = coin.custom_minimum_size
-		coin.position = Vector2(35 + (index % 3) * 210 + (110 - width) / 2.0, 8 + floori(index / 3.0) * 55)
+		coin.position = Vector2(35 + (index % 3) * 220 + (160 - width) / 2.0, 50 + floori(index / 3.0) * 210)
 		coin.mouse_filter = Control.MOUSE_FILTER_STOP
 		coin.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		coin.add_theme_stylebox_override("panel", _coin_style())
 		coin.set_meta("category", category)
 		coin.set_meta("origin", coin.position)
 		_coins_area.add_child(coin)
+		var sprite := TextureRect.new()
+		sprite.texture = COIN_TEXTURES[category]
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		coin.add_child(sprite)
+		sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 		# El velo verde marca toda la superficie que se puede arrastrar.
 		var hover := ColorRect.new()
 		hover.name = "HoverOverlay"
-		hover.color = Color(0.39, 0.95, 0.54, 0.35)
+		hover.color = Color(0.39, 0.95, 0.54, 0.25)
 		hover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hover.hide()
 		coin.add_child(hover)
@@ -64,19 +76,15 @@ func _spawn_coins() -> void:
 
 func _coin_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.51, 0.28, 0.74)
-	style.border_color = Color(0.78, 0.57, 0.94)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
+	style.bg_color = Color(0, 0, 0, 0)
 	return style
 
 
 func _zone_style(highlighted: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.31, 0.20, 0.40, 0.8)
-	style.border_color = Color(0.45, 0.94, 0.55) if highlighted else Color(0.74, 0.56, 0.87)
+	style.bg_color = Color(0.45, 0.94, 0.55, 0.12) if highlighted else Color(0, 0, 0, 0)
+	style.border_color = Color(0.45, 0.94, 0.55, 0.9) if highlighted else Color(0.74, 0.56, 0.87, 0.25)
 	style.set_border_width_all(3)
-	style.set_corner_radius_all(8)
 	return style
 
 

@@ -4,6 +4,7 @@ extends Control
 @onready var mouse_interaction: CanvasLayer = $MouseInteraction
 @onready var hud: CanvasLayer = $HUD
 @onready var visual_effects: CanvasLayer = $VisualEffects
+@onready var debug_minigames: CanvasLayer = $DebugMinigames
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
@@ -12,6 +13,12 @@ const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
+const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
+const MINIGAME_SCENES = [
+	preload("res://src/ui/Minigame1.tscn"),
+	preload("res://src/ui/Minigame2.tscn"),
+	preload("res://src/ui/Minigame3.tscn"),
+]
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -21,6 +28,8 @@ const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn
 var _level_ui: Node = null
 var _starting_level: bool = false
 var _minigame_modal: MinigameDemo = null
+var _minigame_intro: MinigameIntro = null
+var _pending_minigame_scene: PackedScene = null
 var _music_paused_for_minigame: bool = false
 var _tutorial_modal: TutorialSlides = null
 var _tutorial_resume_game: bool = false
@@ -125,6 +134,7 @@ func start_game() -> void:
 	mouse_interaction.show()
 	hud.show()
 	visual_effects.show()
+	debug_minigames.show()
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -175,6 +185,11 @@ func _on_tutorial_finished() -> void:
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
 	GameManager.stop_day()
+	if is_instance_valid(_minigame_intro):
+		_minigame_intro.queue_free()
+		_minigame_intro = null
+		AudioManager.end_minigame_music(_music_paused_for_minigame)
+	_pending_minigame_scene = null
 	if is_instance_valid(_tutorial_modal):
 		_tutorial_modal.queue_free()
 		_tutorial_modal = null
@@ -199,6 +214,7 @@ func return_to_menu() -> void:
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()
+	debug_minigames.hide()
 	change_screen(MAIN_MENU_SCENE)
 
 
@@ -221,6 +237,7 @@ func _on_day_ended() -> void:
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()
+	debug_minigames.hide()
 	get_tree().paused = true
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -229,7 +246,7 @@ func _on_day_ended() -> void:
 
 ## Sortea una escena del pool del nivel y pausa la jornada mientras está abierta.
 func _on_minigame_requested() -> void:
-	if is_instance_valid(_minigame_modal):
+	if is_instance_valid(_minigame_modal) or is_instance_valid(_minigame_intro):
 		return
 	var minigame_scene: PackedScene = MINIGAME_FALLBACK_SCENE
 	var level: LevelConfig = GameManager.selected_level
@@ -238,13 +255,45 @@ func _on_minigame_requested() -> void:
 	_open_minigame(minigame_scene)
 
 
-## Abre cualquier escena compatible con `MinigameDemo.finished(won)`.
+## Pausa la jornada y muestra el aviso antes de iniciar el timer del minijuego.
 func _open_minigame(scene: PackedScene) -> void:
-	_minigame_modal = scene.instantiate() as MinigameDemo
+	if scene == null or is_instance_valid(_minigame_intro) or is_instance_valid(_minigame_modal):
+		return
+	GameManager.minigame_active = true
+	_pending_minigame_scene = scene
+	_music_paused_for_minigame = AudioManager.begin_minigame_music()
+	_minigame_intro = MINIGAME_INTRO_SCENE.instantiate() as MinigameIntro
+	_minigame_intro.configure(scene)
+	add_child(_minigame_intro)
+	_minigame_intro.finished.connect(_on_minigame_intro_finished)
+	get_tree().paused = true
+
+
+func _on_minigame_intro_finished() -> void:
+	_minigame_intro.queue_free()
+	_minigame_intro = null
+	_minigame_modal = _pending_minigame_scene.instantiate() as MinigameDemo
+	_pending_minigame_scene = null
 	add_child(_minigame_modal)
 	_minigame_modal.finished.connect(_on_minigame_finished)
-	_music_paused_for_minigame = AudioManager.begin_minigame_music()
-	get_tree().paused = true
+
+
+## Pruebas manuales: cada botón abre su escena con el flujo normal de pausa.
+func _on_debug_coins_pressed() -> void:
+	_open_debug_minigame(0)
+
+
+func _on_debug_flies_pressed() -> void:
+	_open_debug_minigame(1)
+
+
+func _on_debug_fuses_pressed() -> void:
+	_open_debug_minigame(2)
+
+
+func _open_debug_minigame(index: int) -> void:
+	if GameManager.day_running and not GameManager.minigame_active:
+		_open_minigame(MINIGAME_SCENES[index])
 
 
 ## Ganar o perder solo cierra el modal y reanuda la jornada congelada.

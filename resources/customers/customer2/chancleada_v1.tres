@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dlcckoubh3a8q" path="res://src/core/resources_scripts/customer_skin_variant.gd" id="9_0ke8w"]
 [ext_resource type="Resource" uid="uid://d38cwj0qh00k" path="res://resources/items/jugo_naranja.tres" id="10_juice"]
 [ext_resource type="Resource" uid="uid://d0k2wagtesou5" path="res://resources/items/limon.tres" id="11_limon"]
+[ext_resource type="Resource" uid="uid://b0oknv14q3n6q" path="res://resources/items/maiz_tostado.tres" id="12_maiz"]
 
 [sub_resource type="Resource" id="Order_first"]
 script = ExtResource("4_order")
@@ -26,7 +27,7 @@ prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), Ext
 [sub_resource type="Resource" id="Order_third"]
 script = ExtResource("4_order")
 base = ExtResource("6_soup")
-extras = Array[ExtResource("5_item")]([ExtResource("11_limon")])
+extras = Array[ExtResource("5_item")]([ExtResource("10_juice"), ExtResource("11_limon"), ExtResource("12_maiz")])
 prepared_ingredients = Array[ExtResource("5_item")]([ExtResource("7_onion"), ExtResource("7_onion"), ExtResource("8_fish")])
 
 [resource]

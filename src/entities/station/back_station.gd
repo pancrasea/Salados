@@ -1,18 +1,25 @@
 class_name BackStation extends Station
 
 @onready var jugo_spawn: Node2D = $JugoSpawn
+@onready var jugo_slots: Array[Marker2D] = [
+	$JugoSpawn/Slot1, $JugoSpawn/Slot2, $JugoSpawn/Slot3, $JugoSpawn/Slot4,
+]
 @onready var jugo_progress: ProgressBar = $JugoProgress
 @onready var refill_progress: ProgressBar = $RefillProgress
 @onready var exprimidor: ExprimidorItem = $ExprimidorItem
 const PASOS_POR_JUGO: int = 50
 const MAX_JUGOS: int = 3
+const MAX_JUGOS_EN_MESA: int = 4
 const REFILL_COOLDOWN_SECONDS: float = 5.0
+const JUGO_SCENE := preload("res://src/entities/item/base_item.tscn")
 @onready var jugo_data : ItemData = preload("res://resources/items/jugo_naranja.tres")
 
 var fruits_progress: Dictionary[BaseItem, int]
 ## Jugos producidos desde la última recarga de esta jarra.
 var jugos_producidos: int = 0
 var _refill_seconds_left: float = 0.0
+## Cada índice ocupado apunta al vaso terminado; se libera al salir de la escena.
+var _jugos_en_mesa: Dictionary = {}
 
 func _ready() -> void:
 	GameEvents.exprimiendo_jugo.connect(_on_jugo_exprimiendo)
@@ -51,6 +58,9 @@ func refill_jugos() -> void:
 func _on_jugo_exprimiendo(item: BaseItem) -> void:
 	if exprimidor.disabled or not is_instance_valid(item) or item.is_queued_for_deletion():
 		return
+	if _primer_slot_libre() < 0:
+		_parpadear_vaso_bloqueado(item)
+		return
 	if item not in fruits_progress.keys():
 		fruits_progress[item] = PASOS_POR_JUGO
 	# Suena al iniciar el llenado del vaso, no al aparecer el jugo terminado.
@@ -65,11 +75,14 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		print("EXPRIMIDA POR COMPLETO")
 	
 	if jugo_progress.value == 0.0:
-		var jugo  = preload("res://src/entities/item/base_item.tscn").instantiate() as BaseItem
-		jugo._transform_into(jugo_data)
-		jugo.global_position = jugo_spawn.global_position
+		var slot_index := _primer_slot_libre()
+		var jugo := JUGO_SCENE.instantiate() as BaseItem
+		jugo.data = jugo_data
 		jugo.scale *= 0.5
 		add_child(jugo)
+		jugo.global_position = jugo_slots[slot_index].global_position
+		_jugos_en_mesa[slot_index] = jugo
+		jugo.tree_exited.connect(_on_jugo_sale_de_mesa.bind(slot_index, jugo))
 		jugos_producidos += 1
 		# La jarra actualiza el sprite y se deshabilita al llegar a cero.
 		exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
@@ -78,3 +91,31 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		print("JUGO LISTO")
 		var sprite_index: int = MAX_JUGOS - jugos_producidos
 		print("Jugos restantes en la jarra: %d" % (sprite_index))
+
+
+## Los slots siguen ocupados mientras se arrastra un jugo: si vuelve, no se solapa.
+func _primer_slot_libre() -> int:
+	for index in mini(MAX_JUGOS_EN_MESA, jugo_slots.size()):
+		if not _jugos_en_mesa.has(index):
+			return index
+	return -1
+
+
+func _on_jugo_sale_de_mesa(slot_index: int, jugo: BaseItem) -> void:
+	if _jugos_en_mesa.get(slot_index) == jugo:
+		_jugos_en_mesa.erase(slot_index)
+
+
+## Advierte sobre la mesa llena sin gastar la carga ni el progreso del vaso.
+func _parpadear_vaso_bloqueado(item: BaseItem) -> void:
+	if item.has_meta("jugo_mesa_flash"):
+		return
+	item.set_meta("jugo_mesa_flash", true)
+	var original := item.modulate
+	var tween := item.create_tween().set_loops(2)
+	tween.tween_property(item, "modulate", Color(1.0, 0.3, 0.3, original.a), 0.12)
+	tween.tween_property(item, "modulate", original, 0.12)
+	tween.finished.connect(func() -> void:
+		if is_instance_valid(item):
+			item.remove_meta("jugo_mesa_flash")
+	)

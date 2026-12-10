@@ -17,10 +17,10 @@ func _ready() -> void:
 		return
 	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
 	effect_signal.connect(_on_salinity_effect_changed)
-	var mistakes_signal: Signal = _game_manager.get("mistakes_changed")
-	mistakes_signal.connect(_on_mistakes_changed)
+	var sanity_signal: Signal = _game_manager.get("sanity_changed")
+	sanity_signal.connect(_on_sanity_changed)
 	_on_salinity_effect_changed(_game_manager.get("active_salinity_effect") as LevelEffect)
-	_on_mistakes_changed(int(_game_manager.get("mistakes")))
+	_on_sanity_changed(int(_game_manager.get("sanity_damage")))
 
 
 func _on_salinity_effect_changed(effect: LevelEffect) -> void:
@@ -28,10 +28,10 @@ func _on_salinity_effect_changed(effect: LevelEffect) -> void:
 	_update_shader()
 
 
-func _on_mistakes_changed(count: int) -> void:
+func _on_sanity_changed(damage: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
-	_tunnel_active = count >= limit
+	_tunnel_active = limit > 0 and damage >= limit
 	_update_shader()
 
 

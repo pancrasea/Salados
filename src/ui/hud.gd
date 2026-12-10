@@ -23,7 +23,7 @@ const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
 @onready var goal_label: Label = %GoalLabel
-@onready var salinity_bar: ProgressBar = %SalinityBar
+@onready var salinity_bar: TextureProgressBar = %SalinityBar
 @onready var salinity_value: Label = %SalinityValue
 @onready var salinity_effect: Label = %SalinityEffect
 @onready var patience_bar: ProgressBar = %PatienceBar
@@ -60,10 +60,13 @@ func _ready() -> void:
 	salinity_signal.connect(_on_salinity_changed)
 	var mistakes_signal: Signal = _game_manager.get("mistakes_changed")
 	mistakes_signal.connect(_on_mistakes_changed)
+	var sanity_signal: Signal = _game_manager.get("sanity_changed")
+	sanity_signal.connect(_on_sanity_changed)
 	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
 	effect_signal.connect(_on_salinity_effect_changed)
 	_on_salinity_changed(float(_game_manager.get("salinity")))
 	_on_mistakes_changed(int(_game_manager.get("mistakes")))
+	_on_sanity_changed(int(_game_manager.get("sanity_damage")))
 	_on_salinity_effect_changed(_game_manager.get("active_salinity_effect") as LevelEffect)
 	_on_money_changed(int(_game_manager.get("money")))
 	_connect_inventarios()
@@ -102,15 +105,18 @@ func _on_salinity_changed(value: float) -> void:
 	salinity_value.text = "%d%%" % roundi(value)
 
 
-## La barra izquierda muestra la cordura restante y se agota al alcanzar el
-## límite de errores; el contador sigue mostrando todos los errores.
+## El contador conserva los errores totales aunque un despacho sane la barra.
 func _on_mistakes_changed(count: int) -> void:
+	mistake_count.text = tr("HUD_MISTAKES").format({"count": count})
+
+
+## La barra muestra cordura restante; el daño se recupera al servir clientes.
+func _on_sanity_changed(damage: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
 	$PatiencePanel/Title.text = tr("HUD_PATIENCE")
 	patience_bar.max_value = maxi(limit, 1)
-	patience_bar.value = maxi(limit - count, 0)
-	mistake_count.text = tr("HUD_MISTAKES").format({"count": count})
+	patience_bar.value = maxi(limit - damage, 0)
 
 
 ## Muestra el nombre del efecto elegido al llegar al umbral.

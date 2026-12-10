@@ -1,0 +1,57 @@
+class_name MinigameIntro extends CanvasLayer
+
+## Entrada común de los tres minijuegos. finished se emite después del aviso
+## para que Main instancie el juego y recién entonces arranque sus diez segundos.
+signal finished()
+
+const BACKGROUNDS = [
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_monedas.png"),
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_moscas.png"),
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_fusibles.png"),
+]
+const WORD_KEYS = ["MINIGAME_INTRO_COINS", "MINIGAME_INTRO_FLIES", "MINIGAME_INTRO_FUSES"]
+
+@onready var background: TextureRect = $Screen/Background
+@onready var warning: TextureRect = $Screen/Warning
+@onready var word: Label = $Screen/Word
+var _kind: int = 0
+
+
+## La escena que Main abrirá determina el fondo y la orden de entrada.
+func configure(scene: PackedScene) -> void:
+	match scene.resource_path.get_file().get_basename():
+		"Minigame2": _kind = 1
+		"Minigame3": _kind = 2
+		_: _kind = 0
+
+
+func _ready() -> void:
+	background.texture = BACKGROUNDS[_kind]
+	word.text = tr(WORD_KEYS[_kind])
+	word.hide()
+	_play_sequence()
+
+
+func _play_sequence() -> void:
+	# Cinco destellos y tres golpes ocupan 0.85 segundos en total.
+	for flash in 5:
+		if flash % 2 == 0:
+			AudioManager.play_sound(AudioManager.SFX.HIT)
+		warning.show()
+		await get_tree().create_timer(0.085, true).timeout
+		warning.hide()
+		await get_tree().create_timer(0.085, true).timeout
+
+	var viewport_size := get_viewport().get_visible_rect().size
+	var centered_x := (viewport_size.x - word.size.x) * 0.5
+	word.position = Vector2(-word.size.x, (viewport_size.y - word.size.y) * 0.5)
+	word.modulate.a = 1.0
+	word.show()
+	var animation := create_tween()
+	animation.tween_property(word, "position:x", centered_x, 0.28)
+	animation.tween_property(word, "modulate:a", 0.42, 0.12)
+	animation.tween_property(word, "modulate:a", 1.0, 0.12)
+	animation.tween_interval(1.0)
+	animation.tween_property(word, "position:x", viewport_size.x, 0.3)
+	await animation.finished
+	finished.emit()

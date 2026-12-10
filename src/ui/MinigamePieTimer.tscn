@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cgfgf6hrpleqp"]
+
+[ext_resource type="Script" uid="uid://chn7d1rqgcdni" path="res://src/ui/minigame_pie_timer.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pie"]
+radius = 70.0
+
+[node name="PieTimer" type="Area2D" unique_id=2043289838]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+input_pickable = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pie")
