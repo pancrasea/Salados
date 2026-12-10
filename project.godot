@@ -29,6 +29,10 @@ window/size/mode=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="uid://bb4yjbsptalbo"
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://resources/i18n/strings.es.translation", "res://resources/i18n/strings.en.translation", "res://resources/i18n/strings.pt_BR.translation")
