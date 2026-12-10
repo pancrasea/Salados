@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c78edq54i6fpt" path="res://src/ui/hud.gd" id="1_hudsc"]
 [ext_resource type="Texture2D" uid="uid://cytql4154ax01" path="res://assets/sprites/ui/buttons/botones-21.png" id="2_4rn03"]
-[ext_resource type="Texture2D" path="res://assets/sprites/BARRA_SALADEZ.png" id="3_salinity_frame"]
-[ext_resource type="Texture2D" path="res://assets/sprites/BARRA_SAL_RELLENO.png" id="4_salinity_fill"]
+[ext_resource type="Texture2D" uid="uid://blvuhga7r5jmv" path="res://assets/sprites/BARRA_SALADEZ.png" id="3_salinity_frame"]
+[ext_resource type="Texture2D" uid="uid://ckfmye3unykbw" path="res://assets/sprites/BARRA_SAL_RELLENO.png" id="4_salinity_fill"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_snmo6"]
 atlas = ExtResource("2_4rn03")
@@ -78,14 +78,14 @@ layout_mode = 2
 texture_normal = SubResource("AtlasTexture_snmo6")
 
 [node name="OrdersPanel" type="HBoxContainer" parent="." unique_id=1902771200]
-custom_minimum_size = Vector2(414, 190)
+custom_minimum_size = Vector2(492, 0)
 offset_left = 159.0
 offset_top = 20.0
-offset_right = 573.0
-offset_bottom = 210.0
+offset_right = 651.0
+offset_bottom = 20.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="InfoPanel" type="PanelContainer" parent="." unique_id=551896509]
@@ -196,17 +196,15 @@ horizontal_alignment = 2
 
 [node name="SalinityPanel" type="Control" parent="." unique_id=182313188]
 layout_mode = 3
-anchors_preset = 6
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -158.0
-offset_top = -235.0
-offset_right = -18.0
-offset_bottom = 235.0
+offset_left = -242.0
+offset_top = 184.0
+offset_right = -102.0
+offset_bottom = 654.0
 grow_horizontal = 0
-grow_vertical = 2
+scale = Vector2(1.5, 1.5)
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="SalinityPanel" unique_id=1591853834]
@@ -224,10 +222,10 @@ offset_top = 34.0
 offset_right = 140.0
 offset_bottom = 396.0
 mouse_filter = 2
-nine_patch_stretch = true
 fill_mode = 3
-texture_progress = ExtResource("4_salinity_fill")
+nine_patch_stretch = true
 texture_over = ExtResource("3_salinity_frame")
+texture_progress = ExtResource("4_salinity_fill")
 
 [node name="SalinityValue" type="Label" parent="SalinityPanel" unique_id=1502914925]
 unique_name_in_owner = true

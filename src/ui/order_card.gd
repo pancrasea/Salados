@@ -1,6 +1,6 @@
 extends PanelContainer
-## Tarjeta compartida por HUD y cliente. En el mundo muestra extras arriba,
-## preparados debajo y el plato base; el HUD conserva su tamaño original.
+## Tarjeta compartida por HUD y cliente. Orden visual: jugo, ingredientes con
+## encebollado y toppings. El HUD agranda los pedidos y omite el precio.
 ## Se actualiza via `setup(customer, index)` después de add_child.
 
 ## Referencia al cliente que representa esta tarjeta.
@@ -8,6 +8,8 @@ var _customer: CustomerBase = null
 
 ## Nodos internos — se resuelven en setup() una vez el nodo ya está en el árbol.
 var _prepared_row: HBoxContainer = null
+var _juice_row: HBoxContainer = null
+var _order_row: HBoxContainer = null
 var _order_icon: TextureRect = null
 var _order_placeholder: Label = null
 var _extras_row: HBoxContainer = null
@@ -17,15 +19,17 @@ var _patience_style: StyleBoxFlat = null
 var _world_card: bool = false
 
 
-## Vincula esta tarjeta a un cliente; `world_card` agranda y reordena solo la
-## cartilla sobre el cliente. Las actualizaciones posteriores conservan el modo.
+## Vincula esta tarjeta a un cliente; `world_card` distingue la tarjeta del
+## cliente de la tarjeta ampliada que se muestra en otras estaciones.
 ## Debe llamarse DESPUÉS de add_child para que los nodos estén disponibles.
 func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> void:
 	_disconnect_previous()
 
 	# Resolver nodos la primera vez (o si aún no se han resuelto).
 	if _prepared_row == null:
+		_juice_row         = $VBox/JuiceRow
 		_prepared_row      = $VBox/IngredientsRow
+		_order_row         = $VBox/OrderRow
 		_order_icon        = $VBox/OrderRow/OrderIcon
 		_order_placeholder = $VBox/OrderRow/OrderPlaceholder
 		_extras_row        = $VBox/ExtrasRow
@@ -37,8 +41,13 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 	if world_card and not _world_card:
 		_world_card = true
 		custom_minimum_size = Vector2(220.0, 265.0)
-		$VBox.move_child(_extras_row, 0)
-		$VBox.move_child(_prepared_row, 1)
+	elif not _world_card:
+		# Tarjetas fuera de despacho al 80%; el alto sigue las filas visibles.
+		custom_minimum_size = Vector2(156.0, 0.0)
+		_order_icon.custom_minimum_size = Vector2(58.0, 58.0)
+		_order_placeholder.custom_minimum_size = Vector2(58.0, 58.0)
+		_order_placeholder.add_theme_font_size_override("font_size", 34)
+		$VBox.add_theme_constant_override("separation", 3)
 
 	_customer = customer
 	_rebuild_prepared(customer.order.prepared_ingredients if customer.order != null else [])
@@ -49,6 +58,8 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		base = customer.order.base
 	elif customer.customer_data != null:
 		base = customer.customer_data.requested_item
+	# Un pedido de jugo solo también debe comenzar por el jugo.
+	$VBox.move_child(_order_row, 0 if base != null and base.item_id == "jugo_naranja" else 2)
 
 	if base != null and base.icon != null:
 		_order_icon.texture = base.icon
@@ -63,7 +74,7 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 	_rebuild_extras(customer.order.extras if customer.order != null else [])
 
 	# ── Precio ──────────────────────────────────────────────────────────────
-	if customer.customer_data != null:
+	if customer.customer_data != null and _world_card:
 		_price_label.text = "$%d" % customer.reward_for_order()
 		_price_label.show()
 	else:
@@ -100,7 +111,7 @@ func _rebuild_prepared(ingredients: Array) -> void:
 			continue
 		var icon := TextureRect.new()
 		icon.texture = ingredient.icon
-		icon.custom_minimum_size = Vector2(60.0, 60.0) if _world_card else Vector2(30.0, 30.0)
+		icon.custom_minimum_size = Vector2(60.0, 60.0) if _world_card else Vector2(36.0, 36.0)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,28 +119,32 @@ func _rebuild_prepared(ingredients: Array) -> void:
 	_prepared_row.visible = _prepared_row.get_child_count() > 0
 
 
-## Reconstruye los badges de extras.
+## Separa el jugo de los toppings para conservar el orden en ambas vistas.
 func _rebuild_extras(extras: Array) -> void:
-	for child in _extras_row.get_children():
-		child.queue_free()
+	for row in [_juice_row, _extras_row]:
+		for child in row.get_children():
+			row.remove_child(child)
+			child.queue_free()
 	for extra: ItemData in extras:
 		if extra == null:
 			continue
+		var row: HBoxContainer = _juice_row if extra.item_id == "jugo_naranja" else _extras_row
 		if extra.icon != null:
 			var rect := TextureRect.new()
 			rect.texture = extra.icon
-			rect.custom_minimum_size = Vector2(40.0, 40.0) if _world_card else Vector2(20.0, 20.0)
+			rect.custom_minimum_size = Vector2(40.0, 40.0) if _world_card else Vector2(36.0, 36.0)
 			rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_extras_row.add_child(rect)
+			row.add_child(rect)
 		else:
 			var label := Label.new()
 			var fallback := tr(extra.name) if extra.name != "" else extra.item_id
 			label.text = fallback.substr(0, 1).to_upper() if fallback != "" else "?"
-			label.add_theme_font_size_override("font_size", 13)
+			label.add_theme_font_size_override("font_size", 13 if _world_card else 16)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_extras_row.add_child(label)
+			row.add_child(label)
+	_juice_row.visible = _juice_row.get_child_count() > 0
 	_extras_row.visible = _extras_row.get_child_count() > 0
 
 

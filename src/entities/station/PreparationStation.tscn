@@ -183,25 +183,11 @@ row_spacing = 250.0
 stock_source = 1
 click_to_station = true
 
-[node name="ZonaDespacho" type="ColorRect" parent="." unique_id=1337376582]
-offset_left = 2090.0
-offset_top = 400.0
-offset_right = 2390.0
-offset_bottom = 560.0
-mouse_filter = 2
-color = Color(0.11, 0.15, 0.19, 0.45)
+[node name="ZonaDespacho" type="Node2D" parent="." unique_id=1337376582]
+position = Vector2(2240, 480)
 
 [node name="Titulo" type="Label" parent="ZonaDespacho" unique_id=1644847564]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 292.0
-offset_bottom = 152.0
-theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 40
-text = "DISPATCH_TITLE"
-horizontal_alignment = 1
-autowrap_mode = 3
+visible = false
+mouse_filter = 2
 
-[node name="DispatchZone" parent="." unique_id=549202623 instance=ExtResource("3_dispatch")]
-position = Vector2(2240, 480)
+[node name="DispatchZone" parent="ZonaDespacho" unique_id=549202623 instance=ExtResource("3_dispatch")]

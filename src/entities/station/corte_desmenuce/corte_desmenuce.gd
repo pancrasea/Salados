@@ -83,12 +83,6 @@ func _refresh_raw_stock_visuals() -> void:
 		navigation.call("set_arrow_warning", SIDE_RIGHT, any_empty and on_cutting_station)
 
 
-func _flash_right_arrow() -> void:
-	var navigation := get_node_or_null("/root/Main/MouseInteraction")
-	if navigation != null:
-		navigation.call("flash_arrow", SIDE_RIGHT)
-
-
 func _exit_tree() -> void:
 	var navigation := get_node_or_null("/root/Main/MouseInteraction")
 	if navigation != null:
@@ -207,14 +201,13 @@ func recibir_item(item: ItemData) -> bool:
 
 	if not zona_central.tiene_espacio():
 		mensaje.text = tr("RAW_ZONE_FULL")
-		_flash_right_arrow()
 		return false
 
 	# Sin espacio en la sección de preparación no se acepta otro crudo: evita
 	# reservar más preparados de los que caben en el almacén.
 	if not _hay_espacio(item):
 		mensaje.text = tr("RAW_NO_SPACE")
-		_flash_right_arrow()
+		_parpadear_fila_preparada(item.next_data_state)
 		return false
 
 	# BaseItem consume el nodo aceptado; cada espacio conserva su ItemData.
@@ -226,6 +219,19 @@ func recibir_item(item: ItemData) -> bool:
 		"item": tr(dato.nombre_visible), "count": zona_central.cantidad_en_fila()
 	})
 	return true
+
+
+## Resalta los platos de la fila correspondiente en la vista compartida.
+func _parpadear_fila_preparada(preparado: ItemData) -> void:
+	var game_manager := get_node_or_null("/root/GameManager")
+	if game_manager == null:
+		return
+	var preparacion := game_manager.call("get_station", SIDE_RIGHT) as PreparationStation
+	if preparacion == null:
+		return
+	var fuente := preparacion.get_node_or_null("Ingredientes") as FoodSpawner
+	if fuente != null:
+		fuente.parpadear_fila(preparado)
 
 func _buscar_por_item(item: ItemData) -> EncebolladoIngrediente:
 	for recurso in RECETAS:

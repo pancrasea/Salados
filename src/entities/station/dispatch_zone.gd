@@ -1,5 +1,15 @@
 class_name DispatchZone extends Node2D
 
+const DISPATCHABLE_IDS := ["encebollado", "jugo_naranja"]
+
+## Segundo cuadro del atlas, configurado por la escena compartida.
+@export var hover_texture: Texture2D
+
+@onready var _area: Area2D = $Area2D
+@onready var _bell: Sprite2D = $Campana
+@onready var _hint: Sprite2D = $Campana/HintOverlay
+@onready var _idle_frame: AtlasTexture = _bell.texture as AtlasTexture
+
 ## Zona de despacho: al soltar un producto final, crea un ítem arrastrable en
 ## DraggableZone de la estación destino. Se detecta en BaseItem por el Area2D
 ## hijo, igual que TrashBin y los clientes.
@@ -13,6 +23,21 @@ class_name DispatchZone extends Node2D
 @export var receiver_name: String = "DraggableZone"
 
 
+## El arte cambia al pasar un plato válido; la silueta verde avisa mientras se
+## arrastra, incluso antes de soltarlo sobre el collider.
+func _process(_delta: float) -> void:
+	var carried := BaseItem.current_item_dragging
+	var can_dispatch := is_instance_valid(carried) and carried.is_dragging \
+		and carried.data != null and carried.data.item_id in DISPATCHABLE_IDS
+	_hint.visible = can_dispatch
+	var hovered := false
+	if can_dispatch:
+		var carried_area := carried.get_node_or_null("Area2D") as Area2D
+		hovered = carried_area != null and _area.overlaps_area(carried_area)
+	_bell.texture = hover_texture if hovered and hover_texture != null else _idle_frame
+	_hint.texture = _bell.texture
+
+
 ## Intenta despachar `item`. Solo acepta platos terminados (is_final_product);
 ## devuelve true si el área pudo crear una copia arrastrable del producto.
 func dispatch(item: BaseItem) -> bool:
@@ -24,6 +49,8 @@ func dispatch(item: BaseItem) -> bool:
 		return false
 	if not receiver.receive(item.data):
 		return false
+	if item.data.item_id in DISPATCHABLE_IDS:
+		AudioManager.play_sound(AudioManager.SFX.BELL)
 	item.queue_free()
 	return true
 

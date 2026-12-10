@@ -10,7 +10,7 @@ layer = 10000
 script = ExtResource("1_script")
 
 [node name="Mano" type="Sprite2D" parent="." unique_id=929948063]
-scale = Vector2(0.05, 0.05)
+scale = Vector2(0.08, 0.08)
 texture = ExtResource("2_hand")
 
 [node name="Cuchillo" type="Sprite2D" parent="." unique_id=1393140810]

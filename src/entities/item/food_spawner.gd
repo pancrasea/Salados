@@ -132,6 +132,32 @@ func _item_index(flat_index: int) -> int:
 	return int(flat_index / float(_per_item()))
 
 
+## Parpadea en rojo la fila de un preparado al llegar al cupo del almacén.
+## Usa los slots ya instanciados sobre los platos, sin afectar otras fuentes.
+func parpadear_fila(food: ItemData) -> void:
+	if food == null or not horizontal_groups:
+		return
+	for item_index in foods.size():
+		var candidate := foods[item_index]
+		if candidate == null or candidate.item_id != food.item_id:
+			continue
+		for offset in _per_item():
+			var flat_index := item_index * _per_item() + offset
+			if not _is_slot_filled(flat_index):
+				continue
+			var item := _slot_instances[flat_index]
+			var previous := item.get_meta("fila_flash_tween", null) as Tween
+			if previous != null:
+				previous.kill()
+			item.modulate = Color.WHITE
+			var tween := item.create_tween()
+			for _pulse in 3:
+				tween.tween_property(item, "modulate", Color(1.0, 0.2, 0.2), 0.14)
+				tween.tween_property(item, "modulate", Color.WHITE, 0.14)
+			item.set_meta("fila_flash_tween", tween)
+		return
+
+
 ## Posición local del slot según el layout configurado.
 func _slot_position(flat_index: int) -> Vector2:
 	if horizontal_groups:

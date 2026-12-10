@@ -57,6 +57,7 @@ func tiene_espacio() -> bool:
 		return cantidad_en_fila() < MAX_INGREDIENTES
 	return not esta_ocupada()
 
+
 func cantidad_en_fila() -> int:
 	var cantidad := 0
 	for dato in _ingredientes:
