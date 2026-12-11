@@ -76,10 +76,14 @@ MENU_EXIT,Salir,Exit,Sair
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
 MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets/sprites/ui/buttons/botones_hd_en.png,res://assets/sprites/ui/buttons/botones_hd_br.png
 MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
-END_TITLE,Día terminado,Day over,Dia encerrado
+END_TITLE,DÍA TERMINADO,DAY OVER,DIA ENCERRADO
 END_RETURN,Volver al menú,Back to menu,Voltar ao menu
 END_NEXT_LEVEL,Siguiente nivel,Next level,Próximo nível
-END_EARNINGS,Ganado hoy: ${earnings},Earned today: ${earnings},Ganho hoje: ${earnings}
+END_EARNINGS,Ganado Hoy: ${earnings},Earned Today: ${earnings},Ganho Hoje: ${earnings}
+END_HP_EXCESS,HP: {hp}    Excedente: ${excess},HP: {hp}    Surplus: ${excess},HP: {hp}    Excedente: ${excess}
+END_GOAL_REACHED,META ALCANZADA,GOAL REACHED,META ALCANÇADA
+END_GOAL_MISSED,META NO ALCANZADA,GOAL NOT REACHED,META NÃO ALCANÇADA
+END_GOAL_PROGRESS,Ganado: ${earned} / Meta: ${goal},Earned: ${earned} / Goal: ${goal},Ganho: ${earned} / Meta: ${goal}
 END_RENT,Renta: -${rent},Rent: -${rent},Aluguel: -${rent}
 END_BALANCE,Saldo: ${balance},Balance: ${balance},Saldo: ${balance}
 END_DEBT,"¡No alcanzó para la renta! Deuda: ${debt}","Not enough for rent! Debt: ${debt}","Não deu para pagar o aluguel! Dívida: ${debt}"

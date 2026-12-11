@@ -1,52 +1,49 @@
 extends CanvasLayer
 
-## Panel de fin de día. Muestra el resumen de la liquidación que
-## `GameManager.end_day()` deja en `last_settlement` (ganado, renta, saldo o
-## deuda). Se muestra con el juego en pausa; el botón vuelve al menú principal.
+## Resume meta, HP, banco y estrellas de `last_settlement` con el juego pausado.
+const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 
-@onready var resumen: Label = $Fondo/Centro/Panel/Margin/VBox/Resumen
-@onready var boton: Button = $Fondo/Centro/Panel/Margin/VBox/Boton
-@onready var next_level_button: Button = $Fondo/Centro/Panel/Margin/VBox/NextLevelButton
+@onready var earned_label: Label = $Fondo/Centro/Panel/VBox/Resumen/GanadoHoy
+@onready var hp_excess_label: Label = $Fondo/Centro/Panel/VBox/Resumen/HpExcedente
+@onready var goal_state_label: Label = $Fondo/Centro/Panel/VBox/Resumen/MetaEstado
+@onready var goal_progress_label: Label = $Fondo/Centro/Panel/VBox/Resumen/MetaProgreso
+@onready var bank_label: Label = $Fondo/Centro/Panel/VBox/Resumen/Banco
+@onready var star_labels: Array[Label] = [
+	$Fondo/Centro/Panel/VBox/Stars/Star1,
+	$Fondo/Centro/Panel/VBox/Stars/Star2,
+	$Fondo/Centro/Panel/VBox/Stars/Star3,
+]
+@onready var boton: Button = $Fondo/Centro/Panel/VBox/Actions/Boton
+@onready var next_level_button: Button = $Fondo/Centro/Panel/VBox/Actions/NextLevelButton
 
 
 func _ready() -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	var datos: Dictionary = game_manager.get("last_settlement") if game_manager != null else {}
-	var ganado := int(datos.get("earnings", 0))
-	var neto := int(datos.get("net_earnings", ganado - int(datos.get("rent", 0))))
-	var renta := int(datos.get("rent", 0))
-	var saldo := int(datos.get("balance", 0))
-	var deuda := int(datos.get("debt", 0))
-	var atendidos := int(datos.get("customers_served", 0))
-	var perdidos := int(datos.get("customers_lost", 0))
-	var errores := int(datos.get("mistakes", 0))
-	var stars := int(datos.get("stars", 0))
+	var level: LevelConfig = game_manager.get("selected_level") as LevelConfig if game_manager != null else null
+	var earned := int(datos.get("earnings", 0))
+	var goal := int(datos.get("goal", 0))
+	var progress := int(datos.get("goal_progress", earned))
+	var hp_limit := level.max_mistakes if level != null else 10
+	var hp := maxi(hp_limit - int(datos.get("sanity_damage", 0)), 0)
+	var excess := maxi(progress - goal, 0)
+	var stars := clampi(int(datos.get("stars", 0)), 0, 3)
+	var reached := progress >= goal
 
-	var texto := "\n".join([
-		tr("END_EARNINGS").format({"earnings": ganado}),
-		tr("END_RENT").format({"rent": renta}),
-		tr("END_NET").format({"net": neto}),
-		tr("END_BALANCE").format({"balance": saldo}),
-	])
-	if deuda > 0:
-		texto += "\n\n" + tr("END_DEBT").format({"debt": deuda})
-
-	texto += "\n\n" + tr("END_STATS").format({
-		"served":   atendidos,
-		"lost":     perdidos,
-		"mistakes": errores,
-	})
-
-	if datos.has("goal"):
-		var goal_progress := int(datos.get("goal_progress", ganado))
-		var result_key := "LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE"
-		if datos.get("sanity_defeat", false):
-			result_key = "LEVEL_RESULT_SANITY_LOSE"
-		texto += "\n\n" + tr(result_key)
-		texto += "\n" + tr("LEVEL_GOAL_RESULT").format({"earned": goal_progress, "goal": int(datos["goal"])})
-		texto += "\n" + tr("END_STARS").format({"stars": "★".repeat(stars) + "☆".repeat(3 - stars)})
-		texto += "\n" + tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})
-	resumen.text = texto
+	earned_label.text = tr("END_EARNINGS").format({"earnings": earned})
+	hp_excess_label.text = tr("END_HP_EXCESS").format({"hp": hp, "excess": excess})
+	goal_state_label.text = tr("END_GOAL_REACHED" if reached else "END_GOAL_MISSED")
+	goal_state_label.add_theme_color_override("font_color", Color("#23784a") if reached else Color("#a91f2c"))
+	goal_progress_label.text = tr("END_GOAL_PROGRESS").format({"earned": progress, "goal": goal})
+	bank_label.text = tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})
+	for index in star_labels.size():
+		var earned_star := index < stars
+		star_labels[index].text = "★" if earned_star else "☆"
+		star_labels[index].add_theme_color_override("font_color", Color("#f0b638") if earned_star else Color("#999999"))
+		star_labels[index].add_theme_color_override("font_outline_color", Color("#6a3d13") if earned_star else Color("#666666"))
+		star_labels[index].add_theme_constant_override("outline_size", 4)
+	BUTTON_STYLE.apply(boton)
+	BUTTON_STYLE.apply(next_level_button)
 	boton.pressed.connect(_on_boton_pressed)
 	# Solo se ofrece avanzar cuando la victoria desbloqueó otro nivel.
 	if game_manager != null and bool(datos.get("won", false)):

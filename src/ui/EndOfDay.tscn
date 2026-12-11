@@ -1,6 +1,23 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/end_of_day.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="2_font"]
+
+[sub_resource type="FontVariation" id="TitleBold"]
+base_font = ExtResource("2_font")
+variation_embolden = 1.2
+
+[sub_resource type="StyleBoxFlat" id="WhitePanel"]
+content_margin_left = 48.0
+content_margin_top = 38.0
+content_margin_right = 48.0
+content_margin_bottom = 38.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.65, 0.12, 0.16, 1)
 
 [node name="EndOfDay" type="CanvasLayer"]
 layer = 20
@@ -12,7 +29,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.6)
+color = Color(0, 0, 0, 0.68)
 
 [node name="Centro" type="CenterContainer" parent="Fondo"]
 anchors_preset = 15
@@ -22,36 +39,90 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Fondo/Centro"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(980, 0)
+theme_override_styles/panel = SubResource("WhitePanel")
 
-[node name="Margin" type="MarginContainer" parent="Fondo/Centro/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Fondo/Centro/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 24
+theme_override_constants/separation = 22
 
-[node name="VBox" type="VBoxContainer" parent="Fondo/Centro/Panel/Margin"]
+[node name="Titulo" type="Label" parent="Fondo/Centro/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Titulo" type="Label" parent="Fondo/Centro/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.72, 0.06, 0.1, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = SubResource("TitleBold")
+theme_override_font_sizes/font_size = 66
 text = "END_TITLE"
 horizontal_alignment = 1
 
-[node name="Resumen" type="Label" parent="Fondo/Centro/Panel/Margin/VBox"]
+[node name="Resumen" type="VBoxContainer" parent="Fondo/Centro/Panel/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "END_EARNINGS"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+theme_override_constants/separation = 13
 
-[node name="Boton" type="Button" parent="Fondo/Centro/Panel/Margin/VBox"]
+[node name="GanadoHoy" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 31
+text = "END_EARNINGS"
+
+[node name="HpExcedente" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 31
+text = "END_HP_EXCESS"
+
+[node name="MetaEstado" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.12, 0.16, 1)
+theme_override_font_sizes/font_size = 34
+text = "END_GOAL_MISSED"
+
+[node name="MetaProgreso" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 31
+text = "END_GOAL_PROGRESS"
+
+[node name="Banco" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 31
+text = "LEVEL_BANK"
+
+[node name="Stars" type="HBoxContainer" parent="Fondo/Centro/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="Star1" type="Label" parent="Fondo/Centro/Panel/VBox/Stars"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 112
+text = "☆"
+
+[node name="Star2" type="Label" parent="Fondo/Centro/Panel/VBox/Stars"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 112
+text = "☆"
+
+[node name="Star3" type="Label" parent="Fondo/Centro/Panel/VBox/Stars"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 112
+text = "☆"
+
+[node name="Actions" type="HBoxContainer" parent="Fondo/Centro/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Boton" type="Button" parent="Fondo/Centro/Panel/VBox/Actions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
 text = "END_RETURN"
 
-[node name="NextLevelButton" type="Button" parent="Fondo/Centro/Panel/Margin/VBox"]
+[node name="NextLevelButton" type="Button" parent="Fondo/Centro/Panel/VBox/Actions"]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 27
 text = "END_NEXT_LEVEL"
