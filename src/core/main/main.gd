@@ -313,6 +313,8 @@ func _on_minigame_finished(won: bool) -> void:
 func _on_objective_banner_closed() -> void:
 	# Arrancar el timer del día.
 	GameManager.resume_day()
+	if not GameManager.day_running:
+		return
 	# Arrancar el spawner de clientes.
 	var main_station: Node = GameManager.call("get_station", GameManager.Side.FRONT)
 	if main_station != null:

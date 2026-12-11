@@ -1,12 +1,14 @@
 extends Control
 
+const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
+
 ## Construye las tarjetas desde LevelCatalog; no conoce niveles concretos.
 func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(520, 0)
+	column.custom_minimum_size = Vector2(820, 0)
 	column.add_theme_constant_override("separation", 22)
 	center.add_child(column)
 
@@ -40,7 +42,8 @@ func _ready() -> void:
 			"seconds": int(level.balance.day_duration) if level.balance != null else 120,
 			"status": status,
 		}) + stars_str
-		button.custom_minimum_size = Vector2(0, 86)
+		# El botón largo conserva los datos y estrellas de cada nivel.
+		BUTTON_STYLE.apply(button, true)
 		button.add_theme_font_size_override("font_size", 22)
 		button.disabled = not unlocked
 		button.pressed.connect(_choose_level.bind(level))
@@ -48,6 +51,9 @@ func _ready() -> void:
 
 	var back := Button.new()
 	back.text = tr("LEVEL_BACK")
+	BUTTON_STYLE.apply(back)
+	back.add_theme_font_size_override("font_size", 26)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(GameManager.go_to_menu)
 	column.add_child(back)
 

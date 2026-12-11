@@ -18,10 +18,12 @@ LEVEL_4_NAME,Nivel 4: Doble sazón,Level 4: Double seasoning,Nível 4: Tempero d
 LEVEL_5_NAME,Nivel 5: Gran jornada,Level 5: Big shift,Nível 5: Grande jornada
 LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
+LEVEL_RESULT_SANITY_LOSE,Te quedaste sin HP,You ran out of HP,Seu HP acabou
 LEVEL_GOAL_RESULT,Dinero: ${earned} / Meta: ${goal},Money: ${earned} / Goal: ${goal},Dinheiro: ${earned} / Meta: ${goal}
 LEVEL_GOAL_PROGRESS,Meta del día: ${earned} / ${goal},Daily goal: ${earned} / ${goal},Meta do dia: ${earned} / ${goal}
 HUD_SALINITY,Saladez,Saltiness,Salinidade
 HUD_PATIENCE,Cordura,Sanity,Sanidade
+HUD_HP,HP: {count},HP: {count},HP: {count}
 HUD_MISTAKES,Errores: {count},Mistakes: {count},Erros: {count}
 MINIGAME_DEMO_TITLE,Minijuego emergente,Pop-up minigame,Minijogo surpresa
 MINIGAME_1_TITLE,Minijuego #1,Minigame #1,Minijogo #1

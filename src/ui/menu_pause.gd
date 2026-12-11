@@ -17,6 +17,8 @@ extends Control
 @onready var tutorial_button: Button = $TutorialButton
 ## Espacia las muestras para que arrastrar un slider no apile sonidos.
 var _last_preview_msec: int = -1000
+## La portada usa este panel sin detener ni reanudar un día.
+var _opened_from_menu: bool = false
 
 
 func _ready() -> void:
@@ -69,6 +71,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_settings()
 		elif get_tree().paused:
 			_resume_game()
+		elif get_node_or_null("/root/Main/SceneLayer/MainMenu") != null:
+			open_from_menu()
 		else:
 			_pause_game()
 		get_viewport().set_input_as_handled()
@@ -78,12 +82,20 @@ func _pause_game() -> void:
 	AudioManager.play_sound(AudioManager.SFX.PAUSE)
 	AudioManager.set_music_muffled(true)
 	settings_overlay.hide()
+	tutorial_button.visible = not _opened_from_menu
 	show()
 	get_tree().paused = true
 	# Detener el contador del día mientras está pausado.
-	if is_instance_valid(GameManager.main):
+	if not _opened_from_menu and is_instance_valid(GameManager.main):
 		GameManager.main.on_game_paused()
 	%ContinueButton.grab_focus()
+
+## Abre la pausa desde la portada y conserva esa pantalla al cerrar.
+func open_from_menu() -> void:
+	if visible:
+		return
+	_opened_from_menu = true
+	_pause_game()
 
 func _resume_game() -> void:
 	AudioManager.set_music_muffled(false)
@@ -91,14 +103,18 @@ func _resume_game() -> void:
 	settings_overlay.hide()
 	hide()
 	# Reanudar el contador del día.
-	if is_instance_valid(GameManager.main):
+	if not _opened_from_menu and is_instance_valid(GameManager.main):
 		GameManager.main.on_game_resumed()
+	_opened_from_menu = false
 
 
 func _on_continue_button_pressed() -> void:
 	_resume_game()
 
 func _on_home_button_pressed() -> void:
+	if _opened_from_menu:
+		_resume_game()
+		return
 	AudioManager.set_music_muffled(false)
 	get_tree().paused = false
 	settings_overlay.hide()

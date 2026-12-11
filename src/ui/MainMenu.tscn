@@ -7,71 +7,11 @@
 [ext_resource type="Texture2D" uid="uid://dwu3kpbwaf335" path="res://assets/sprites/ui/logos/logo studio.png" id="4_u6542"]
 
 [sub_resource type="VideoStreamTheora" id="VideoStreamTheora_u6542"]
-file = "res://assets/cinematic.ogv"
+file = "res://assets/sprites/ui/portada_video.ogv"
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_icyp6"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5uh16"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_u6542"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(276.583, 26.578, 248.322, 61.866)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ihbld"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(21.093702, 26.577908, 248.32231, 61.866344)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue"]
-bg_color = Color(0.13, 0.12, 0.09, 0.93)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.89, 0.78, 0.53, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_hover"]
-bg_color = Color(0.28, 0.23, 0.13, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.9, 0.64, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_disabled"]
-bg_color = Color(0.1, 0.1, 0.1, 0.75)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4, 0.4, 0.4, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_dbyr8"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(21.094, 103.699, 248.322, 61.866)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4h2rs"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(276.583, 103.765, 248.322, 61.866)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_icyp6"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(21.094, 256.659, 248.322, 61.866)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_287bw"]
-atlas = ExtResource("2_0ogta")
-region = Rect2(276.583, 257.106, 248.322, 61.866)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_287bw"]
 
@@ -91,6 +31,7 @@ grow_vertical = 2
 script = ExtResource("1_0ogta")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=838818847]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -107,7 +48,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 stream = SubResource("VideoStreamTheora_u6542")
+volume_db = -80.0
 expand = true
 
 [node name="SkipBtn" type="Button" parent="." unique_id=1852611903]
@@ -160,41 +103,29 @@ size_flags_vertical = 4
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="PlayButton" type="TextureButton" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1454486302]
+[node name="PlayButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1454486302]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_u6542")
-texture_hover = SubResource("AtlasTexture_ihbld")
-texture_disabled = SubResource("AtlasTexture_ihbld")
+theme_override_font_sizes/font_size = 56
+text = "MENU_PLAY"
 
 [node name="ContinueButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1009685425]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(248, 62)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
-theme_override_colors/font_hover_color = Color(1, 0.94, 0.74, 1)
-theme_override_colors/font_disabled_color = Color(0.55, 0.55, 0.55, 1)
-theme_override_font_sizes/font_size = 26
-theme_override_styles/normal = SubResource("StyleBoxFlat_continue")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_continue_hover")
-theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_continue_disabled")
+theme_override_font_sizes/font_size = 56
 text = "MENU_CONTINUE"
 
-[node name="GalleryButton" type="TextureButton" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1391169523]
+[node name="GalleryButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1391169523]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_dbyr8")
-texture_hover = SubResource("AtlasTexture_4h2rs")
+theme_override_font_sizes/font_size = 56
+text = "MENU_GALLERY"
 
-[node name="ExitButton" type="TextureButton" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=638579480]
+[node name="ExitButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=638579480]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_icyp6")
-texture_hover = SubResource("AtlasTexture_287bw")
+theme_override_font_sizes/font_size = 56
+text = "MENU_EXIT"
 
 [node name="OptionButtonContainer" type="Panel" parent="." unique_id=1032711627]
 custom_minimum_size = Vector2(116, 116)

@@ -39,7 +39,10 @@ func _ready() -> void:
 
 	if datos.has("goal"):
 		var goal_progress := int(datos.get("goal_progress", ganado))
-		texto += "\n\n" + tr("LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE")
+		var result_key := "LEVEL_RESULT_WIN" if datos.get("won", false) else "LEVEL_RESULT_LOSE"
+		if datos.get("sanity_defeat", false):
+			result_key = "LEVEL_RESULT_SANITY_LOSE"
+		texto += "\n\n" + tr(result_key)
 		texto += "\n" + tr("LEVEL_GOAL_RESULT").format({"earned": goal_progress, "goal": int(datos["goal"])})
 		texto += "\n" + tr("END_STARS").format({"stars": "★".repeat(stars) + "☆".repeat(3 - stars)})
 		texto += "\n" + tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})

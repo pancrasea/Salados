@@ -7,8 +7,7 @@ extends Control
 
 const LANGUAGE_CODES = ["es", "en", "pt_BR"]
 const LANGUAGE_SETTINGS_PATH: String = "user://settings.cfg"
-const SPANISH_BUTTON_ATLAS: String = "res://assets/sprites/ui/buttons/botones-21_es.png"
-const SPANISH_CINEMATIC: String = "res://assets/cinematic_es.ogv"
+const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 
 func _ready() -> void:
 	var resume_level := GameManager.get_resume_level()
@@ -25,12 +24,17 @@ func _ready() -> void:
 	TranslationServer.set_locale(locale)
 	language_select.select(LANGUAGE_CODES.find(locale))
 	language_select.item_selected.connect(_on_language_selected)
-	_apply_menu_atlas()
-	_apply_cinematic()
+	for button: Button in [%PlayButton, %ContinueButton, %GalleryButton, %ExitButton]:
+		BUTTON_STYLE.apply(button)
+	BUTTON_STYLE.apply_text_colors(skip_btn)
+	BUTTON_STYLE.apply_text_colors(language_select)
+	# La portada es visual: conserva la música del menú y repite el video.
+	video.finished.connect(_on_portada_video_finished)
+	video.play()
 	AudioManager.play_music(AudioManager.MUSIC.MAIN_THEME)
 
 
-## Guarda el idioma elegido y actualiza los atlas del menú al instante.
+## Guarda el idioma elegido; Godot vuelve a traducir los textos de los botones.
 func _on_language_selected(index: int) -> void:
 	if index < 0 or index >= LANGUAGE_CODES.size():
 		return
@@ -40,37 +44,11 @@ func _on_language_selected(index: int) -> void:
 	settings.load(LANGUAGE_SETTINGS_PATH)
 	settings.set_value("language", "locale", locale)
 	settings.save(LANGUAGE_SETTINGS_PATH)
-	_apply_menu_atlas()
-	_apply_cinematic()
 
 
-## Cada idioma usa una copia del mismo atlas y conserva sus regiones originales.
-## Si falta una variante, muestra el arte español hasta reemplazar el PNG.
-func _apply_menu_atlas() -> void:
-	var atlas_path := tr("MENU_BUTTONS_ATLAS")
-	if not ResourceLoader.exists(atlas_path):
-		atlas_path = SPANISH_BUTTON_ATLAS
-	var atlas := load(atlas_path) as Texture2D
-	if atlas == null:
-		return
-	for button: TextureButton in [%PlayButton, %GalleryButton, %ExitButton]:
-		for property in ["texture_normal", "texture_hover"]:
-			var original := button.get(property) as AtlasTexture
-			if original == null:
-				continue
-			var localized := original.duplicate() as AtlasTexture
-			localized.atlas = atlas
-			button.set(property, localized)
-
-
-## El CSV elige el archivo .ogv; las tres copias conservan el video actual hasta reemplazarlas.
-func _apply_cinematic() -> void:
-	var path := tr("MENU_CINEMATIC")
-	if not FileAccess.file_exists(path):
-		path = SPANISH_CINEMATIC
-	var localized_stream := VideoStreamTheora.new()
-	localized_stream.file = path
-	video.stream = localized_stream
+## Reinicia el fondo al terminar sin afectar la música ni los botones.
+func _on_portada_video_finished() -> void:
+	video.play()
 
 func _on_play_button_pressed() -> void:
 	GameManager.go_to_level_select()
@@ -91,7 +69,9 @@ func _on_exit_button_pressed() -> void:
 
 
 func _on_option_button_pressed() -> void:
-	pass # Replace with function body.
+	var pause_menu := get_node_or_null("/root/Main/PauseLayer/MenuPause")
+	if pause_menu != null:
+		pause_menu.call("open_from_menu")
 
 
 func _on_skip_btn_pressed() -> void:

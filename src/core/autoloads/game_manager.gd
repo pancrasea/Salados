@@ -36,7 +36,7 @@ var mistakes: int = 0
 signal mistakes_changed(count: int)
 ## Daño actual de cordura: sube con errores y baja al servir clientes.
 var sanity_damage: int = 0
-## Emitida al cambiar el daño de cordura; la UI lo convierte en barra restante.
+## Emitida al cambiar el daño de cordura; la UI lo convierte en HP restante.
 signal sanity_changed(damage: int)
 ## Clientes atendidos con éxito durante el intento activo
 var customers_served: int = 0
@@ -236,6 +236,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	mistakes = maxi(int(checkpoint.get("mistakes", 0)), 0)
 	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
 	sanity_damage = clampi(int(checkpoint.get("sanity_damage", mini(mistakes, sanity_limit))), 0, maxi(sanity_limit, 0))
+	_sanity_defeat = sanity_limit > 0 and sanity_damage >= sanity_limit
 	customers_served = maxi(int(checkpoint.get("customers_served", 0)), 0)
 	customers_lost = maxi(int(checkpoint.get("customers_lost", 0)), 0)
 	mistakes_changed.emit(mistakes)
@@ -323,7 +324,7 @@ func _initial_salinity() -> float:
 
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
-## Los errores cuentan siempre; el daño de cordura se detiene en el límite.
+## Al agotar la cordura termina el intento como derrota inmediata.
 func record_mistake(lost: bool = false) -> void:
 	if not _attempt_active or _day_result_pending:
 		return
@@ -334,6 +335,10 @@ func record_mistake(lost: bool = false) -> void:
 	sanity_changed.emit(sanity_damage)
 	if lost:
 		customers_lost += 1
+	if sanity_limit > 0 and sanity_damage >= sanity_limit:
+		_sanity_defeat = true
+		_on_day_timer_timeout()
+		return
 	save_checkpoint()
 
 
@@ -372,8 +377,8 @@ func record_customer_served() -> void:
 	save_checkpoint()
 
 
-## Cobra al mono solo si está pidiendo y hay saldo. La meta sigue money;
-## day_earnings conserva los ingresos brutos para el resumen.
+## Cobra al mono solo si está pidiendo y hay saldo. Cada 10 puntos de saladez
+## realmente retirados recuperan 1 HP; day_earnings conserva ingresos brutos.
 func pay_monkey() -> bool:
 	if not _attempt_active or selected_level == null or monkey_cooldown \
 	or salinity <= MONKEY_SALINITY_THRESHOLD:
@@ -382,8 +387,14 @@ func pay_monkey() -> bool:
 		return false
 	AudioManager.play_sound(AudioManager.SFX.MONKEY)
 	monkey_cooldown = true
+	var previous_salinity := salinity
 	salinity = maxf(salinity - selected_level.monkey_salinity_reduction, 0.0)
 	salinity_changed.emit(salinity)
+	var hp_restored := floori((previous_salinity - salinity + 0.0001) / 10.0)
+	if hp_restored > 0 and sanity_damage > 0:
+		sanity_damage = maxi(sanity_damage - hp_restored, 0)
+		# HUD y viñeta recalculan el HP y la intensidad del shader.
+		sanity_changed.emit(sanity_damage)
 	# El pago apaga el efecto actual; shader, audio y HUD escuchan esta señal.
 	if active_salinity_effect != null:
 		active_salinity_effect = null
@@ -396,7 +407,7 @@ func pay_monkey() -> bool:
 # DÍA / JORNADA
 # =========================================================
 
-## Emitida cuando el temporizador del día llega a cero.
+## Emitida cuando acaba el tiempo o se agota el HP.
 signal day_ended()
 ## Emitida cada segundo con los segundos restantes del día.
 signal day_tick(seconds_remaining: float)
@@ -407,6 +418,8 @@ const DAY_DURATION: float = 2.0 * 60.0
 var _day_timer: Timer = null
 var _day_elapsed: float = 0.0
 var day_running: bool = false
+## Distingue una derrota por HP del cierre normal por tiempo.
+var _sanity_defeat: bool = false
 
 ## Arranca el temporizador del día y repone los cupos diarios.
 ## Con `deferred = true` inicializa el estado pero NO arranca el timer ni el
@@ -420,6 +433,7 @@ func start_day(deferred: bool = false) -> void:
 	_day_elapsed = 0.0
 	_attempt_active = true
 	_day_result_pending = false
+	_sanity_defeat = false
 	minigame_active = false
 	mistakes = 0
 	sanity_damage = 0
@@ -475,7 +489,7 @@ func finish_minigame(won: bool) -> void:
 	minigame_finished.emit(won)
 
 ## Sortea al finalizar una entrega correcta, solo desde el umbral alto de saladez.
-## Conserva la probabilidad base y los aumentos por saladez y cordura agotada.
+## Conserva la probabilidad base y los aumentos por saladez.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active or selected_level == null \
 	or salinity < selected_level.salinity_threshold:
@@ -483,9 +497,6 @@ func roll_minigame_after_customer_departure() -> void:
 	var base_chance := selected_level.minigame_chance
 	var step_chance := selected_level.minigame_chance_per_salinity_step
 	var chance := base_chance + floori(salinity / 25.0) * step_chance
-	var sanity_limit := selected_level.max_mistakes
-	if sanity_limit > 0 and sanity_damage >= sanity_limit:
-		chance += selected_level.minigame_chance_when_sanity_empty
 	if randf() < clampf(chance, 0.0, 1.0):
 		minigame_active = true
 		minigame_requested.emit()
@@ -528,10 +539,11 @@ func end_day() -> Dictionary:
 		"customers_lost": customers_lost,
 		"mistakes": mistakes,
 		"sanity_damage": sanity_damage,
+		"sanity_defeat": _sanity_defeat,
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id
-		var won := goal_money >= selected_level.money_goal
+		var won := not _sanity_defeat and goal_money >= selected_level.money_goal
 		var stars := _calculate_stars(won, sanity_damage, goal_money)
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
@@ -553,6 +565,9 @@ func end_day() -> Dictionary:
 ## Reanuda el temporizador desde donde quedó (usado al salir de pausa).
 ## No resetea dinero ni _day_elapsed.
 func resume_day() -> void:
+	if _sanity_defeat:
+		_on_day_timer_timeout()
+		return
 	if _day_timer == null:
 		return
 	var remaining := maxf(_day_duration() - _day_elapsed, 0.0)

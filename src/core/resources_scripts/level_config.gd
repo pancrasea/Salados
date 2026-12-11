@@ -7,12 +7,12 @@ class_name LevelConfig extends Resource
 @export var level_id: String = ""
 @export var title_key: String = ""
 @export var money_goal: int = 50
-## Errores necesarios para agotar la barra de cordura; no terminan el nivel.
+## Errores que agotan el HP y terminan el nivel como derrota.
 @export_range(0, 100, 1) var max_mistakes: int = 10
 ## Probabilidad al salir cada cliente y aumento por cada 25 puntos de saladez.
 @export_range(0.0, 1.0, 0.01) var minigame_chance: float = 0.10
 @export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
-## Aumento único de probabilidad mientras la cordura está agotada.
+## Compatibilidad con niveles anteriores; el HP agotado ya termina el nivel.
 @export_range(0.0, 1.0, 0.01) var minigame_chance_when_sanity_empty: float = 0.10
 ## Escenas elegibles al activarse un minijuego; cada nivel puede cambiar su pool.
 @export var minigame_scenes: Array[PackedScene] = [
