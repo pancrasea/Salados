@@ -11,7 +11,7 @@ class_name RunBalance
 
 @export_group("Economía")
 ## Saldo inicial del jugador al empezar cada día.
-@export var starting_money: int = 20
+@export var starting_money: int = 0
 ## Renta de la carreta que se cobra al terminar el día.
 @export var rent_cost: int = 15
 

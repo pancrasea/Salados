@@ -96,6 +96,8 @@ func _update_goal() -> void:
 
 ## Refleja el porcentaje del intento activo en la barra vertical.
 func _on_salinity_changed(value: float) -> void:
+	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
+	$SalinityPanel.visible = level == null or level.salinity_enabled
 	$SalinityPanel/Title.text = tr("HUD_SALINITY")
 	salinity_bar.value = value
 	salinity_value.text = "%d%%" % roundi(value)
@@ -105,6 +107,7 @@ func _on_salinity_changed(value: float) -> void:
 func _on_sanity_changed(damage: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
+	$PatiencePanel.show()
 	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": maxi(limit - damage, 0)})
 	patience_bar.max_value = maxi(limit, 1)
 	patience_bar.value = maxi(limit - damage, 0)
@@ -122,7 +125,7 @@ func _on_salinity_effect_changed(effect: LevelEffect) -> void:
 func _on_day_tick(seconds_remaining: float) -> void:
 	var mins: int = int(seconds_remaining) / 60
 	var secs: int = int(seconds_remaining) % 60
-	timer_label.text = "%d:%02d" % [mins, secs]
+	timer_label.text = "T: %02d:%02d" % [mins, secs]
 	# Aviso de presión de tiempo: ámbar cerca del final y rojo (parpadeante) en
 	# los últimos 10 s, para que el jugador sienta la urgencia.
 	if seconds_remaining <= 10.0:

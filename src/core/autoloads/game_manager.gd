@@ -243,8 +243,17 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	sanity_changed.emit(sanity_damage)
 	money_changed.emit(money)
 	salinity = clampf(float(checkpoint.get("salinity", _initial_salinity())), 0.0, 100.0)
+	if selected_level != null and not selected_level.salinity_enabled:
+		salinity = 0.0
 	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
-	active_salinity_effect = _find_salinity_effect(str(checkpoint.get("salinity_effect_id", "")))
+	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
+	active_salinity_effect = _find_salinity_effect(saved_effect_id)
+	# Si cambió el efecto del nivel, retoma con el nuevo sin reactivar uno ya pagado.
+	if active_salinity_effect == null and saved_effect_id != "" and selected_level != null:
+		for replacement in selected_level.salinity_effects:
+			if replacement != null:
+				active_salinity_effect = replacement
+				break
 	salinity_changed.emit(salinity)
 	if active_salinity_effect != null:
 		salinity_effect_changed.emit(active_salinity_effect)
@@ -268,7 +277,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 # =========================================================
 
 ## Respaldo si `balance` no carga. El valor real sale de RunBalance.
-const STARTING_MONEY: int = 20
+const STARTING_MONEY: int = 0
 ## Respaldo de la renta de fin de día (ver RunBalance.rent_cost).
 const RENT_COST: int = 15
 
@@ -320,7 +329,7 @@ func _day_duration() -> float:
 
 
 func _initial_salinity() -> float:
-	return selected_level.initial_salinity if selected_level != null else 0.0
+	return selected_level.initial_salinity if selected_level != null and selected_level.salinity_enabled else 0.0
 
 
 ## Registra un intento de entrega fallido o un cliente que se marchó.
@@ -356,8 +365,8 @@ func get_patience_time_multiplier() -> float:
 	return active_salinity_effect.patience_time_multiplier if active_salinity_effect != null else 1.0
 
 
-## Cada entrega recupera una unidad de cordura, sube la saladez y puede
-## activar un efecto al cruzar el umbral.
+## Cada entrega recupera una unidad de cordura y, si está habilitada,
+## sube la saladez y puede activar un efecto al cruzar el umbral.
 func record_customer_served() -> void:
 	if not _attempt_active or selected_level == null:
 		return
@@ -365,7 +374,16 @@ func record_customer_served() -> void:
 	if sanity_damage > 0:
 		sanity_damage -= 1
 		sanity_changed.emit(sanity_damage)
-	salinity = minf(salinity + selected_level.salinity_per_customer, 100.0)
+	if selected_level.salinity_enabled:
+		_raise_salinity(selected_level.salinity_per_customer)
+	save_checkpoint()
+
+
+## Sube la barra y activa el efecto del nivel igual para entregas y depuración.
+func _raise_salinity(points: float) -> void:
+	if selected_level == null or not selected_level.salinity_enabled:
+		return
+	salinity = clampf(salinity + points, 0.0, 100.0)
 	if salinity > MONKEY_SALINITY_THRESHOLD:
 		monkey_cooldown = false
 	salinity_changed.emit(salinity)
@@ -374,13 +392,20 @@ func record_customer_served() -> void:
 		active_salinity_effect = selected_level.salinity_effects.pick_random()
 		if active_salinity_effect != null:
 			salinity_effect_changed.emit(active_salinity_effect)
+
+
+## Botón de prueba: llena la barra sin simular una entrega ni pagar dinero.
+func debug_fill_salinity() -> void:
+	if not _attempt_active or not day_running or selected_level == null or not selected_level.salinity_enabled:
+		return
+	_raise_salinity(100.0 - salinity)
 	save_checkpoint()
 
 
 ## Cobra al mono solo si está pidiendo y hay saldo. Cada 10 puntos de saladez
 ## realmente retirados recuperan 1 HP; day_earnings conserva ingresos brutos.
 func pay_monkey() -> bool:
-	if not _attempt_active or selected_level == null or monkey_cooldown \
+	if not _attempt_active or selected_level == null or not selected_level.salinity_enabled or monkey_cooldown \
 	or salinity <= MONKEY_SALINITY_THRESHOLD:
 		return false
 	if not spend_money(selected_level.monkey_cost):
@@ -492,6 +517,7 @@ func finish_minigame(won: bool) -> void:
 ## Conserva la probabilidad base y los aumentos por saladez.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active or selected_level == null \
+	or not selected_level.salinity_enabled \
 	or salinity < selected_level.salinity_threshold:
 		return
 	var base_chance := selected_level.minigame_chance

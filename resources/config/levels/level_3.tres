@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="17_w2ahr"]
 [ext_resource type="Script" uid="uid://yvcolwcuf4a0" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
 [ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="21"]
-[ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
+[ext_resource type="Resource" path="res://resources/config/effects/sunny.tres" id="22"]
 [ext_resource type="Script" uid="uid://brq4u0mydpmpc" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
 [ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="24"]
 [ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
@@ -32,6 +32,7 @@ script = ExtResource("1")
 level_id = "level_3"
 title_key = "LEVEL_3_NAME"
 money_goal = 43
+minigame_chance = 0.20
 balance = ExtResource("2")
 front_station = ExtResource("3")
 front_background = ExtResource("30_background")
@@ -44,7 +45,7 @@ salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
 customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9"), ExtResource("10")])
 juice_preference_weight = 3.0
 customer_patience_multiplier = 1.2
-min_customer_spawn_interval = 30.0
+min_customer_spawn_interval = 5.0
 order_base = ExtResource("12")
 prepared_ingredient_pool = Array[ExtResource("21")]([ExtResource("24"), ExtResource("25"), ExtResource("26")])
 standalone_pool = Array[ExtResource("21")]([ExtResource("13"), ExtResource("16")])

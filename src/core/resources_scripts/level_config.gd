@@ -34,6 +34,8 @@ class_name LevelConfig extends Resource
 
 ## Salinidad en puntos porcentuales. Al alcanzar el umbral se elige un efecto
 ## de la pool una sola vez por intento y permanece hasta terminar el día.
+## False oculta la barra y desactiva su progreso y eventos en este nivel.
+@export var salinity_enabled: bool = true
 @export_range(0.0, 100.0, 1.0) var initial_salinity: float = 10.0
 @export_range(0.0, 100.0, 1.0) var salinity_per_customer: float = 10.0
 @export_range(0.0, 100.0, 1.0) var salinity_threshold: float = 60.0

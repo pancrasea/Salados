@@ -61,7 +61,8 @@ func _on_continue_button_pressed() -> void:
 
 
 func _on_gallery_button_pressed() -> void:
-	pass # Replace with function body.
+	GameManager.main.call("show_gallery")
+	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
 
 
 func _on_exit_button_pressed() -> void:

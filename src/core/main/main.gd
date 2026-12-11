@@ -5,10 +5,12 @@ extends Control
 @onready var hud: CanvasLayer = $HUD
 @onready var visual_effects: CanvasLayer = $VisualEffects
 @onready var debug_minigames: CanvasLayer = $DebugMinigames
+@onready var debug_salinity_button: Button = $DebugMinigames/SalinityFull
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
 const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
+const GALLERY_SCENE = preload("res://src/ui/GalleryView.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
@@ -54,6 +56,11 @@ func change_screen(scene: PackedScene) -> void:
 ## Muestra el catálogo cuando Play no tiene un intento pendiente.
 func show_level_select() -> void:
 	change_screen(LEVEL_SELECT_SCENE)
+
+
+## Abre la galería desde el menú sin iniciar una jornada.
+func show_gallery() -> void:
+	change_screen(GALLERY_SCENE)
 
 
 # Inicia el juego: instancia las 4 estaciones en SceneLayer y las registra en GameManager
@@ -127,6 +134,7 @@ func start_game() -> void:
 	else:
 		AudioManager.play_music(AudioManager.MUSIC.GAME_TRACK)
 	# start_day diferido: el timer y el spawner arrancan al cerrar el banner.
+	visual_effects.call("reset_for_level")
 	GameManager.start_day(true)
 	if not GameManager.day_ended.is_connected(_on_day_ended):
 		GameManager.day_ended.connect(_on_day_ended, CONNECT_ONE_SHOT)
@@ -135,6 +143,7 @@ func start_game() -> void:
 	hud.show()
 	visual_effects.show()
 	debug_minigames.show()
+	debug_salinity_button.visible = level != null and level.salinity_enabled
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -289,6 +298,11 @@ func _on_debug_flies_pressed() -> void:
 
 func _on_debug_fuses_pressed() -> void:
 	_open_debug_minigame(2)
+
+
+## Fuerza la saladez al 100 % para revisar el efecto visual del nivel activo.
+func _on_debug_salinity_full_pressed() -> void:
+	GameManager.debug_fill_salinity()
 
 
 func _open_debug_minigame(index: int) -> void:

@@ -20,7 +20,7 @@ LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
 LEVEL_RESULT_SANITY_LOSE,Te quedaste sin HP,You ran out of HP,Seu HP acabou
 LEVEL_GOAL_RESULT,Dinero: ${earned} / Meta: ${goal},Money: ${earned} / Goal: ${goal},Dinheiro: ${earned} / Meta: ${goal}
-LEVEL_GOAL_PROGRESS,Meta del día: ${earned} / ${goal},Daily goal: ${earned} / ${goal},Meta do dia: ${earned} / ${goal}
+LEVEL_GOAL_PROGRESS,META: ${earned} / ${goal},GOAL: ${earned} / ${goal},META: ${earned} / ${goal}
 HUD_SALINITY,Saladez,Saltiness,Salinidade
 HUD_PATIENCE,Cordura,Sanity,Sanidade
 HUD_HP,HP: {count},HP: {count},HP: {count}
@@ -46,12 +46,31 @@ MINIGAME_WIN,Gana,Win,Ganhar
 MINIGAME_LOSE,Pierde,Lose,Perder
 MINIGAME_TIME,Tiempo: {seconds}s,Time: {seconds}s,Tempo: {seconds}s
 EFFECT_RAIN,Lluvia,Rain,Chuva
+EFFECT_SUNNY,Soleado,Sunny,Ensolarado
+EFFECT_BLACKOUT,Sin luz,Power outage,Sem luz
+DEBUG_FILL_SALINITY,Saladez 100%,Saltiness 100%,Salinidade 100%
 HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer
 MENU_PLAY,Jugar,Play,Jogar
 MENU_CONTINUE,Continuar,Continue,Continuar
 MENU_GALLERY,Galería,Gallery,Galeria
+GALLERY_TITLE,Galería de fotos,Photo gallery,Galeria de fotos
+GALLERY_BACK,Volver,Back,Voltar
+GALLERY_PREVIOUS,Anterior,Previous,Anterior
+GALLERY_NEXT,Siguiente,Next,Próxima
+GALLERY_PAGE,{current} / {total},{current} / {total},{current} / {total}
+GALLERY_CLOSE,Cerrar,Close,Fechar
+GALLERY_LEVEL_1_CAPTION,Fondo de la estación principal del nivel 1.,Main station background for level 1.,Fundo da estação principal do nível 1.
+GALLERY_LEVEL_2_CAPTION,Fondo de la estación principal del nivel 2.,Main station background for level 2.,Fundo da estação principal do nível 2.
+GALLERY_LEVEL_3_CAPTION,Fondo de la estación principal del nivel 3.,Main station background for level 3.,Fundo da estação principal do nível 3.
+GALLERY_LEVEL_4_CAPTION,Fondo de la estación principal del nivel 4.,Main station background for level 4.,Fundo da estação principal do nível 4.
+GALLERY_LEVEL_5_CAPTION,Fondo de la estación principal del nivel 5.,Main station background for level 5.,Fundo da estação principal do nível 5.
+GALLERY_OMELEC_CAPTION,Omelec suele pedir encebollado con dos porciones de pescado y una de yuca. A veces añade jugo y chifle.,Omelec usually orders encebollado with two portions of fish and one of cassava. Sometimes he adds juice and plantain chips.,Omelec costuma pedir encebollado com duas porções de peixe e uma de mandioca. Às vezes acrescenta suco e chips de banana.
+GALLERY_CHANCLEADA_CAPTION,Chancleada suele pedir encebollado con dos porciones de cebolla y una de pescado. A veces añade jugo; su pedido completo lleva limón y maíz tostado.,Chancleada usually orders encebollado with two portions of onion and one of fish. Sometimes she adds juice; her full order includes lime and toasted corn.,Chancleada costuma pedir encebollado com duas porções de cebola e uma de peixe. Às vezes acrescenta suco; o pedido completo inclui limão e milho torrado.
+GALLERY_TOTI_CAPTION,Toti suele pedir encebollado con dos porciones de yuca y una de cebolla. A veces añade jugo y maíz tostado.,Toti usually orders encebollado with two portions of cassava and one of onion. Sometimes he adds juice and toasted corn.,Toti costuma pedir encebollado com duas porções de mandioca e uma de cebola. Às vezes acrescenta suco e milho torrado.
+GALLERY_YANDRI_CAPTION,Yandri suele pedir encebollado con pescado más cebolla y yuca. A veces añade jugo; su pedido completo lleva chifle y limón.,Yandri usually orders encebollado with fish plus onion and cassava. Sometimes he adds juice; his full order includes plantain chips and lime.,Yandri costuma pedir encebollado com peixe mais cebola e mandioca. Às vezes acrescenta suco; o pedido completo inclui chips de banana e limão.
+GALLERY_ENCEBOLLADO_CAPTION,El encebollado es una sopa tradicional de la Costa ecuatoriana. Con albacora y yuca se disfruta desde el desayuno y forma parte de la identidad culinaria de Guayaquil.,Encebollado is a traditional soup from Ecuador's coast. Made with tuna and cassava it is enjoyed from breakfast onward and is part of Guayaquil's culinary identity.,O encebollado é uma sopa tradicional da Costa equatoriana. Feito com atum e mandioca é apreciado desde o café da manhã e faz parte da identidade culinária de Guayaquil.
 MENU_HELP,Ayuda,Help,Ajuda
 MENU_EXIT,Salir,Exit,Sair
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png

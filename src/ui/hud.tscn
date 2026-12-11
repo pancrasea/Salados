@@ -180,20 +180,6 @@ theme_override_font_sizes/font_size = 50
 text = "$20"
 horizontal_alignment = 2
 
-[node name="TimerLabel" type="Label" parent="VBoxContainer" unique_id=1929435829]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "5:00"
-horizontal_alignment = 2
-
-[node name="GoalLabel" type="Label" parent="VBoxContainer" unique_id=539327509]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 2
-
 [node name="SalinityPanel" type="Control" parent="." unique_id=182313188]
 layout_mode = 3
 anchors_preset = 1
@@ -253,20 +239,45 @@ anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 52.0
 offset_top = -235.0
-offset_right = 252.0
+offset_right = 552.0
 offset_bottom = 235.0
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="TimerLabel" type="Label" parent="PatiencePanel" unique_id=1929435829]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = -108.0
+offset_right = 500.0
+offset_bottom = -56.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 36
+text = "T: 05:00"
+horizontal_alignment = 0
+
+[node name="GoalLabel" type="Label" parent="PatiencePanel" unique_id=539327509]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = -54.0
+offset_right = 500.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 0
+
 [node name="Title" type="Label" parent="PatiencePanel" unique_id=1240244333]
 layout_mode = 0
-offset_right = 200.0
+offset_right = 500.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 36
-horizontal_alignment = 1
+horizontal_alignment = 0
 
 [node name="PatienceBar" type="ProgressBar" parent="PatiencePanel" unique_id=68969118]
 unique_name_in_owner = true

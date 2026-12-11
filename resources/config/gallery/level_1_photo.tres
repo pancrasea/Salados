@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GalleryPhoto" format=3]
+
+[ext_resource type="Script" path="res://src/core/resources_scripts/gallery_photo.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/fondos/fondo_frontal.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+image = ExtResource("2")
+title = "LEVEL_1_NAME"
+caption = "GALLERY_LEVEL_1_CAPTION"

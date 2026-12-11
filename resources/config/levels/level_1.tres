@@ -16,7 +16,6 @@
 [ext_resource type="Resource" path="res://resources/items/jugo_naranja.tres" id="14"]
 [ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
 [ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="21"]
-[ext_resource type="Resource" path="res://resources/config/effects/rain.tres" id="22"]
 [ext_resource type="Script" path="res://src/core/resources_scripts/level_effect.gd" id="23"]
 [ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="24"]
 [ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
@@ -27,10 +26,13 @@ script = ExtResource("1")
 level_id = "level_1"
 title_key = "LEVEL_1_NAME"
 money_goal = 23
-initial_salinity = 10.0
-salinity_per_customer = 10.0
+minigame_chance = 0.0
+minigame_chance_per_salinity_step = 0.0
+salinity_enabled = false
+initial_salinity = 0.0
+salinity_per_customer = 0.0
 salinity_threshold = 60.0
-salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
+salinity_effects = Array[ExtResource("23")]([])
 balance = ExtResource("2")
 front_station = ExtResource("3")
 left_station = ExtResource("4")

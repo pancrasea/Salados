@@ -27,6 +27,13 @@ func _ready() -> void:
 	_monkey_area.input_event.connect(_on_monkey_input)
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager != null:
+		# El nivel controla si hay toppings disponibles y visibles en la estación.
+		var level := game_manager.get("selected_level") as LevelConfig
+		var toppings_enabled := level == null or level.max_toppings > 0
+		for pile in [$Aji, $Aji2, $Aji3, $Limon, $Chifle]:
+			pile.visible = toppings_enabled
+		for area in [$AjiPileArea, $LimonPileArea, $ChiflePileArea]:
+			area.input_pickable = toppings_enabled
 		game_manager.connect("salinity_changed", Callable(self, "_refresh_monkey"))
 		_refresh_monkey()
 

@@ -102,10 +102,12 @@ source = ExtResource("20_monkey")
 [sub_resource type="Resource" id="Resource_angry_man"]
 script = ExtResource("2_u4njw")
 source = ExtResource("22_angry_man")
+volume_db = -4.437
 
 [sub_resource type="Resource" id="Resource_angry_woman"]
 script = ExtResource("2_u4njw")
 source = ExtResource("23_angry_woman")
+volume_db = -4.437
 
 [sub_resource type="Resource" id="Resource_bell"]
 script = ExtResource("2_u4njw")

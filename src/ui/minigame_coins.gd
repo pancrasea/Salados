@@ -140,7 +140,8 @@ func _drop_coin(mouse_position: Vector2) -> void:
 		coin.z_index = 0
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		coin.custom_minimum_size = Vector2(coin.custom_minimum_size.x, 26)
+		# La textura se ajusta al alto del slot: 52 px duplica la moneda apilada.
+		coin.custom_minimum_size = Vector2(coin.custom_minimum_size.x, 52)
 		(coin.get_node("HoverOverlay") as ColorRect).hide()
 		_placed_count += 1
 		if _placed_count == COIN_COUNTS * COIN_SIZES:
