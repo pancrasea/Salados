@@ -27,7 +27,7 @@ const HP_WARNING_TEXTURES: Array[Texture2D] = [
 
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
-@onready var goal_label: Label = %GoalLabel
+@onready var goal_label: RichTextLabel = %GoalLabel
 @onready var salinity_bar: TextureProgressBar = %SalinityBar
 @onready var salinity_value: Label = %SalinityValue
 @onready var salinity_effect: Label = %SalinityEffect
@@ -101,9 +101,15 @@ func _update_goal() -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	goal_label.visible = level != null
 	if level != null:
-		goal_label.text = tr("LEVEL_GOAL_PROGRESS").format({
-			"earned": int(_game_manager.get("money")), "goal": level.money_goal
-		})
+		var earned := int(_game_manager.get("money"))
+		var amount_color := "#ff625b"
+		if _game_manager.call("meets_surplus_star_threshold", earned):
+			amount_color = "#66e685"
+		elif earned >= level.money_goal:
+			amount_color = "#ffd650"
+		# Colorea solo el saldo, incluido su símbolo de moneda.
+		var template := tr("LEVEL_GOAL_PROGRESS").replace("${earned}", "[color=%s]${earned}[/color]" % amount_color)
+		goal_label.text = template.format({"earned": earned, "goal": level.money_goal})
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.
