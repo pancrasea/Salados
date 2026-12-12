@@ -6,6 +6,7 @@ const HOVER_SHADER := preload("res://src/entities/item/cutting_hover_outline.gds
 const MONO_ENTRADA := preload("res://assets/sprites/environment/mono_sprite_entrada.png")
 const MONO_PIDIENDO := preload("res://assets/sprites/environment/mono_sprite_pidiendo_plata.png")
 const MONO_COBRADO := preload("res://assets/sprites/environment/mono_cobrado.png")
+const MONO_INCOBRADO := preload("res://assets/sprites/environment/mono_incobrado.png")
 
 var _active_toppings: Dictionary = {}
 var _hovered_pile: String = ""
@@ -143,6 +144,20 @@ func _start_monkey_entry(side: int) -> void:
 func _finish_monkey_entry() -> void:
 	_monkey_entry = null
 	_refresh_monkey()
+
+
+## Cierra el cobro y deja al mono llorando en su posición de despacho.
+func show_unpaid_monkey() -> void:
+	_monkey_waiting_to_enter = false
+	if _monkey_entry != null:
+		_monkey_entry.kill()
+		_monkey_entry = null
+	_monkey_area.position = _monkey_rest_position
+	_monkey_area.input_pickable = false
+	_monkey_price.hide()
+	_on_monkey_hover(false)
+	_monkey_sprite.texture = MONO_INCOBRADO
+	_monkey_area.show()
 
 
 func _on_monkey_hover(enabled: bool) -> void:

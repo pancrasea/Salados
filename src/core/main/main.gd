@@ -239,13 +239,20 @@ func on_game_resumed() -> void:
 
 # Lógica al terminar el día. Liquida la renta y muestra el resumen.
 func _on_day_ended() -> void:
-	GameManager.end_day()
+	var settlement := GameManager.end_day()
 	AudioManager.stop_rain()
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()
 	debug_minigames.hide()
 	get_tree().paused = true
+	if bool(settlement.get("monkey_unpaid", false)):
+		var dispatch_station := GameManager.get_station(GameManager.Side.FRONT)
+		if is_instance_valid(dispatch_station) and dispatch_station.has_method("show_unpaid_monkey"):
+			GameManager.show_side(GameManager.Side.FRONT)
+			dispatch_station.call("show_unpaid_monkey")
+			# Da un momento para ver la reacción antes de cubrir la estación con el resumen.
+			await get_tree().create_timer(1.0, true).timeout
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
