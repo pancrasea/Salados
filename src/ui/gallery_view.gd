@@ -12,7 +12,8 @@ const PNG_OUTLINE: Shader = preload("res://src/ui/gallery_png_outline.gdshader")
 @onready var _next_button: Button = $Content/Pager/NextButton
 @onready var _preview: Control = $PreviewOverlay
 @onready var _preview_frame: PanelContainer = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame
-@onready var _preview_image: TextureRect = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame/PhotoImage
+@onready var _preview_margin: MarginContainer = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame/PhotoMargin
+@onready var _preview_image: TextureRect = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame/PhotoMargin/PhotoImage
 @onready var _preview_title: Label = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoTitle
 @onready var _preview_caption: Label = $PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoCaption
 @onready var _close_button: Button = $PreviewOverlay/Center/PreviewCard/PreviewContent/CloseButton
@@ -89,6 +90,13 @@ func _change_page(direction: int) -> void:
 
 ## Muestra imagen, título y leyenda por encima de un fondo negro.
 func _open_photo(photo: GalleryPhoto) -> void:
+	# En el marco de 1200 × 650, reduce el área anterior de 1000 × 450 a la mitad.
+	var horizontal_padding := 350 if photo.small_preview else 0
+	var vertical_padding := 213 if photo.small_preview else 0
+	_preview_margin.add_theme_constant_override("margin_left", horizontal_padding)
+	_preview_margin.add_theme_constant_override("margin_right", horizontal_padding)
+	_preview_margin.add_theme_constant_override("margin_top", vertical_padding)
+	_preview_margin.add_theme_constant_override("margin_bottom", vertical_padding)
 	_preview_image.texture = photo.image
 	_preview_image.material = _new_png_outline_material() if _is_png(photo) else null
 	var frame_style := _preview_frame.get_theme_stylebox("panel").duplicate() as StyleBoxFlat

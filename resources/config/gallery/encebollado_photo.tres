@@ -13,3 +13,4 @@ image = SubResource("EncebolladoSprite")
 title = "ITEM_ENCEBOLLADO"
 caption = "GALLERY_ENCEBOLLADO_CAPTION"
 thumbnail_contain = true
+small_preview = true
