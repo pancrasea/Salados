@@ -46,7 +46,7 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		custom_minimum_size = Vector2(156.0, 0.0)
 		_order_icon.custom_minimum_size = Vector2(58.0, 58.0)
 		_order_placeholder.custom_minimum_size = Vector2(58.0, 58.0)
-		_order_placeholder.add_theme_font_size_override("font_size", 34)
+		_order_placeholder.add_theme_font_size_override("font_size", 68)
 		$VBox.add_theme_constant_override("separation", 3)
 
 	_customer = customer
@@ -141,7 +141,7 @@ func _rebuild_extras(extras: Array) -> void:
 			var label := Label.new()
 			var fallback := tr(extra.name) if extra.name != "" else extra.item_id
 			label.text = fallback.substr(0, 1).to_upper() if fallback != "" else "?"
-			label.add_theme_font_size_override("font_size", 13 if _world_card else 16)
+			label.add_theme_font_size_override("font_size", 26 if _world_card else 32)
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(label)
 	_juice_row.visible = _juice_row.get_child_count() > 0

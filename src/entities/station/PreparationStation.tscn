@@ -73,7 +73,7 @@ offset_top = 8.0
 offset_right = 472.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "PREP_TITLE"
 
 [node name="ZonaOlla" type="ColorRect" parent="." unique_id=975833175]
@@ -93,7 +93,7 @@ offset_top = 8.0
 offset_right = 212.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "PREP_POT"
 
 [node name="MesaTrabajo" parent="." unique_id=1647676312 instance=ExtResource("13_mesa")]
@@ -102,19 +102,19 @@ position = Vector2(1265, 781)
 [node name="AssemblyArea" type="Area2D" parent="." unique_id=271692714]
 position = Vector2(1268, 782)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AssemblyArea" unique_id=2118983524]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AssemblyArea" unique_id=2118983524 groups=["station_swipe_blocker"]]
 position = Vector2(3, -1)
 shape = SubResource("RectangleShape2D_assembly")
 
 [node name="IngredientesEnMesa" type="Node2D" parent="." unique_id=1567281425]
 position = Vector2(1273, 778)
 
-[node name="ClearButton" type="Button" parent="."]
-offset_left = 1440.0
-offset_top = 748.0
-offset_right = 1660.0
-offset_bottom = 808.0
-theme_override_font_sizes/font_size = 44
+[node name="ClearButton" type="Button" parent="." groups=["station_swipe_blocker"]]
+offset_left = 1430.0
+offset_top = 722.0
+offset_right = 1800.0
+offset_bottom = 834.0
+theme_override_font_sizes/font_size = 88
 text = "PREP_CLEAR"
 
 [node name="ZonaPlatos" type="ColorRect" parent="." unique_id=1746078183]
@@ -133,7 +133,7 @@ offset_top = 8.0
 offset_right = 212.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "PREP_PLATES"
 
 [node name="Platos" type="Node2D" parent="." unique_id=752006757]
@@ -146,7 +146,7 @@ first_slot_offset = Vector2(0, 0)
 spawn_on_ready = false
 show_name_labels = false
 
-[node name="ZonaIngredientes" type="ColorRect" parent="." unique_id=1621689862]
+[node name="ZonaIngredientes" type="ColorRect" parent="." unique_id=1621689862 groups=["station_swipe_blocker"]]
 visible = false
 offset_left = 261.0
 offset_top = 200.0
@@ -154,6 +154,7 @@ offset_right = 992.0
 offset_bottom = 950.0
 mouse_filter = 2
 color = Color(0.14, 0.12, 0.16, 0.35)
+metadata/swipe_when_hidden = true
 
 [node name="Titulo" type="Label" parent="ZonaIngredientes" unique_id=496504392]
 visible = false
@@ -163,7 +164,7 @@ offset_top = 8.0
 offset_right = 312.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.82, 0.7, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "PREP_INGREDIENTS"
 
 [node name="Ingredientes" type="Node2D" parent="." unique_id=1277474414]

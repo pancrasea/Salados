@@ -4,24 +4,33 @@ const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 
 ## Construye las tarjetas desde LevelCatalog; no conoce niveles concretos.
 func _ready() -> void:
+	# Mantiene todos los niveles accesibles aunque los botones ocupen más altura.
+	var scroll := ScrollContainer.new()
+	add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_top = 24.0
+	scroll.offset_bottom = -24.0
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(820, 0)
+	column.custom_minimum_size = Vector2(1500, 0)
 	column.add_theme_constant_override("separation", 22)
 	center.add_child(column)
 
 	var title := Label.new()
 	title.text = tr("LEVEL_SELECT_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_font_size_override("font_size", 84)
 	column.add_child(title)
 
 	var bank := Label.new()
 	bank.text = tr("LEVEL_BANK").format({"amount": GameManager.bank_money})
 	bank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bank.add_theme_font_size_override("font_size", 26)
+	bank.add_theme_font_size_override("font_size", 52)
 	column.add_child(bank)
 
 	for level in GameManager.get_levels():
@@ -44,7 +53,8 @@ func _ready() -> void:
 		}) + stars_str
 		# El botón largo conserva los datos y estrellas de cada nivel.
 		BUTTON_STYLE.apply(button, true)
-		button.add_theme_font_size_override("font_size", 22)
+		button.add_theme_font_size_override("font_size", 44)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.disabled = not unlocked
 		button.pressed.connect(_choose_level.bind(level))
 		column.add_child(button)
@@ -52,7 +62,7 @@ func _ready() -> void:
 	var back := Button.new()
 	back.text = tr("LEVEL_BACK")
 	BUTTON_STYLE.apply(back)
-	back.add_theme_font_size_override("font_size", 26)
+	back.add_theme_font_size_override("font_size", 52)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(GameManager.go_to_menu)
 	column.add_child(back)

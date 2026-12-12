@@ -42,13 +42,13 @@ atlas = ExtResource("18_66wod")
 region = Rect2(509, 581, 751, 296)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aji_pile"]
-size = Vector2(145, 100)
+size = Vector2(218, 150)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_limon_pile"]
-size = Vector2(120, 72)
+size = Vector2(180, 108)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_chifle_pile"]
-size = Vector2(190, 85)
+size = Vector2(280, 128)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mono"]
 size = Vector2(332, 328)
@@ -105,53 +105,53 @@ slot_spacing = 100.0
 first_slot_offset = Vector2(0, 0)
 spawn_on_ready = false
 show_name_labels = false
-item_scale = Vector2(0.2, 0.2)
+item_scale = Vector2(0.4, 0.4)
 click_area_visual_factor = 1.25
 
 [node name="TrashBin" parent="." unique_id=290934445 instance=ExtResource("2_jmkyi")]
 position = Vector2(1832, 1154)
 
 [node name="Aji" type="Sprite2D" parent="." unique_id=1290409038]
-position = Vector2(239, 600.00006)
-scale = Vector2(0.23212892, 0.24255489)
+position = Vector2(239, 585.0)
+scale = Vector2(0.34819338, 0.363832335)
 texture = SubResource("AtlasTexture_1a7nu")
 
 [node name="Aji2" type="Sprite2D" parent="." unique_id=563421010]
-position = Vector2(234, 626)
-scale = Vector2(0.23212892, 0.24255489)
+position = Vector2(234, 611)
+scale = Vector2(0.34819338, 0.363832335)
 texture = SubResource("AtlasTexture_1a7nu")
 
 [node name="Aji3" type="Sprite2D" parent="." unique_id=1843229628]
-position = Vector2(208, 644)
-scale = Vector2(0.23212892, 0.24255489)
+position = Vector2(208, 629)
+scale = Vector2(0.34819338, 0.363832335)
 texture = SubResource("AtlasTexture_1a7nu")
 
 [node name="Limon" type="Sprite2D" parent="." unique_id=744251054]
-position = Vector2(206.47383, 716)
-scale = Vector2(0.2536101, 0.269497)
+position = Vector2(206.47383, 745)
+scale = Vector2(0.38041515, 0.4042455)
 texture = SubResource("AtlasTexture_jr48m")
 
 [node name="Chifle" type="Sprite2D" parent="." unique_id=1870628740]
-position = Vector2(182, 795.00006)
-scale = Vector2(0.2466711, 0.26689187)
+position = Vector2(140, 875)
+scale = Vector2(0.37000665, 0.400337805)
 texture = SubResource("AtlasTexture_as38o")
 
 [node name="AjiPileArea" type="Area2D" parent="." unique_id=179639432]
-position = Vector2(231, 617)
+position = Vector2(231, 607)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea" unique_id=1001034427]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea" unique_id=1001034427 groups=["station_swipe_blocker"]]
 shape = SubResource("RectangleShape2D_aji_pile")
 
 [node name="LimonPileArea" type="Area2D" parent="." unique_id=582287544]
-position = Vector2(206, 716)
+position = Vector2(206, 745)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea" unique_id=1993676833]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea" unique_id=1993676833 groups=["station_swipe_blocker"]]
 shape = SubResource("RectangleShape2D_limon_pile")
 
 [node name="ChiflePileArea" type="Area2D" parent="." unique_id=818904583]
-position = Vector2(182, 795)
+position = Vector2(140, 875)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea" unique_id=956671030]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea" unique_id=956671030 groups=["station_swipe_blocker"]]
 shape = SubResource("RectangleShape2D_chifle_pile")
 
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
@@ -170,15 +170,15 @@ modulate = Color(0.35, 1, 0.45, 0.4)
 texture = ExtResource("19_mono_ask")
 
 [node name="PriceLabel" type="Label" parent="MonoArea" unique_id=1286406892]
-offset_left = -50.0
-offset_top = -210.0
-offset_right = 50.0
+offset_left = -100.0
+offset_top = -242.0
+offset_right = 100.0
 offset_bottom = -166.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 0.81, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 60
 text = "$50"
 horizontal_alignment = 1
 metadata/_edit_use_anchors_ = true

@@ -64,19 +64,19 @@ alignment = 2
 [node name="TimeLabel" type="Label" parent="Overlay/Center/Panel/Margin/Content/TimeRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.86, 0.62, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_TIME"
 
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 68
 text = "MINIGAME_DEMO_TITLE"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "MINIGAME_DEMO_BODY"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -89,11 +89,11 @@ alignment = 1
 [node name="WinButton" type="Button" parent="Overlay/Center/Panel/Margin/Content/Buttons"]
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_WIN"
 
 [node name="LoseButton" type="Button" parent="Overlay/Center/Panel/Margin/Content/Buttons"]
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_LOSE"

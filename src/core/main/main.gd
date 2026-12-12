@@ -28,6 +28,7 @@ const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStati
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
+var _menu_scale_aspect: Window.ContentScaleAspect
 var _minigame_modal: MinigameDemo = null
 var _minigame_intro: MinigameIntro = null
 var _pending_minigame_scene: PackedScene = null
@@ -37,6 +38,7 @@ var _tutorial_resume_game: bool = false
 var _tutorial_start_resumed_day: bool = false
 
 func _ready() -> void:
+	_menu_scale_aspect = get_window().content_scale_aspect
 	GameManager.main = self
 	GameManager.minigame_requested.connect(_on_minigame_requested)
 	get_tree().paused = false
@@ -47,6 +49,7 @@ func _ready() -> void:
 
 # Limpia SceneLayer y carga la nueva pantalla
 func change_screen(scene: PackedScene) -> void:
+	get_window().content_scale_aspect = _menu_scale_aspect
 	for child in scene_layer.get_children():
 		child.queue_free()
 	scene_layer.add_child(scene.instantiate())
@@ -78,6 +81,9 @@ func start_game() -> void:
 	var fade_in := create_tween()
 	fade_in.tween_property(curtain, "color:a", 1.0, 0.25)
 	await fade_in.finished
+	# Centra la resolución base de la partida para que el tablero, el HUD y
+	# las zonas táctiles compartan el mismo espacio, con barras si sobra pantalla.
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	var level: LevelConfig = GameManager.selected_level
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():

@@ -79,7 +79,7 @@ offset_top = 182.0
 offset_right = 1508.0
 offset_bottom = 252.0
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 68
 text = "MINIGAME_1_TITLE"
 horizontal_alignment = 1
 
@@ -89,7 +89,7 @@ offset_left = 270.0
 offset_top = 300.0
 offset_right = 945.0
 offset_bottom = 350.0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "MINIGAME_1_BODY"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -124,7 +124,7 @@ alignment = 1
 [node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small/Column" unique_id=1469631335]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_SMALL"
 horizontal_alignment = 1
 
@@ -147,7 +147,7 @@ alignment = 1
 [node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium/Column" unique_id=2054827532]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_MEDIUM"
 horizontal_alignment = 1
 
@@ -170,7 +170,7 @@ alignment = 1
 [node name="Label" type="Label" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large/Column" unique_id=1876028471]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "MINIGAME_LARGE"
 horizontal_alignment = 1
 

@@ -13,6 +13,8 @@ config_version=5
 config/name="Salados"
 run/main_scene="uid://cbjkhua1617dq"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/image="res://assets/sprites/ui/logos/logo studio.png"
+boot_splash/bg_color=Color(0, 0, 0, 1)
 config/icon="res://icon.svg"
 
 [autoload]

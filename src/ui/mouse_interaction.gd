@@ -16,11 +16,18 @@ const SIDE_FRONT: int = 0
 const SIDE_LEFT: int = 1
 const SIDE_RIGHT: int = 2
 const SIDE_BACK: int = 3
+const SWIPE_MIN_DISTANCE: float = 100.0
+const SWIPE_HORIZONTAL_RATIO: float = 1.5
+const SWIPE_BLOCKER_GROUP: StringName = &"station_swipe_blocker"
 
 ## Autoload GameManager resuelto por ruta (ver hud.gd).
 var _game_manager: Node = null
 var _warning_tweens: Dictionary = {}
 var _flash_tweens: Dictionary = {}
+var _swipe_finger: int = -1
+var _swipe_origin: Vector2
+var _swipe_last_position: Vector2
+var _swipe_blocked: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +44,13 @@ func _ready() -> void:
 ## Atajos activos solo durante la partida; no repite al mantener la tecla.
 func _input(event: InputEvent) -> void:
 	if not visible or get_tree().paused or _game_manager == null:
+		_swipe_finger = -1
+		return
+	if event is InputEventScreenTouch:
+		_on_swipe_touch(event)
+		return
+	if event is InputEventScreenDrag:
+		_track_swipe(event.index, event.position)
 		return
 	var key_event := event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
@@ -49,6 +63,81 @@ func _input(event: InputEvent) -> void:
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+## Evalúa el gesto al levantar el dedo para permitir que se cancele al cruzar una zona.
+func _on_swipe_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		if _swipe_finger != -1:
+			_swipe_blocked = true
+			return
+		_swipe_finger = event.index
+		_swipe_origin = event.position
+		_swipe_last_position = event.position
+		_swipe_blocked = false
+		_track_swipe(event.index, event.position)
+		return
+	if event.index != _swipe_finger:
+		return
+	_track_swipe(event.index, event.position)
+	_swipe_finger = -1
+	if event.canceled or _swipe_blocked:
+		return
+	var delta := event.position - _swipe_origin
+	if absf(delta.x) < SWIPE_MIN_DISTANCE or absf(delta.x) < absf(delta.y) * SWIPE_HORIZONTAL_RATIO:
+		return
+	# El dedo desplaza la vista actual y trae la estación del lado opuesto.
+	_game_manager.call("turn_left" if delta.x > 0.0 else "turn_right")
+
+
+## Invalida todo el gesto si arrastra un objeto o atraviesa una zona reservada.
+func _track_swipe(finger: int, next_position: Vector2) -> void:
+	if finger != _swipe_finger or _swipe_blocked:
+		return
+	if is_instance_valid(BaseItem.current_item_dragging) or not get_viewport().get_visible_rect().has_point(next_position):
+		_swipe_blocked = true
+		return
+	for blocker in get_tree().get_nodes_in_group(SWIPE_BLOCKER_GROUP):
+		if _swipe_crosses_blocker(blocker as CanvasItem, _swipe_last_position, next_position):
+			_swipe_blocked = true
+			return
+	_swipe_last_position = next_position
+
+
+## Convierte el recorrido a coordenadas locales para respetar la escala de cada estación.
+func _swipe_crosses_blocker(blocker: CanvasItem, from: Vector2, to: Vector2) -> bool:
+	if blocker == null:
+		return false
+	if not blocker.is_visible_in_tree():
+		# Algunas zonas de trabajo solo muestran sus objetos; su rectángulo guía está oculto.
+		var station := blocker.get_parent() as Station
+		if not blocker.get_meta(&"swipe_when_hidden", false) or station == null or not station.is_visible_in_tree():
+			return false
+	var bounds: Rect2
+	if blocker is CollisionShape2D:
+		var collision := blocker as CollisionShape2D
+		var area := collision.get_parent() as Area2D
+		var rectangle := collision.shape as RectangleShape2D
+		if collision.disabled or area == null or not area.input_pickable or rectangle == null:
+			return false
+		bounds = Rect2(-rectangle.size * 0.5, rectangle.size)
+	elif blocker is Control:
+		bounds = Rect2(Vector2.ZERO, (blocker as Control).size)
+	else:
+		return false
+	var inverse := blocker.get_global_transform_with_canvas().affine_inverse()
+	var start := inverse * from
+	var end := inverse * to
+	if bounds.has_point(start) or bounds.has_point(end):
+		return true
+	if start == end:
+		return false
+	var top_right := Vector2(bounds.end.x, bounds.position.y)
+	var bottom_left := Vector2(bounds.position.x, bounds.end.y)
+	return Geometry2D.segment_intersects_segment(start, end, bounds.position, top_right) != null \
+		or Geometry2D.segment_intersects_segment(start, end, top_right, bounds.end) != null \
+		or Geometry2D.segment_intersects_segment(start, end, bounds.end, bottom_left) != null \
+		or Geometry2D.segment_intersects_segment(start, end, bottom_left, bounds.position) != null
 
 
 func _on_left_gui_input(event: InputEvent) -> void:
@@ -108,6 +197,7 @@ func _arrow_for_side(side: int) -> Control:
 
 
 func _on_station_changed(side: int) -> void:
+	_swipe_finger = -1
 	seccion_actual.text = tr("NAV_SECTION").format({"section": _side_name(side)})
 	# Los botones desaparecen al llegar al extremo correspondiente.
 	left.visible = side != SIDE_LEFT

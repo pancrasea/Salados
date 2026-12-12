@@ -94,8 +94,15 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		var slot_index := _primer_slot_libre()
 		var jugo := JUGO_SCENE.instantiate() as BaseItem
 		jugo.data = jugo_data
-		jugo.scale *= 0.5
+		# Iguala la altura del vaso vacío con una escala uniforme para conservar la silueta.
+		var empty_sprite := item.sprite_2d
+		var empty_height := empty_sprite.texture.get_height() * absf(empty_sprite.scale.y * item.scale.y)
+		jugo.scale = Vector2.ONE * (empty_height / jugo_data.icon.get_height())
 		add_child(jugo)
+		var collider := jugo.get_node("Area2D/CollisionShape2D") as CollisionShape2D
+		var shape := RectangleShape2D.new()
+		shape.size = jugo_data.icon.get_size() * 1.1
+		collider.shape = shape
 		jugo.global_position = jugo_slots[slot_index].global_position
 		_jugos_en_mesa[slot_index] = jugo
 		jugo.tree_exited.connect(_on_jugo_sale_de_mesa.bind(slot_index, jugo))

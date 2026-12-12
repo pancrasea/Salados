@@ -10,6 +10,6 @@ script = ExtResource("1_script")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=227844016]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=671830922]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=671830922 groups=["station_swipe_blocker"]]
 position = Vector2(4, 2)
 shape = SubResource("RectangleShape2D_mesa")

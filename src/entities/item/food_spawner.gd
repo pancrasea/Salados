@@ -250,7 +250,7 @@ func _add_name_label(item: BaseItem, food: ItemData) -> void:
 	label.position = Vector2(-48.0, 40.0)
 	label.custom_minimum_size = Vector2(96.0, 0.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_font_size_override("font_size", 24)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	item.add_child(label)
 
@@ -265,7 +265,7 @@ func _add_stock_label(flat_index: int, food: ItemData) -> void:
 		label.scale = item_scale
 		label.z_index = 1
 		label.custom_minimum_size = Vector2(64.0, 0.0)
-		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_font_size_override("font_size", 48)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 		_stock_labels[flat_index] = label

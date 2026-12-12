@@ -22,7 +22,7 @@ static func spawn(
 	etiqueta.position = local_pos
 	etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	etiqueta.add_theme_font_size_override("font_size", font_size)
+	etiqueta.add_theme_font_size_override("font_size", font_size * 2)
 	etiqueta.add_theme_color_override("font_color", color)
 	etiqueta.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
 	etiqueta.add_theme_constant_override("outline_size", 6)

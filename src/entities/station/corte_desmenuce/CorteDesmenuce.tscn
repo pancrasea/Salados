@@ -65,20 +65,21 @@ texture = ExtResource("3_iphls")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="ZonaMateriaPrima" type="ColorRect" parent="." unique_id=256214451]
-offset_left = 243.0
-offset_top = 251.0
-offset_right = 563.0
-offset_bottom = 771.0
+[node name="ZonaMateriaPrima" type="ColorRect" parent="." unique_id=256214451 groups=["station_swipe_blocker"]]
+offset_left = 158.0
+offset_top = 113.0
+offset_right = 622.0
+offset_bottom = 882.0
 mouse_filter = 2
 color = Color(0.14, 0.12, 0.16, 0.35)
 
 [node name="MateriaPrima" type="Node2D" parent="." unique_id=139199273]
-position = Vector2(380, 363)
+position = Vector2(390, 225)
 script = ExtResource("4_spawner")
 foods = Array[ExtResource("6_item")]([ExtResource("7_cebolla"), ExtResource("8_albacora"), ExtResource("9_yuca")])
 item_scene = ExtResource("5_base")
 respawn_delay = 0.6
+slot_spacing = 265.0
 first_slot_offset = Vector2(0, 0)
 show_name_labels = false
 click_area_visual_factor = 1.25
@@ -90,7 +91,7 @@ click_to_station = true
 [node name="DropArea" type="Area2D" parent="." unique_id=830420208]
 position = Vector2(960, 445)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DropArea" unique_id=1856897309]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DropArea" unique_id=1856897309 groups=["station_swipe_blocker"]]
 position = Vector2(133.5, 87.5)
 shape = SubResource("Shape_Entrada")
 
@@ -121,7 +122,7 @@ offset_top = 310.0
 offset_right = 380.0
 offset_bottom = 346.0
 theme_override_colors/font_color = Color(0.15, 0.26, 0.29, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "RAW_TITLE"
 horizontal_alignment = 1
 
@@ -133,7 +134,7 @@ offset_top = 350.0
 offset_right = 380.0
 offset_bottom = 381.0
 theme_override_colors/font_color = Color(0.33, 0.4, 0.4, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 30
 text = "RAW_DRAG"
 horizontal_alignment = 1
 
@@ -178,7 +179,7 @@ offset_top = 305.0
 offset_right = 1543.0
 offset_bottom = 349.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 50
 horizontal_alignment = 1
 
 [node name="Mensaje" type="Label" parent="UILayer/Pantalla" unique_id=451970077]
@@ -190,7 +191,7 @@ offset_top = 670.0
 offset_right = 1380.0
 offset_bottom = 730.0
 theme_override_colors/font_color = Color(0.24, 0.32, 0.34, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "RAW_INSTRUCTION"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -204,21 +205,21 @@ offset_top = 760.0
 offset_right = 1230.0
 offset_bottom = 800.0
 theme_override_colors/font_color = Color(0.16, 0.36, 0.26, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 48
 text = "RAW_TOTAL"
 horizontal_alignment = 1
 
 [node name="Cebolla" type="Sprite2D" parent="." unique_id=94165861]
-position = Vector2(402.8786, 349.5212)
-scale = Vector2(0.40607223, 0.3475403)
+position = Vector2(390, 225)
+scale = Vector2(0.81214446, 0.6950806)
 texture = SubResource("AtlasTexture_j7r2t")
 
 [node name="Yuca" type="Sprite2D" parent="." unique_id=781790266]
-position = Vector2(398.67383, 653.99994)
-scale = Vector2(0.39130414, 0.41759324)
+position = Vector2(390, 755)
+scale = Vector2(0.78260828, 0.83518648)
 texture = SubResource("AtlasTexture_7w4h1")
 
 [node name="Pescado" type="Sprite2D" parent="." unique_id=939323050]
-position = Vector2(384.125, 497.99994)
-scale = Vector2(0.4120575, 0.37363634)
+position = Vector2(390, 490)
+scale = Vector2(0.824115, 0.74727268)
 texture = SubResource("AtlasTexture_as38o")

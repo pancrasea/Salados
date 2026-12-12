@@ -77,7 +77,7 @@ offset_right = 291.0
 offset_bottom = 127.0
 theme_override_constants/separation = 100
 
-[node name="PauseButton" type="TextureButton" parent="HBoxContainer" unique_id=503724239]
+[node name="PauseButton" type="TextureButton" parent="HBoxContainer" unique_id=503724239 groups=["station_swipe_blocker"]]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
@@ -117,18 +117,19 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -96.0
-offset_right = 560.0
+offset_left = -780.0
+offset_top = -160.0
+offset_right = 780.0
 offset_bottom = -60.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.95, 0.93, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.1, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="ObjectiveBanner" type="PanelContainer" parent="." unique_id=1902771102]
 visible = false
@@ -152,14 +153,14 @@ theme_override_constants/separation = 14
 [node name="ObjectiveTitle" type="Label" parent="ObjectiveBanner/VBox" unique_id=1902771104]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 80
 text = "OBJECTIVE_TITLE"
 horizontal_alignment = 1
 
 [node name="ObjectiveBody" type="Label" parent="ObjectiveBanner/VBox" unique_id=1902771105]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.94, 0.9, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "OBJECTIVE_BODY"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -167,7 +168,7 @@ autowrap_mode = 2
 [node name="ObjectiveHint" type="Label" parent="ObjectiveBanner/VBox" unique_id=1902771106]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 32
 text = "OBJECTIVE_CONTINUE"
 horizontal_alignment = 1
 
@@ -184,7 +185,7 @@ grow_horizontal = 0
 [node name="MoneyLabel" type="Label" parent="VBoxContainer" unique_id=1541481918]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 100
 text = "$20"
 horizontal_alignment = 2
 
@@ -223,7 +224,7 @@ layout_mode = 0
 offset_right = 140.0
 offset_bottom = 28.0
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
 [node name="SalinityBar" type="TextureProgressBar" parent="SalinityPanel" unique_id=806739221]
@@ -244,27 +245,29 @@ layout_mode = 0
 offset_top = 392.0
 offset_right = 140.0
 offset_bottom = 423.0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 
 [node name="SalinityEffect" type="Label" parent="SalinityPanel" unique_id=1255644892]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 430.0
-offset_right = 140.0
-offset_bottom = 460.0
+offset_left = -77.0
+offset_top = 450.0
+offset_right = 138.0
+offset_bottom = 550.0
 theme_override_colors/font_color = Color(0.62, 0.82, 0.98, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+autowrap_mode = 2
 
 [node name="PatiencePanel" type="Control" parent="." unique_id=1896764253]
 layout_mode = 3
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 52.0
+offset_left = 38.0
 offset_top = -235.0
-offset_right = 552.0
+offset_right = 658.0
 offset_bottom = 235.0
 grow_vertical = 2
 mouse_filter = 2
@@ -272,37 +275,37 @@ mouse_filter = 2
 [node name="TimerLabel" type="Label" parent="PatiencePanel" unique_id=1929435829]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = -108.0
-offset_right = 500.0
-offset_bottom = -56.0
+offset_top = -184.0
+offset_right = 620.0
+offset_bottom = -96.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 72
 text = "T: 05:00"
 
 [node name="GoalLabel" type="RichTextLabel" parent="PatiencePanel" unique_id=539327509]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = -54.0
-offset_right = 500.0
-offset_bottom = -2.0
+offset_top = -92.0
+offset_right = 620.0
+offset_bottom = -4.0
 mouse_filter = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/normal_font_size = 36
+theme_override_font_sizes/normal_font_size = 72
 bbcode_enabled = true
 scroll_active = false
 
 [node name="Title" type="Label" parent="PatiencePanel" unique_id=1240244333]
 layout_mode = 0
-offset_right = 500.0
-offset_bottom = 52.0
+offset_right = 620.0
+offset_bottom = 88.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 72
 
 [node name="PatienceBar" type="ProgressBar" parent="PatiencePanel" unique_id=68969118]
 unique_name_in_owner = true

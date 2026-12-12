@@ -228,15 +228,15 @@ mouse_filter = 2
 position = Vector2(1107, 562)
 
 [node name="Slot1" type="Marker2D" parent="JugoSpawn"]
-position = Vector2(-180, 0)
+position = Vector2(-240, 0)
 
 [node name="Slot2" type="Marker2D" parent="JugoSpawn"]
-position = Vector2(-60, 0)
+position = Vector2(-80, 0)
 
 [node name="Slot3" type="Marker2D" parent="JugoSpawn"]
-position = Vector2(60, 0)
+position = Vector2(80, 0)
 
 [node name="Slot4" type="Marker2D" parent="JugoSpawn"]
-position = Vector2(180, 0)
+position = Vector2(240, 0)
 
 [connection signal="input_event" from="RefillerPana" to="RefillerPana" method="_on_input_event"]

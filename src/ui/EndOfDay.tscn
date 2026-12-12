@@ -52,7 +52,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.72, 0.06, 0.1, 1)
 theme_override_constants/outline_size = 14
 theme_override_fonts/font = SubResource("TitleBold")
-theme_override_font_sizes/font_size = 66
+theme_override_font_sizes/font_size = 132
 text = "END_TITLE"
 horizontal_alignment = 1
 
@@ -64,31 +64,31 @@ theme_override_constants/separation = 13
 [node name="GanadoHoy" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 62
 text = "END_EARNINGS"
 
 [node name="HpExcedente" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 62
 text = "END_HP_EXCESS"
 
 [node name="MetaEstado" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.12, 0.16, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 68
 text = "END_GOAL_MISSED"
 
 [node name="MetaProgreso" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 62
 text = "END_GOAL_PROGRESS"
 
 [node name="Banco" type="Label" parent="Fondo/Centro/Panel/VBox/Resumen"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.12, 0.1, 0.1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 62
 text = "LEVEL_BANK"
 
 [node name="Stars" type="HBoxContainer" parent="Fondo/Centro/Panel/VBox"]
@@ -118,11 +118,11 @@ alignment = 1
 
 [node name="Boton" type="Button" parent="Fondo/Centro/Panel/VBox/Actions"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 54
 text = "END_RETURN"
 
 [node name="NextLevelButton" type="Button" parent="Fondo/Centro/Panel/VBox/Actions"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 54
 text = "END_NEXT_LEVEL"

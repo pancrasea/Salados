@@ -35,6 +35,11 @@ var _click_tweens: Dictionary = {}
 const SIDE_LEFT: int = 1
 const SIDE_RIGHT: int = 2
 
+func _enter_tree() -> void:
+	# La fuente crea sus primeros ítems antes del _ready de la estación.
+	($MateriaPrima as FoodSpawner).food_spawned.connect(_fit_raw_pile_hitbox)
+
+
 func _ready() -> void:
 	zona_central.ingrediente_terminado.connect(_cuando_termina_ingrediente)
 	_refrescar_progreso()
@@ -47,6 +52,18 @@ func _ready() -> void:
 		var station_signal: Signal = game_manager.get("station_changed")
 		station_signal.connect(_on_station_changed)
 	_refresh_raw_stock_visuals()
+
+
+## Ajusta el área táctil al sprite fijo de corte con un pequeño margen.
+func _fit_raw_pile_hitbox(food: ItemData, item: BaseItem) -> void:
+	var pile := _fixed_sprite_for(food)
+	var collider := item.get_node_or_null("Area2D/CollisionShape2D") as CollisionShape2D
+	if pile == null or pile.texture == null or collider == null:
+		return
+	var shape := RectangleShape2D.new()
+	shape.size = pile.texture.get_size() * pile.scale.abs() / item.scale.abs() * 1.1
+	collider.position = Vector2.ZERO
+	collider.shape = shape
 
 
 func _on_raw_stock_changed(_item: ItemData, _quantity: int) -> void:

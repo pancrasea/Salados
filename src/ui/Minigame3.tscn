@@ -75,13 +75,13 @@ alignment = 1
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1183411164]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 68
 text = "MINIGAME_3_TITLE"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1705065840]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 40
 text = "MINIGAME_3_BODY"
 horizontal_alignment = 1
 autowrap_mode = 3

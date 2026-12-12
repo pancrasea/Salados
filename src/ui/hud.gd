@@ -325,7 +325,7 @@ func _add_section(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_font_size_override("font_size", 36)
 	label.add_theme_color_override("font_color", Color(0.89, 0.78, 0.53))
 	info_list.add_child(label)
 
@@ -334,7 +334,7 @@ func _add_row(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_font_size_override("font_size", 30)
 	label.add_theme_color_override("font_color", Color(0.9, 0.92, 0.9))
 	info_list.add_child(label)
 
