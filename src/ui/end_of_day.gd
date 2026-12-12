@@ -20,7 +20,6 @@ const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 func _ready() -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	var datos: Dictionary = game_manager.get("last_settlement") if game_manager != null else {}
-	$Fondo/Centro/Panel/VBox/MonoIncobrado.visible = bool(datos.get("monkey_unpaid", false))
 	var level: LevelConfig = game_manager.get("selected_level") as LevelConfig if game_manager != null else null
 	var earned := int(datos.get("earnings", 0))
 	var goal := int(datos.get("goal", 0))
