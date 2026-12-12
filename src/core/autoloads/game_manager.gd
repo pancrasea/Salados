@@ -38,6 +38,8 @@ signal mistakes_changed(count: int)
 var sanity_damage: int = 0
 ## Emitida al cambiar el daño de cordura; la UI lo convierte en HP restante.
 signal sanity_changed(damage: int)
+## Se emite solo al perder HP por una entrega incorrecta o un cliente que se fue.
+signal hp_lost_from_mistake(hp_remaining: int)
 ## Clientes atendidos con éxito durante el intento activo
 var customers_served: int = 0
 ## Clientes que se marcharon sin ser atendidos durante el intento activo.
@@ -343,9 +345,12 @@ func record_mistake(lost: bool = false) -> void:
 		return
 	mistakes += 1
 	var sanity_limit := selected_level.max_mistakes if selected_level != null else 10
+	var previous_damage := sanity_damage
 	sanity_damage = mini(sanity_damage + 1, maxi(sanity_limit, 0))
 	mistakes_changed.emit(mistakes)
 	sanity_changed.emit(sanity_damage)
+	if sanity_damage > previous_damage:
+		hp_lost_from_mistake.emit(sanity_limit - sanity_damage)
 	if lost:
 		customers_lost += 1
 	if sanity_limit > 0 and sanity_damage >= sanity_limit:

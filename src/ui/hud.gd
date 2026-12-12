@@ -46,7 +46,7 @@ const HP_WARNING_TEXTURES: Array[Texture2D] = [
 ## CustomerSpawner la escucha para empezar a generar clientes.
 signal objective_banner_closed
 var _banner_timer: SceneTreeTimer = null
-var _hp_warning_stage: int = 0
+var _hp_warning_trigger_hp: int = 0
 var _hp_warning_tween: Tween
 
 ## Autoload GameManager. Se resuelve por ruta en vez del identificador global
@@ -71,6 +71,8 @@ func _ready() -> void:
 	salinity_signal.connect(_on_salinity_changed)
 	var sanity_signal: Signal = _game_manager.get("sanity_changed")
 	sanity_signal.connect(_on_sanity_changed)
+	var mistake_hp_signal: Signal = _game_manager.get("hp_lost_from_mistake")
+	mistake_hp_signal.connect(_show_hp_warning_for_mistake)
 	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
 	effect_signal.connect(_on_salinity_effect_changed)
 	_on_salinity_changed(float(_game_manager.get("salinity")))
@@ -130,30 +132,29 @@ func _on_sanity_changed(damage: int) -> void:
 	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": hp})
 	patience_bar.max_value = maxi(limit, 1)
 	patience_bar.value = hp
-	_update_hp_warning(hp)
+	if _hp_warning_trigger_hp > 0 and (hp == 0 or hp > _hp_warning_trigger_hp):
+		_hp_warning_trigger_hp = 0
+		if _hp_warning_tween != null and _hp_warning_tween.is_valid():
+			_hp_warning_tween.kill()
+		_hp_warning.hide()
 
 
 func _sync_hp_warning_layer() -> void:
 	_hp_warning_layer.visible = visible
 
 
-## Los umbrales cubren saltos de HP y el revelado solo se repite al cambiar de estado.
-func _update_hp_warning(hp: int) -> void:
+## Los tres avisos solo reaccionan a errores que dejan el HP en un umbral.
+func _show_hp_warning_for_mistake(hp: int) -> void:
 	var stage := 0
-	if hp == 1:
-		stage = 3
-	elif hp >= 2 and hp <= 3:
-		stage = 2
-	elif hp >= 4 and hp <= 7:
-		stage = 1
-	if stage == _hp_warning_stage:
+	match hp:
+		9: stage = 1
+		6: stage = 2
+		3: stage = 3
+	if stage == 0:
 		return
-	_hp_warning_stage = stage
+	_hp_warning_trigger_hp = hp
 	if _hp_warning_tween != null and _hp_warning_tween.is_valid():
 		_hp_warning_tween.kill()
-	if stage == 0:
-		_hp_warning.hide()
-		return
 	_hp_warning.texture = HP_WARNING_TEXTURES[stage - 1]
 	var material := _hp_warning.material as ShaderMaterial
 	material.set_shader_parameter("reveal", 0.0)
