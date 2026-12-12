@@ -20,6 +20,17 @@ var jugos_producidos: int = 0
 var _refill_seconds_left: float = 0.0
 ## Cada índice ocupado apunta al vaso terminado; se libera al salir de la escena.
 var _jugos_en_mesa: Dictionary = {}
+## En el primer nivel solo se permite reponer ingredientes de cocina.
+var juice_enabled: bool = true
+
+
+func _enter_tree() -> void:
+	var manager := get_node_or_null("/root/GameManager")
+	var level := manager.get("selected_level") as LevelConfig if manager != null else null
+	juice_enabled = level == null or level.level_id != "level_1"
+	if not juice_enabled:
+		# El vasito se instancia en el _ready del spawner como hermano del nodo.
+		($VasoSpawner as SpawnerIngredients).item_data = null
 
 func _ready() -> void:
 	GameEvents.exprimiendo_jugo.connect(_on_jugo_exprimiendo)
@@ -27,6 +38,9 @@ func _ready() -> void:
 	jugo_progress.value = PASOS_POR_JUGO
 	refill_progress.value = refill_progress.max_value
 	exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
+	if not juice_enabled:
+		exprimidor.hide()
+		jugo_progress.hide()
 
 func _process(delta: float) -> void:
 	if _refill_seconds_left <= 0.0:
@@ -50,13 +64,15 @@ func can_refill() -> bool:
 ## Repone las tres cargas y habilita de nuevo el exprimidor. También descarta
 ## cualquier progreso parcial de una fruta anterior a la recarga.
 func refill_jugos() -> void:
+	if not juice_enabled:
+		return
 	jugos_producidos = 0
 	fruits_progress.clear()
 	jugo_progress.value = PASOS_POR_JUGO
 	exprimidor.actualizar_nivel(MAX_JUGOS)
 
 func _on_jugo_exprimiendo(item: BaseItem) -> void:
-	if exprimidor.disabled or not is_instance_valid(item) or item.is_queued_for_deletion():
+	if not juice_enabled or exprimidor.disabled or not is_instance_valid(item) or item.is_queued_for_deletion():
 		return
 	if _primer_slot_libre() < 0:
 		_parpadear_vaso_bloqueado(item)
