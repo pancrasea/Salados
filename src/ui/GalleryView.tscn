@@ -178,10 +178,14 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("PhotoFrameStyle")
 
-[node name="PhotoImage" type="TextureRect" parent="PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame"]
+[node name="PhotoMargin" type="MarginContainer" parent="PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame"]
 custom_minimum_size = Vector2(1200, 650)
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PhotoImage" type="TextureRect" parent="PreviewOverlay/Center/PreviewCard/PreviewContent/PhotoFrame/PhotoMargin"]
+layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
