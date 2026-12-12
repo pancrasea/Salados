@@ -85,27 +85,8 @@ custom_minimum_size = Vector2(210, 40)
 layout_mode = 2
 text = "MINIGAME_DEBUG_FUSES"
 
-[node name="SalinityFull" type="Button" parent="DebugMinigames"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -275.0
-offset_top = 10.0
-offset_right = -20.0
-offset_bottom = 54.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 22
-text = "DEBUG_FILL_SALINITY"
-
 [node name="GameCursor" parent="." unique_id=944279066 instance=ExtResource("7_cursor")]
 
 [connection signal="pressed" from="DebugMinigames/Buttons/Coins" to="." method="_on_debug_coins_pressed"]
 [connection signal="pressed" from="DebugMinigames/Buttons/Flies" to="." method="_on_debug_flies_pressed"]
 [connection signal="pressed" from="DebugMinigames/Buttons/Fuses" to="." method="_on_debug_fuses_pressed"]
-[connection signal="pressed" from="DebugMinigames/SalinityFull" to="." method="_on_debug_salinity_full_pressed"]

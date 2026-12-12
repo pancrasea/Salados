@@ -19,6 +19,11 @@ const SIDE_RIGHT: int = 2
 
 ## Escena de tarjeta de pedido; se instancia en runtime según los clientes activos.
 const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
+const HP_WARNING_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/sprites/ui/luxxo_bravo_1.png"),
+	preload("res://assets/sprites/ui/luxxo_bravo_2.png"),
+	preload("res://assets/sprites/ui/luxxo_bravo_3.png"),
+]
 
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
@@ -27,6 +32,8 @@ const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
 @onready var salinity_value: Label = %SalinityValue
 @onready var salinity_effect: Label = %SalinityEffect
 @onready var patience_bar: ProgressBar = %PatienceBar
+@onready var _hp_warning_layer: CanvasLayer = $HpWarningLayer
+@onready var _hp_warning: TextureRect = $HpWarningLayer/HpWarning
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var hint_label: Label = $HintLabel
@@ -39,6 +46,8 @@ const ORDER_CARD_SCENE := preload("res://src/ui/order_card.tscn")
 ## CustomerSpawner la escucha para empezar a generar clientes.
 signal objective_banner_closed
 var _banner_timer: SceneTreeTimer = null
+var _hp_warning_stage: int = 0
+var _hp_warning_tween: Tween
 
 ## Autoload GameManager. Se resuelve por ruta en vez del identificador global
 ## para poder cargar el HUD en arranques headless con `--script`.
@@ -46,6 +55,9 @@ var _game_manager: Node = null
 
 
 func _ready() -> void:
+	# La capa del aviso es independiente y debe ocultarse junto con el HUD.
+	visibility_changed.connect(_sync_hp_warning_layer)
+	_sync_hp_warning_layer()
 	_game_manager = get_node_or_null("/root/GameManager")
 	if _game_manager == null:
 		return
@@ -107,10 +119,50 @@ func _on_salinity_changed(value: float) -> void:
 func _on_sanity_changed(damage: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
+	var hp := maxi(limit - damage, 0)
 	$PatiencePanel.show()
-	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": maxi(limit - damage, 0)})
+	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": hp})
 	patience_bar.max_value = maxi(limit, 1)
-	patience_bar.value = maxi(limit - damage, 0)
+	patience_bar.value = hp
+	_update_hp_warning(hp)
+
+
+func _sync_hp_warning_layer() -> void:
+	_hp_warning_layer.visible = visible
+
+
+## Los umbrales cubren saltos de HP y el revelado solo se repite al cambiar de estado.
+func _update_hp_warning(hp: int) -> void:
+	var stage := 0
+	if hp == 1:
+		stage = 3
+	elif hp >= 2 and hp <= 3:
+		stage = 2
+	elif hp >= 4 and hp <= 7:
+		stage = 1
+	if stage == _hp_warning_stage:
+		return
+	_hp_warning_stage = stage
+	if _hp_warning_tween != null and _hp_warning_tween.is_valid():
+		_hp_warning_tween.kill()
+	if stage == 0:
+		_hp_warning.hide()
+		return
+	_hp_warning.texture = HP_WARNING_TEXTURES[stage - 1]
+	var material := _hp_warning.material as ShaderMaterial
+	material.set_shader_parameter("reveal", 0.0)
+	_hp_warning.show()
+	# Las variantes largas ya incluyen su pitch para ajustar la duración por separado.
+	match stage:
+		1: AudioManager.play_sound(AudioManager.SFX.ANGRY_WOMAN, -1.0, 0.75)
+		2: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_2)
+		3: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_3)
+	_hp_warning_tween = create_tween()
+	_hp_warning_tween.tween_property(material, "shader_parameter/reveal", 1.0, 0.45)
+	# Mantén el aviso completo tres segundos antes de invertir el barrido.
+	_hp_warning_tween.tween_interval(3.0)
+	_hp_warning_tween.tween_property(material, "shader_parameter/reveal", 0.0, 0.45)
+	_hp_warning_tween.tween_callback(_hp_warning.hide)
 
 
 ## Muestra el nombre del efecto elegido al llegar al umbral.

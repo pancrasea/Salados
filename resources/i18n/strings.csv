@@ -48,7 +48,6 @@ MINIGAME_TIME,Tiempo: {seconds}s,Time: {seconds}s,Tempo: {seconds}s
 EFFECT_RAIN,Lluvia,Rain,Chuva
 EFFECT_SUNNY,Soleado,Sunny,Ensolarado
 EFFECT_BLACKOUT,Sin luz,Power outage,Sem luz
-DEBUG_FILL_SALINITY,Saladez 100%,Saltiness 100%,Salinidade 100%
 HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer

@@ -5,7 +5,6 @@ extends Control
 @onready var hud: CanvasLayer = $HUD
 @onready var visual_effects: CanvasLayer = $VisualEffects
 @onready var debug_minigames: CanvasLayer = $DebugMinigames
-@onready var debug_salinity_button: Button = $DebugMinigames/SalinityFull
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
@@ -143,7 +142,6 @@ func start_game() -> void:
 	hud.show()
 	visual_effects.show()
 	debug_minigames.show()
-	debug_salinity_button.visible = level != null and level.salinity_enabled
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
@@ -298,11 +296,6 @@ func _on_debug_flies_pressed() -> void:
 
 func _on_debug_fuses_pressed() -> void:
 	_open_debug_minigame(2)
-
-
-## Fuerza la saladez al 100 % para revisar el efecto visual del nivel activo.
-func _on_debug_salinity_full_pressed() -> void:
-	GameManager.debug_fill_salinity()
 
 
 func _open_debug_minigame(index: int) -> void:

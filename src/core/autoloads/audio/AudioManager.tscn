@@ -25,6 +25,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/hombre_enojado.wav" id="22_angry_man"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mujer_enojada.wav" id="23_angry_woman"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bell.wav" id="25_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/luxxo_grunido_2.wav" id="26_luxxo_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/luxxo_grunido_3.wav" id="27_luxxo_3"]
 
 [sub_resource type="Resource" id="Resource_rd3ms"]
 script = ExtResource("2_u4njw")
@@ -113,6 +115,16 @@ volume_db = -4.437
 script = ExtResource("2_u4njw")
 source = ExtResource("25_bell")
 
+[sub_resource type="Resource" id="Resource_luxxo_2"]
+script = ExtResource("2_u4njw")
+source = ExtResource("26_luxxo_2")
+volume_db = -4.437
+
+[sub_resource type="Resource" id="Resource_luxxo_3"]
+script = ExtResource("2_u4njw")
+source = ExtResource("27_luxxo_3")
+volume_db = -4.437
+
 [sub_resource type="Resource" id="Resource_rwqoj"]
 script = ExtResource("2_u4njw")
 source = ExtResource("11_v23o0")
@@ -146,7 +158,9 @@ SFX_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 15: SubResource("Resource_monkey"),
 16: SubResource("Resource_angry_man"),
 17: SubResource("Resource_angry_woman"),
-18: SubResource("Resource_bell")
+18: SubResource("Resource_bell"),
+19: SubResource("Resource_luxxo_2"),
+20: SubResource("Resource_luxxo_3")
 })
 MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 0: SubResource("Resource_rwqoj"),

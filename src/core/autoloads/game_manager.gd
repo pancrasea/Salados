@@ -383,7 +383,7 @@ func record_customer_served() -> void:
 	save_checkpoint()
 
 
-## Sube la barra y activa el efecto del nivel igual para entregas y depuración.
+## Sube la barra al completar una entrega y activa el efecto al cruzar el umbral.
 func _raise_salinity(points: float) -> void:
 	if selected_level == null or not selected_level.salinity_enabled:
 		return
@@ -396,14 +396,6 @@ func _raise_salinity(points: float) -> void:
 		active_salinity_effect = selected_level.salinity_effects.pick_random()
 		if active_salinity_effect != null:
 			salinity_effect_changed.emit(active_salinity_effect)
-
-
-## Botón de prueba: llena la barra sin simular una entrega ni pagar dinero.
-func debug_fill_salinity() -> void:
-	if not _attempt_active or not day_running or selected_level == null or not selected_level.salinity_enabled:
-		return
-	_raise_salinity(100.0 - salinity)
-	save_checkpoint()
 
 
 ## Cobra al mono solo si está pidiendo y hay saldo. Cada 10 puntos de saladez

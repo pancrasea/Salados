@@ -40,7 +40,9 @@ enum SFX {
 	MONKEY,
 	ANGRY_MAN,
 	ANGRY_WOMAN,
-	BELL
+	BELL,
+	LUXXO_GROWL_2,
+	LUXXO_GROWL_3,
 }
 
 enum MUSIC {
@@ -135,8 +137,8 @@ func stop_rain() -> void:
 	rain_player.stop()
 	
 ## Un volumen opcional permite previsualizar un efecto al nivel del slider
-## que se está moviendo, sin alterar la preferencia guardada de efectos.
-func play_sound(sfx: SFX, volume_override: float = -1.0) -> void:
+## que se está moviendo. El multiplicador de pitch solo afecta esta reproducción.
+func play_sound(sfx: SFX, volume_override: float = -1.0, pitch_multiplier: float = 1.0) -> void:
 	var player: AudioStreamPlayer = get_next_sfx_player()
 	var setting: AudioSetting = SFX_DIC.get(sfx)
 	if not setting:
@@ -146,7 +148,7 @@ func play_sound(sfx: SFX, volume_override: float = -1.0) -> void:
 	player.set_meta("base_volume_db", setting.volume_db)
 	var scale := sfx_volume_scale if volume_override < 0.0 else clampf(volume_override, 0.0, 1.0)
 	player.volume_db = _scaled_volume_db(setting.volume_db, scale)
-	player.pitch_scale = get_random_pitch(setting.pitch_randomness)
+	player.pitch_scale = get_random_pitch(setting.pitch_randomness) * pitch_multiplier
 	player.bus = "SFX"
 	player.play()
 
