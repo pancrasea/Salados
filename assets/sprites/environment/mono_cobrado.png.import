@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2dkurp6u83od"
-path="res://.godot/imported/fusible_encendid.png-414a8cab6d2093e8fd20e508a228868e.ctex"
+uid="uid://civecvemxyxt6"
+path="res://.godot/imported/mono_cobrado.png-b5575f0cb844aa99fef118fda1a0d45b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/fusible_encendid.png"
-dest_files=["res://.godot/imported/fusible_encendid.png-414a8cab6d2093e8fd20e508a228868e.ctex"]
+source_file="res://assets/sprites/environment/mono_cobrado.png"
+dest_files=["res://.godot/imported/mono_cobrado.png-b5575f0cb844aa99fef118fda1a0d45b.ctex"]
 
 [params]
 

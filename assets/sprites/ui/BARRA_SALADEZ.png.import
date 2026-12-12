@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvwha4wc8xqo8"
-path="res://.godot/imported/mosca_roja.png-42fe9a7605c76beaae7ad49e068a6d76.ctex"
+uid="uid://blvuhga7r5jmv"
+path="res://.godot/imported/BARRA_SALADEZ.png-cadf6db0e05c9ef9fef956de0a244d8b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mosca_roja.png"
-dest_files=["res://.godot/imported/mosca_roja.png-42fe9a7605c76beaae7ad49e068a6d76.ctex"]
+source_file="res://assets/sprites/ui/BARRA_SALADEZ.png"
+dest_files=["res://.godot/imported/BARRA_SALADEZ.png-cadf6db0e05c9ef9fef956de0a244d8b.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqipq2krph6tx"
-path="res://.godot/imported/fusible_apagado.png-a78127938f949df960a06f4851862357.ctex"
+uid="uid://3ruuicmam0jq"
+path="res://.godot/imported/mosca_verde.png-2046acef3fe1a404651d840514afaa1f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/fusible_apagado.png"
-dest_files=["res://.godot/imported/fusible_apagado.png-a78127938f949df960a06f4851862357.ctex"]
+source_file="res://assets/sprites/minigames/objects/mosca_verde.png"
+dest_files=["res://.godot/imported/mosca_verde.png-2046acef3fe1a404651d840514afaa1f.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://wq0v31b0bn8u" path="res://src/ui/minigame_fuses.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bcw0sdnnqbo0s" path="res://assets/sprites/minigames/backgrounds/minijuego_fusibles.png" id="2_background"]
 [ext_resource type="Script" uid="uid://chn7d1rqgcdni" path="res://src/ui/minigame_pie_timer.gd" id="3_pie"]
-[ext_resource type="Texture2D" uid="uid://cqipq2krph6tx" path="res://assets/sprites/fusible_apagado.png" id="4_fuse_off"]
+[ext_resource type="Texture2D" uid="uid://cqipq2krph6tx" path="res://assets/sprites/minigames/objects/fusible_apagado.png" id="4_fuse_off"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxFlat_panel"]
 

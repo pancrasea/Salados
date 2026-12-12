@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckfmye3unykbw"
-path="res://.godot/imported/BARRA_SAL_RELLENO.png-4cb9523e23f52714cd063a5e0012dfa8.ctex"
+uid="uid://fuv2n6xol513"
+path="res://.godot/imported/mono_sprite_entrada.png-2df098fdc235f45603667ff736a7be06.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/BARRA_SAL_RELLENO.png"
-dest_files=["res://.godot/imported/BARRA_SAL_RELLENO.png-4cb9523e23f52714cd063a5e0012dfa8.ctex"]
+source_file="res://assets/sprites/environment/mono_sprite_entrada.png"
+dest_files=["res://.godot/imported/mono_sprite_entrada.png-2df098fdc235f45603667ff736a7be06.ctex"]
 
 [params]
 

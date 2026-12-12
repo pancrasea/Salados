@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blvuhga7r5jmv"
-path="res://.godot/imported/BARRA_SALADEZ.png-43198fb0b1b3ad2cd71817b5344ba4fc.ctex"
+uid="uid://iju5xukbp5xu"
+path="res://.godot/imported/mono_sprite_pidiendo_plata.png-bcee905c6d996f524563612c1dd2e0ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/BARRA_SALADEZ.png"
-dest_files=["res://.godot/imported/BARRA_SALADEZ.png-43198fb0b1b3ad2cd71817b5344ba4fc.ctex"]
+source_file="res://assets/sprites/environment/mono_sprite_pidiendo_plata.png"
+dest_files=["res://.godot/imported/mono_sprite_pidiendo_plata.png-bcee905c6d996f524563612c1dd2e0ab.ctex"]
 
 [params]
 

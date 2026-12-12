@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="GalleryPhoto" format=3]
+[gd_resource type="Resource" script_class="GalleryPhoto" format=3 uid="uid://e1o5vthr1301"]
 
-[ext_resource type="Script" path="res://src/core/resources_scripts/gallery_photo.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/assets_entrega.png" id="2"]
+[ext_resource type="Script" uid="uid://c0b78bpjoq548" path="res://src/core/resources_scripts/gallery_photo.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dwkpg1lema6g4" path="res://assets/sprites/items/assets_entrega.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="EncebolladoSprite"]
 atlas = ExtResource("2")

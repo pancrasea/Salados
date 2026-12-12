@@ -47,6 +47,8 @@ var customers_lost: int = 0
 var salinity: float = 0.0
 ## Tras pagar, el mono queda inactivo hasta superar otra vez el 50 %.
 var monkey_cooldown: bool = false
+## Registra cualquier pago del intento, incluso si el mono vuelve a pedir.
+var _monkey_paid_this_day: bool = false
 const MONKEY_SALINITY_THRESHOLD: float = 50.0
 var active_salinity_effect: LevelEffect = null
 ## Emitida al cambiar la barra, en puntos porcentuales.
@@ -224,6 +226,7 @@ func save_checkpoint() -> void:
 		"jars_used": jars_used,
 		"salinity": salinity,
 		"monkey_cooldown": monkey_cooldown,
+		"monkey_paid": _monkey_paid_this_day,
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 	}
 	_save_progress()
@@ -246,6 +249,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	if selected_level != null and not selected_level.salinity_enabled:
 		salinity = 0.0
 	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
+	_monkey_paid_this_day = bool(checkpoint.get("monkey_paid", monkey_cooldown))
 	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
 	active_salinity_effect = _find_salinity_effect(saved_effect_id)
 	# Si cambió el efecto del nivel, retoma con el nuevo sin reactivar uno ya pagado.
@@ -412,6 +416,7 @@ func pay_monkey() -> bool:
 		return false
 	AudioManager.play_sound(AudioManager.SFX.MONKEY)
 	monkey_cooldown = true
+	_monkey_paid_this_day = true
 	var previous_salinity := salinity
 	salinity = maxf(salinity - selected_level.monkey_salinity_reduction, 0.0)
 	salinity_changed.emit(salinity)
@@ -469,6 +474,7 @@ func start_day(deferred: bool = false) -> void:
 	customers_lost = 0
 	salinity = clampf(_initial_salinity(), 0.0, 100.0)
 	monkey_cooldown = false
+	_monkey_paid_this_day = false
 	active_salinity_effect = null
 	salinity_changed.emit(salinity)
 	salinity_effect_changed.emit(null)
@@ -566,6 +572,8 @@ func end_day() -> Dictionary:
 		"mistakes": mistakes,
 		"sanity_damage": sanity_damage,
 		"sanity_defeat": _sanity_defeat,
+		# Sin pagos, la saladez no baja: superar el umbral indica que pidió dinero.
+		"monkey_unpaid": salinity > MONKEY_SALINITY_THRESHOLD and not _monkey_paid_this_day,
 	}
 	if selected_level != null:
 		var level_id := selected_level.level_id

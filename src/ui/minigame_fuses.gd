@@ -3,8 +3,8 @@ extends "res://src/ui/minigame_demo.gd"
 ## Minijuego 3: los tres fusibles permanecen verdes después de activarlos.
 ## Emite `finished(true)` cuando los tres están encendidos; el timer pierde.
 
-const FUSE_OFF := preload("res://assets/sprites/fusible_apagado.png")
-const FUSE_ON := preload("res://assets/sprites/fusible_encendid.png")
+const FUSE_OFF := preload("res://assets/sprites/minigames/objects/fusible_apagado.png")
+const FUSE_ON := preload("res://assets/sprites/minigames/objects/fusible_encendid.png")
 
 @onready var _fuses: Array[Button] = [
 	$Overlay/Center/Panel/Margin/Content/FuseBox/Indicators/Fuse1,

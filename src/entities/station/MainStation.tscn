@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://batqqqmaqsmyt" path="res://assets/sprites/ui/fondos/fondo_frontal.jpg" id="17_vh7rw"]
 [ext_resource type="Texture2D" uid="uid://b44dv176h8ilo" path="res://assets/sprites/items/topings.png" id="18_66wod"]
 [ext_resource type="Script" uid="uid://ndgco5b3lwgn" path="res://src/entities/station/draggable_zone.gd" id="18_draggable"]
-[ext_resource type="Texture2D" uid="uid://bhimas27g7jpk" path="res://assets/sprites/environment/mono_pidiendo.png" id="19_mono_ask"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/mono_sprite_pidiendo_plata.png" id="19_mono_ask"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_as38o"]
 size = Vector2(1383, 264)
@@ -51,7 +51,7 @@ size = Vector2(120, 72)
 size = Vector2(190, 85)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mono"]
-size = Vector2(260, 270)
+size = Vector2(332, 328)
 
 [node name="MainStation" type="Node2D" unique_id=1321946310]
 script = ExtResource("1_cx8jq")
@@ -155,11 +155,13 @@ position = Vector2(182, 795)
 shape = SubResource("RectangleShape2D_chifle_pile")
 
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
+visible = false
 z_index = 5
-position = Vector2(171, 992)
+position = Vector2(460, 918)
+input_pickable = false
 
 [node name="MonoSprite" type="Sprite2D" parent="MonoArea" unique_id=1575013887]
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.44, 0.44)
 texture = ExtResource("19_mono_ask")
 
 [node name="HoverOverlay" type="Sprite2D" parent="MonoArea/MonoSprite" unique_id=286730969]
@@ -168,16 +170,19 @@ modulate = Color(0.35, 1, 0.45, 0.4)
 texture = ExtResource("19_mono_ask")
 
 [node name="PriceLabel" type="Label" parent="MonoArea" unique_id=1286406892]
-offset_left = -40.0
-offset_top = -174.0
+offset_left = -50.0
+offset_top = -210.0
 offset_right = 50.0
-offset_bottom = -130.0
+offset_bottom = -166.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 0.81, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 30
 text = "$50"
+horizontal_alignment = 1
 metadata/_edit_use_anchors_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MonoArea" unique_id=1298806857]
+position = Vector2(-13, -2)
 shape = SubResource("RectangleShape2D_mono")

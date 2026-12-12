@@ -3,16 +3,20 @@ extends Station
 ## Estación principal: los pilitos fijos crean un topping al hacer clic.
 ## El pilito Aji conserva el ItemData maiz_tostado usado por los pedidos.
 const HOVER_SHADER := preload("res://src/entities/item/cutting_hover_outline.gdshader")
-const MONO_PIDIENDO := preload("res://assets/sprites/environment/mono_pidiendo.png")
-const MONO_COOLDOWN := preload("res://assets/sprites/environment/mono_cooldown.png")
+const MONO_ENTRADA := preload("res://assets/sprites/environment/mono_sprite_entrada.png")
+const MONO_PIDIENDO := preload("res://assets/sprites/environment/mono_sprite_pidiendo_plata.png")
+const MONO_COBRADO := preload("res://assets/sprites/environment/mono_cobrado.png")
 
 var _active_toppings: Dictionary = {}
 var _hovered_pile: String = ""
 var _monkey_hovered: bool = false
 var _monkey_pressed: bool = false
+var _monkey_waiting_to_enter: bool = false
+var _monkey_entry: Tween
 
 @onready var _topping_source: FoodSpawner = $Agregados
 @onready var _monkey_area: Area2D = $MonoArea
+@onready var _monkey_rest_position: Vector2 = _monkey_area.position
 @onready var _monkey_sprite: Sprite2D = $MonoArea/MonoSprite
 @onready var _monkey_overlay: Sprite2D = $MonoArea/MonoSprite/HoverOverlay
 @onready var _monkey_price: Label = $MonoArea/PriceLabel
@@ -35,7 +39,7 @@ func _ready() -> void:
 		for area in [$AjiPileArea, $LimonPileArea, $ChiflePileArea]:
 			area.input_pickable = toppings_enabled
 		game_manager.connect("salinity_changed", Callable(self, "_refresh_monkey"))
-		_refresh_monkey()
+		game_manager.connect("station_changed", Callable(self, "_start_monkey_entry"))
 
 
 func _bind_pile(area: Area2D, item_id: String) -> void:
@@ -89,18 +93,27 @@ func _process(_delta: float) -> void:
 		_on_monkey_hover(false)
 
 
-## El mono pide dinero por encima de media barra; tras pagar conserva su
-## sprite de cooldown hasta que la saladez vuelve a superar ese umbral.
+## Al superar el umbral, la entrada debe terminar antes de habilitar el pago.
 func _refresh_monkey(_value: float = 0.0) -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager == null:
 		return
-	var asking: bool = float(game_manager.get("salinity")) > 50.0 \
-		and not bool(game_manager.get("monkey_cooldown"))
-	var cooling: bool = bool(game_manager.get("monkey_cooldown")) and not asking
+	var cooling: bool = bool(game_manager.get("monkey_cooldown"))
+	var asking: bool = float(game_manager.get("salinity")) > GameManager.MONKEY_SALINITY_THRESHOLD and not cooling
+	if asking and (_monkey_waiting_to_enter or not _monkey_area.visible or _monkey_sprite.texture == MONO_COBRADO):
+		_monkey_waiting_to_enter = true
+		_start_monkey_entry(int(game_manager.call("current_side")))
+		return
+	if asking and _monkey_entry != null:
+		return
+	_monkey_waiting_to_enter = false
+	if _monkey_entry != null:
+		_monkey_entry.kill()
+		_monkey_entry = null
+		_monkey_area.position = _monkey_rest_position
 	_monkey_area.visible = asking or cooling
 	_monkey_area.input_pickable = asking
-	_monkey_sprite.texture = MONO_PIDIENDO if asking else MONO_COOLDOWN
+	_monkey_sprite.texture = MONO_COBRADO if cooling else MONO_PIDIENDO
 	_monkey_overlay.texture = _monkey_sprite.texture
 	_monkey_price.visible = asking
 	var level := game_manager.get("selected_level") as LevelConfig
@@ -110,7 +123,31 @@ func _refresh_monkey(_value: float = 0.0) -> void:
 		_on_monkey_hover(false)
 
 
+## Si se cruza el umbral en otra estación, espera a que se muestre despacho.
+func _start_monkey_entry(side: int) -> void:
+	if side != GameManager.Side.FRONT or not _monkey_waiting_to_enter or not is_visible_in_tree():
+		return
+	_monkey_waiting_to_enter = false
+	_monkey_sprite.texture = MONO_ENTRADA
+	_monkey_area.input_pickable = false
+	_monkey_price.hide()
+	_on_monkey_hover(false)
+	var half_height := MONO_ENTRADA.get_height() * absf(_monkey_sprite.scale.y) * 0.5
+	_monkey_area.global_position.y = get_viewport_rect().end.y + half_height
+	_monkey_area.show()
+	_monkey_entry = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_monkey_entry.tween_property(_monkey_area, "position", _monkey_rest_position, 1.0)
+	_monkey_entry.tween_callback(_finish_monkey_entry)
+
+
+func _finish_monkey_entry() -> void:
+	_monkey_entry = null
+	_refresh_monkey()
+
+
 func _on_monkey_hover(enabled: bool) -> void:
+	if enabled and not _monkey_area.input_pickable:
+		return
 	_monkey_hovered = enabled
 	if not enabled:
 		_monkey_pressed = false

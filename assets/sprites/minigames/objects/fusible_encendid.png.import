@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3ruuicmam0jq"
-path="res://.godot/imported/mosca_verde.png-873413b83ee51f622dec50ada9296f07.ctex"
+uid="uid://b2dkurp6u83od"
+path="res://.godot/imported/fusible_encendid.png-6634a51b0b9c08288e616e9223c1466e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mosca_verde.png"
-dest_files=["res://.godot/imported/mosca_verde.png-873413b83ee51f622dec50ada9296f07.ctex"]
+source_file="res://assets/sprites/minigames/objects/fusible_encendid.png"
+dest_files=["res://.godot/imported/fusible_encendid.png-6634a51b0b9c08288e616e9223c1466e.ctex"]
 
 [params]
 

@@ -5,8 +5,8 @@ class_name MinigameFly extends Control
 signal clicked(fly: MinigameFly)
 enum ColorVariant { RED, GREEN }
 
-const RED_TEXTURE := preload("res://assets/sprites/mosca_roja.png")
-const GREEN_TEXTURE := preload("res://assets/sprites/mosca_verde.png")
+const RED_TEXTURE := preload("res://assets/sprites/minigames/objects/mosca_roja.png")
+const GREEN_TEXTURE := preload("res://assets/sprites/minigames/objects/mosca_verde.png")
 
 @export_range(6.0, 80.0, 1.0) var radius: float = 13.0
 ## Define tanto el sprite como el patrón de movimiento elegido por Minigame2.
