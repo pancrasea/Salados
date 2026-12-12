@@ -526,6 +526,12 @@ func roll_minigame_after_customer_departure() -> void:
 		minigame_requested.emit()
 
 
+## Indica si el saldo supera la meta por más de $6, antes de cobrar la renta.
+func meets_surplus_star_threshold(amount: int) -> bool:
+	var goal := selected_level.money_goal if selected_level != null else 0
+	return amount > goal + 6
+
+
 ## Victoria da tres estrellas: pierde una por cordura incompleta y otra si el
 ## saldo no supera la meta por más de $6. Una derrota siempre obtiene cero.
 func _calculate_stars(won: bool, current_sanity_damage: int, goal_money: int) -> int:
@@ -534,8 +540,7 @@ func _calculate_stars(won: bool, current_sanity_damage: int, goal_money: int) ->
 	var stars := 3
 	if current_sanity_damage > 0:
 		stars -= 1
-	var goal := selected_level.money_goal if selected_level != null else 0
-	if goal_money <= goal + 6:
+	if not meets_surplus_star_threshold(goal_money):
 		stars -= 1
 	return stars
 
