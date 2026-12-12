@@ -44,6 +44,9 @@ func mostrar_componente():
 	
 	menu_node.show()
 	var panel = menu_node.get_node("Panel")
+	# El menú puede reutilizarse, así que toma la disponibilidad de esta estación.
+	var juice_button: TextureButton = panel.get_node("VBoxContainer/GridContainer/OrangeButton")
+	juice_button.visible = station.juice_enabled
 	panel.show()
 	
 	print("Panel visible: ", panel.is_visible_in_tree())
