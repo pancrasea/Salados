@@ -139,19 +139,19 @@ texture = SubResource("AtlasTexture_as38o")
 [node name="AjiPileArea" type="Area2D" parent="." unique_id=179639432]
 position = Vector2(231, 607)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea" unique_id=1001034427 groups=["station_swipe_blocker"]]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AjiPileArea" unique_id=1001034427]
 shape = SubResource("RectangleShape2D_aji_pile")
 
 [node name="LimonPileArea" type="Area2D" parent="." unique_id=582287544]
 position = Vector2(206, 745)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea" unique_id=1993676833 groups=["station_swipe_blocker"]]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LimonPileArea" unique_id=1993676833]
 shape = SubResource("RectangleShape2D_limon_pile")
 
 [node name="ChiflePileArea" type="Area2D" parent="." unique_id=818904583]
 position = Vector2(140, 875)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea" unique_id=956671030 groups=["station_swipe_blocker"]]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChiflePileArea" unique_id=956671030]
 shape = SubResource("RectangleShape2D_chifle_pile")
 
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]

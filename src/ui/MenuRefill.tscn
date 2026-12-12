@@ -25,7 +25,7 @@ region = Rect2(1297, 88, 450, 527)
 [node name="MenuRefill" type="CanvasLayer" unique_id=1056578324]
 layer = 9999
 
-[node name="Panel" type="Control" parent="." unique_id=255792002 groups=["station_swipe_blocker"]]
+[node name="Panel" type="Control" parent="." unique_id=255792002]
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5

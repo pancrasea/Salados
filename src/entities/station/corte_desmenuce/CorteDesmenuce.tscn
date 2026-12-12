@@ -65,7 +65,7 @@ texture = ExtResource("3_iphls")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="ZonaMateriaPrima" type="ColorRect" parent="." unique_id=256214451 groups=["station_swipe_blocker"]]
+[node name="ZonaMateriaPrima" type="ColorRect" parent="." unique_id=256214451]
 offset_left = 158.0
 offset_top = 113.0
 offset_right = 622.0
@@ -91,7 +91,7 @@ click_to_station = true
 [node name="DropArea" type="Area2D" parent="." unique_id=830420208]
 position = Vector2(960, 445)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DropArea" unique_id=1856897309 groups=["station_swipe_blocker"]]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DropArea" unique_id=1856897309]
 position = Vector2(133.5, 87.5)
 shape = SubResource("Shape_Entrada")
 
