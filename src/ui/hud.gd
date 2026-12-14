@@ -228,8 +228,6 @@ func _update_hint(side: int) -> void:
 	match side:
 		SIDE_FRONT:
 			hint_label.text = tr("HUD_HINT_FRONT")
-		SIDE_LEFT:
-			hint_label.text = tr("HUD_HINT_LEFT")
 		SIDE_RIGHT:
 			hint_label.text = tr("HUD_HINT_RIGHT")
 		_:

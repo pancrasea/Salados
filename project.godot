@@ -16,7 +16,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/stretch_mode=2
 boot_splash/image="res://assets/sprites/ui/logos/caleta_boot_splash_mobile.png"
-config/icon="res://icon.svg"
+config/icon="res://assets/icons/android/ic_launcher-web.png"
 
 [autoload]
 

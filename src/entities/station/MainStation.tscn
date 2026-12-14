@@ -157,11 +157,11 @@ shape = SubResource("RectangleShape2D_chifle_pile")
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
 visible = false
 z_index = 5
-position = Vector2(460, 918)
+position = Vector2(460, 932)
 input_pickable = false
 
 [node name="MonoSprite" type="Sprite2D" parent="MonoArea" unique_id=1575013887]
-scale = Vector2(0.44, 0.44)
+scale = Vector2(0.41, 0.41)
 texture = ExtResource("19_mono_ask")
 
 [node name="HoverOverlay" type="Sprite2D" parent="MonoArea/MonoSprite" unique_id=286730969]

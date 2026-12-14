@@ -266,6 +266,9 @@ func _add_stock_label(flat_index: int, food: ItemData) -> void:
 		label.z_index = 1
 		label.custom_minimum_size = Vector2(64.0, 0.0)
 		label.add_theme_font_size_override("font_size", 48)
+		# Mantiene el número legible sobre los sprites claros de los pilos.
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 8)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 		_stock_labels[flat_index] = label

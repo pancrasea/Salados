@@ -4,6 +4,9 @@ class_name PreparationStation
 ## La mesa exige líquido de sopa y tres preparados del pool del nivel.
 ## Los preparados pueden repetirse; su combinación viaja con el encebollado.
 @export var recipe: RecipeData = preload("res://resources/recipes/encebollado.tres")
+
+## Emite cuando el plato terminado ya puede recogerse de la mesa.
+signal encebollado_preparado()
 @export var result_scene: PackedScene = preload("res://src/entities/item/base_item.tscn")
 
 var _ingredientes: Array[ItemData] = []
@@ -18,10 +21,10 @@ func _ready() -> void:
 	clear_button.disabled = true
 
 
-## Descarta los ingredientes pendientes de la mesa sin devolver stock al almacén.
+## Descarta lo que quedó en la mesa, incluido el plato listo, sin devolver stock.
 func _on_clear_button_pressed() -> void:
-	if _ingredientes.is_empty():
-		return
+	if is_instance_valid(_producto_actual):
+		_producto_actual.queue_free()
 	_ingredientes.clear()
 	_dibujar_ingredientes()
 
@@ -108,7 +111,7 @@ func _misma_identidad(a: ItemData, b: ItemData) -> bool:
 
 ## Los ingredientes pendientes quedan visibles en la mesa sin necesitar plato.
 func _dibujar_ingredientes() -> void:
-	clear_button.disabled = _ingredientes.is_empty()
+	_actualizar_boton_limpiar()
 	for hijo in ingredientes_en_mesa.get_children():
 		ingredientes_en_mesa.remove_child(hijo)
 		hijo.queue_free()
@@ -138,4 +141,17 @@ func _crear_encebollado() -> bool:
 	producto.scale = Vector2.ONE * 2.0
 	add_child(producto)
 	_producto_actual = producto
+	producto.tree_exited.connect(_on_producto_retirado, CONNECT_ONE_SHOT)
+	encebollado_preparado.emit()
 	return true
+
+
+## Al descartar o despachar el plato, la mesa vuelve a aceptar ingredientes.
+func _on_producto_retirado() -> void:
+	_producto_actual = null
+	_actualizar_boton_limpiar()
+
+
+func _actualizar_boton_limpiar() -> void:
+	if is_instance_valid(clear_button):
+		clear_button.disabled = _ingredientes.is_empty() and not is_instance_valid(_producto_actual)

@@ -685,6 +685,7 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 		return
 	if not selected_level.customer_pool.is_empty():
 		spawner.customer_data_pool = selected_level.customer_pool.duplicate()
+	spawner.first_customer = selected_level.first_customer
 	spawner.customer_order_options = selected_level.customer_order_options
 	spawner.juice_preference_weight = selected_level.juice_preference_weight
 	spawner.spawn_interval = maxf(spawner.spawn_interval, selected_level.min_customer_spawn_interval)
