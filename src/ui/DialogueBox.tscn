@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/dialogue_box.gd" id="1_dialogue"]
-[ext_resource type="Texture2D" path="res://assets/Dialogos_luxo_milo.png" id="2_panels"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dialogos_luxo_milo.png" id="2_panels"]
 
 [sub_resource type="AtlasTexture" id="LuchoPanel"]
 atlas = ExtResource("2_panels")

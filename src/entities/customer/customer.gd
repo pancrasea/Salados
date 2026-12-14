@@ -83,6 +83,7 @@ func _ready() -> void:
 			var visual := get_node_or_null("Visual") as Sprite2D
 			if visual != null:
 				visual.texture = customer_data.texture
+				visual.position += customer_data.visual_offset
 				if customer_data.scale != null:
 					visual.scale = customer_data.scale
 	else:

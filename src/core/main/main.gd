@@ -225,6 +225,7 @@ func _show_milo_in_queue(main_station: Node) -> Sprite2D:
 	var milo := Sprite2D.new()
 	milo.texture = MILO_CUSTOMER.texture
 	milo.scale = MILO_CUSTOMER.scale
+	milo.position = MILO_CUSTOMER.visual_offset
 	queue_origin.add_child(milo)
 	return milo
 
