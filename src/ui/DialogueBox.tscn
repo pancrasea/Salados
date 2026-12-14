@@ -1,35 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/dialogue_box.gd" id="1_dialogue"]
+[ext_resource type="Texture2D" path="res://assets/Dialogos_luxo_milo.png" id="2_panels"]
 
-[sub_resource type="StyleBoxFlat" id="DialoguePanel"]
-content_margin_left = 24.0
-content_margin_top = 24.0
-content_margin_right = 24.0
-content_margin_bottom = 24.0
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0, 0, 0, 1)
+[sub_resource type="AtlasTexture" id="LuchoPanel"]
+atlas = ExtResource("2_panels")
+region = Rect2(60, 35, 1684, 450)
+filter_clip = true
 
-[sub_resource type="StyleBoxFlat" id="PortraitPanel"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.94, 0.94, 0.94, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
+[sub_resource type="AtlasTexture" id="MiloPanel"]
+atlas = ExtResource("2_panels")
+region = Rect2(60, 485, 1684, 450)
+filter_clip = true
 
 [node name="DialogueBox" type="CanvasLayer"]
 process_mode = 3
 layer = 101
 script = ExtResource("1_dialogue")
+lucho_panel = SubResource("LuchoPanel")
+milo_panel = SubResource("MiloPanel")
 
 [node name="Screen" type="Control" parent="."]
 layout_mode = 3
@@ -39,52 +28,42 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Screen"]
+[node name="Panel" type="TextureRect" parent="Screen"]
 layout_mode = 1
-anchor_left = 0.12
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 0.88
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -306.0
+offset_left = -720.0
+offset_top = -433.0
+offset_right = 720.0
 offset_bottom = -48.0
-grow_vertical = 0
+grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("DialoguePanel")
-
-[node name="Row" type="HBoxContainer" parent="Screen/Panel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 28
-
-[node name="PortraitFrame" type="PanelContainer" parent="Screen/Panel/Row"]
-custom_minimum_size = Vector2(190, 190)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_styles/panel = SubResource("PortraitPanel")
-
-[node name="Portrait" type="TextureRect" parent="Screen/Panel/Row/PortraitFrame"]
-layout_mode = 2
-mouse_filter = 2
+texture = SubResource("MiloPanel")
 expand_mode = 1
-stretch_mode = 5
 
-[node name="Text" type="VBoxContainer" parent="Screen/Panel/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+[node name="Text" type="VBoxContainer" parent="Screen/Panel"]
+layout_mode = 1
+anchor_left = 0.27
+anchor_top = 0.45
+anchor_right = 0.92
+anchor_bottom = 0.89
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 4
+alignment = 1
 
-[node name="Speaker" type="Label" parent="Screen/Panel/Row/Text"]
+[node name="Speaker" type="Label" parent="Screen/Panel/Text"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 44
 
-[node name="Body" type="Label" parent="Screen/Panel/Row/Text"]
+[node name="Body" type="Label" parent="Screen/Panel/Text"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 36
 autowrap_mode = 3
 
 [connection signal="gui_input" from="Screen" to="." method="_on_screen_gui_input"]

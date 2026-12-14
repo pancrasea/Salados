@@ -4,10 +4,15 @@ class_name DialogueBox extends CanvasLayer
 signal dismissed()
 
 const CHARACTERS_PER_SECOND: float = 42.0
+enum Speaker { LUCHO, MILO }
 
-@onready var _portrait: TextureRect = $Screen/Panel/Row/PortraitFrame/Portrait
-@onready var _speaker: Label = $Screen/Panel/Row/Text/Speaker
-@onready var _body: Label = $Screen/Panel/Row/Text/Body
+## Cada textura contiene el marco y el personaje del hablante.
+@export var lucho_panel: Texture2D
+@export var milo_panel: Texture2D
+
+@onready var _panel: TextureRect = $Screen/Panel
+@onready var _speaker: Label = $Screen/Panel/Text/Speaker
+@onready var _body: Label = $Screen/Panel/Text/Body
 
 var _dismissed: bool = false
 var _mouse_pressed: bool = false
@@ -15,10 +20,11 @@ var _touch_index: int = -1
 var _reveal_tween: Tween
 
 
-## Carga el retrato y los textos ya traducidos después de añadir la escena al árbol.
-func show_line(portrait: Texture2D, speaker: String, body: String) -> void:
-	_portrait.texture = portrait
-	_speaker.text = speaker
+## Muestra el cuadro y el nombre del hablante, y anima la línea ya traducida.
+func show_line(speaker: Speaker, body: String) -> void:
+	var is_lucho := speaker == Speaker.LUCHO
+	_panel.texture = lucho_panel if is_lucho else milo_panel
+	_speaker.text = "Lucho" if is_lucho else "Milo"
 	_body.text = body
 	# Calcula los saltos de línea con la frase completa antes de mostrar las letras.
 	_body.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING

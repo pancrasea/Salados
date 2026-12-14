@@ -15,9 +15,7 @@ const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
-const MILO_PORTRAIT = preload("res://assets/sprites/milo_face.png")
 const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
-const LUCHO_PORTRAIT = preload("res://assets/sprites/luxo_face.png")
 enum TutorialDialogueStep { INACTIVE, WAIT_FOR_LEFT, WAIT_FOR_PLATE, WAIT_FOR_DELIVERY }
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
 const MINIGAME_SCENES = [
@@ -33,6 +31,7 @@ const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStati
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
+var _menu_scale_aspect: Window.ContentScaleAspect
 var _minigame_modal: MinigameDemo = null
 var _minigame_intro: MinigameIntro = null
 var _pending_minigame_scene: PackedScene = null
@@ -174,28 +173,28 @@ func start_game() -> void:
 	# Genera solo el pedido de Milo durante el tutorial, sin activar el spawner.
 	if level != null and level.level_id == "level_1" and spawner != null \
 	and spawner.first_customer != null and spawner.spawn_customer() != null:
-		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
 	elif level != null and level.level_id == "level_2":
 		var milo := _show_milo_in_queue(main_station)
-		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_TWO_DIALOGUE_JUICE",
+		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_TWO_DIALOGUE_JUICE",
 			_show_milo_intro_followup.bind(milo, "LEVEL_TWO_DIALOGUE_SALINITY"))
 	elif level != null and level.level_id == "level_3":
 		var milo := _show_milo_in_queue(main_station)
-		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_THREE_DIALOGUE_INTRO",
+		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_THREE_DIALOGUE_INTRO",
 			_show_milo_intro_followup.bind(milo, "LEVEL_THREE_DIALOGUE_TOPPINGS"))
 	elif level != null and level.level_id == "level_4":
 		var milo := _show_milo_in_queue(main_station)
-		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_FOUR_DIALOGUE_INTRO", _finish_milo_intro.bind(milo))
+		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_FOUR_DIALOGUE_INTRO", _finish_milo_intro.bind(milo))
 	else:
 		_on_objective_banner_closed()
 
 
 ## Pausa la jornada durante la línea y ejecuta la continuación al cerrarla.
-func _open_dialogue(portrait: Texture2D, speaker: String, text_key: String, after: Callable = Callable()) -> void:
+func _open_dialogue(speaker: DialogueBox.Speaker, text_key: String, after: Callable = Callable()) -> void:
 	get_tree().paused = true
 	_intro_dialogue = DIALOGUE_SCENE.instantiate() as DialogueBox
 	add_child(_intro_dialogue)
-	_intro_dialogue.show_line(portrait, speaker, tr(text_key))
+	_intro_dialogue.show_line(speaker, tr(text_key))
 	_intro_dialogue.dismissed.connect(_on_intro_dialogue_dismissed.bind(after), CONNECT_ONE_SHOT)
 
 
@@ -227,7 +226,7 @@ func _show_milo_in_queue(main_station: Node) -> Sprite2D:
 
 ## Mantiene a Milo en la fila hasta que se cierre la última línea.
 func _show_milo_intro_followup(milo: Sprite2D, text_key: String) -> void:
-	_open_dialogue(MILO_PORTRAIT, "Milo", text_key, _finish_milo_intro.bind(milo))
+	_open_dialogue(DialogueBox.Speaker.MILO, text_key, _finish_milo_intro.bind(milo))
 
 
 func _finish_milo_intro(milo: Sprite2D) -> void:
@@ -241,14 +240,14 @@ func _finish_milo_intro(milo: Sprite2D) -> void:
 func _on_tutorial_station_changed(side: int) -> void:
 	if side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT:
 		_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_PLATE
-		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PREP")
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_PREP")
 
 
 func _on_tutorial_plate_prepared() -> void:
 	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_PLATE:
 		return
 	_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_DELIVERY
-	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_DELIVER")
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_DELIVER")
 
 
 ## Solo la entrega aceptada por el cliente de apertura completa este diálogo.
@@ -262,15 +261,15 @@ func _on_tutorial_customer_spawned(customer: CustomerBase, opening_customer: Cus
 func _on_tutorial_milo_served(_customer: CustomerBase) -> void:
 	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_DELIVERY:
 		return
-	_open_dialogue(LUCHO_PORTRAIT, "Lucho", "TUTORIAL_DIALOGUE_READY", _show_milo_refill_dialogue)
+	_open_dialogue(DialogueBox.Speaker.LUCHO, "TUTORIAL_DIALOGUE_READY", _show_milo_refill_dialogue)
 
 
 func _show_milo_refill_dialogue() -> void:
-	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_REFILL", _show_milo_pause_tip)
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_REFILL", _show_milo_pause_tip)
 
 
 func _show_milo_pause_tip() -> void:
-	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PAUSE_TIP", _finish_guided_preparation)
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_PAUSE_TIP", _finish_guided_preparation)
 
 
 ## Inicia el reloj y las llegadas normales tras la última línea de Milo.

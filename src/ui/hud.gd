@@ -36,7 +36,6 @@ const HP_WARNING_TEXTURES: Array[Texture2D] = [
 @onready var _hp_warning: TextureRect = $HpWarningLayer/HpWarning
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
-@onready var hint_label: Label = $HintLabel
 @onready var objective_banner: PanelContainer = $ObjectiveBanner
 
 ## Contenedor de tarjetas de pedido (añadido en hud.tscn).
@@ -81,7 +80,6 @@ func _ready() -> void:
 	_on_money_changed(int(_game_manager.get("money")))
 	_connect_inventarios()
 	_refresh_info()
-	_update_hint(int(_game_manager.call("current_side")))
 	_update_orders_panel_visibility(int(_game_manager.call("current_side")))
 
 
@@ -204,7 +202,6 @@ func _on_inventory_changed(_item: ItemData, _cantidad: int) -> void:
 
 func _on_station_changed(side: int) -> void:
 	_refresh_info()
-	_update_hint(side)
 	# En la estación principal los pedidos se ven encima de cada cliente.
 	# En las demás estaciones se muestran en el panel del HUD.
 	_update_orders_panel_visibility(side)
@@ -218,23 +215,6 @@ func _update_orders_panel_visibility(side: int) -> void:
 	# En FRONT: tarjetas del mundo visibles, panel del HUD oculto.
 	# En otras: tarjetas del mundo ocultas (la estación no se ve), panel del HUD visible.
 	orders_panel.visible = (not on_front) and orders_panel.get_child_count() > 0
-
-
-## Instrucción breve y contextual según la sección visible. Da al jugador de
-## jam una pista de qué hacer sin explicación externa.
-func _update_hint(side: int) -> void:
-	if hint_label == null:
-		return
-	match side:
-		SIDE_FRONT:
-			hint_label.text = tr("HUD_HINT_FRONT")
-		SIDE_LEFT:
-			hint_label.text = tr("HUD_HINT_LEFT")
-		SIDE_RIGHT:
-			hint_label.text = tr("HUD_HINT_RIGHT")
-		_:
-			hint_label.text = ""
-	hint_label.visible = hint_label.text != ""
 
 
 ## Muestra el banner de objetivo al empezar la partida y lo cierra solo.
