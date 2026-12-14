@@ -130,13 +130,14 @@ func start_game() -> void:
 	# Registrar el CustomerSpawner de la estación principal en el HUD para que
 	# muestre las órdenes activas en el panel inferior.
 	var main_station: Node = stations.get(GameManager.Side.FRONT)
+	var spawner: CustomerSpawner = null
 	if main_station != null:
-		var spawner := main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
-		if spawner != null:
-			GameManager.configure_customers(spawner)
-			if level != null and level.level_id == "level_1" and level.first_customer != null:
-				spawner.customer_spawned.connect(_on_tutorial_customer_spawned.bind(level.first_customer))
-			hud.call("register_spawner", spawner)
+		spawner = main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
+	if spawner != null:
+		GameManager.configure_customers(spawner)
+		if level != null and level.level_id == "level_1" and level.first_customer != null:
+			spawner.customer_spawned.connect(_on_tutorial_customer_spawned.bind(level.first_customer))
+		hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
 		_level_ui.queue_free()
 	if level != null and level.ui_scene != null:
@@ -170,8 +171,10 @@ func start_game() -> void:
 	transition.queue_free()
 	_starting_level = false
 	# Los diálogos de entrada de Milo se muestran antes de iniciar la jornada.
-	if level != null and level.level_id == "level_1":
-		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_INTRO", _start_guided_day)
+	# Genera solo el pedido de Milo durante el tutorial, sin activar el spawner.
+	if level != null and level.level_id == "level_1" and spawner != null \
+	and spawner.first_customer != null and spawner.spawn_customer() != null:
+		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
 	elif level != null and level.level_id == "level_2":
 		var milo := _show_milo_in_queue(main_station)
 		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_TWO_DIALOGUE_JUICE",
@@ -205,10 +208,9 @@ func _on_intro_dialogue_dismissed(after: Callable) -> void:
 		get_tree().paused = false
 
 
-func _start_guided_day() -> void:
+func _begin_guided_preparation() -> void:
 	_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_LEFT
 	get_tree().paused = false
-	_on_objective_banner_closed()
 
 
 ## Milo usa el primer puesto como invitado visual, sin pedido ni temporizador.
@@ -252,13 +254,14 @@ func _on_tutorial_plate_prepared() -> void:
 ## Solo la entrega aceptada por el cliente de apertura completa este diálogo.
 func _on_tutorial_customer_spawned(customer: CustomerBase, opening_customer: CustomerData) -> void:
 	if customer.customer_data == opening_customer:
+		# Milo sigue recibiendo entregas, pero su paciencia no baja durante la guía.
+		customer.set_process(false)
 		customer.served.connect(_on_tutorial_milo_served, CONNECT_ONE_SHOT)
 
 
 func _on_tutorial_milo_served(_customer: CustomerBase) -> void:
 	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_DELIVERY:
 		return
-	_tutorial_dialogue_step = TutorialDialogueStep.INACTIVE
 	_open_dialogue(LUCHO_PORTRAIT, "Lucho", "TUTORIAL_DIALOGUE_READY", _show_milo_refill_dialogue)
 
 
@@ -267,7 +270,14 @@ func _show_milo_refill_dialogue() -> void:
 
 
 func _show_milo_pause_tip() -> void:
-	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PAUSE_TIP")
+	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PAUSE_TIP", _finish_guided_preparation)
+
+
+## Inicia el reloj y las llegadas normales tras la última línea de Milo.
+func _finish_guided_preparation() -> void:
+	_tutorial_dialogue_step = TutorialDialogueStep.INACTIVE
+	get_tree().paused = false
+	_on_objective_banner_closed()
 
 
 ## Abre las diapositivas a petición del jugador. Si se abren desde pausa,
@@ -341,7 +351,8 @@ func on_game_paused() -> void:
 # Llamado desde menu_pause cuando se reanuda el juego
 func on_game_resumed() -> void:
 	# Reanuda el timer con el tiempo que ya transcurrió (stop_day no resetea _day_elapsed)
-	GameManager.resume_day()
+	if _tutorial_dialogue_step == TutorialDialogueStep.INACTIVE:
+		GameManager.resume_day()
 
 
 # Lógica al terminar el día. Liquida la renta y muestra el resumen.

@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="CustomerData" format=3]
+[gd_resource type="Resource" script_class="CustomerData" format=3 uid="uid://l3ycjbslh2k"]
 
-[ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="1_customer"]
-[ext_resource type="Texture2D" path="res://assets/sprites/milosprite.PNG" id="2_milo"]
-[ext_resource type="Script" path="res://src/entities/order/order_data.gd" id="3_order"]
-[ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="4_item"]
-[ext_resource type="Resource" path="res://resources/items/encebollado.tres" id="5_encebollado"]
-[ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="6_fish"]
-[ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="7_onion"]
-[ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="8_yuca"]
+[ext_resource type="Script" uid="uid://yvcolwcuf4a0" path="res://src/core/resources_scripts/customer_data.gd" id="1_customer"]
+[ext_resource type="Texture2D" uid="uid://dynltgup2tt6l" path="res://assets/sprites/milosprite.PNG" id="2_milo"]
+[ext_resource type="Script" uid="uid://hlb3jcovk2p4" path="res://src/entities/order/order_data.gd" id="3_order"]
+[ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="4_item"]
+[ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="5_encebollado"]
+[ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="6_fish"]
+[ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="7_onion"]
+[ext_resource type="Script" uid="uid://dlcckoubh3a8q" path="res://src/core/resources_scripts/customer_skin_variant.gd" id="8_uliio"]
+[ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="8_yuca"]
 
 [sub_resource type="Resource" id="Order_milo"]
 script = ExtResource("3_order")

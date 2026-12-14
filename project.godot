@@ -15,7 +15,7 @@ run/main_scene="uid://cbjkhua1617dq"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/image="res://assets/sprites/ui/logos/caleta_boot_splash.png"
-config/icon="res://icon.svg"
+config/icon="res://assets/icons/android/ic_launcher-web.png"
 
 [autoload]
 
