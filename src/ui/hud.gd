@@ -220,18 +220,11 @@ func _update_orders_panel_visibility(side: int) -> void:
 	orders_panel.visible = (not on_front) and orders_panel.get_child_count() > 0
 
 
-## Instrucción breve y contextual según la sección visible. Da al jugador de
-## jam una pista de qué hacer sin explicación externa.
+## Solo la vista de preparación separada muestra una indicación fija.
 func _update_hint(side: int) -> void:
 	if hint_label == null:
 		return
-	match side:
-		SIDE_FRONT:
-			hint_label.text = tr("HUD_HINT_FRONT")
-		SIDE_RIGHT:
-			hint_label.text = tr("HUD_HINT_RIGHT")
-		_:
-			hint_label.text = ""
+	hint_label.text = tr("HUD_HINT_RIGHT") if side == SIDE_RIGHT else ""
 	hint_label.visible = hint_label.text != ""
 
 
