@@ -19,5 +19,6 @@ prepared_ingredients = Array[ExtResource("4_item")]([ExtResource("6_fish"), ExtR
 script = ExtResource("1_customer")
 display_name = "Milo"
 texture = ExtResource("2_milo")
-scale = Vector2(0.3, 0.3)
+scale = Vector2(0.49, 0.49)
+visual_offset = Vector2(0, 75)
 favorite_orders = Array[ExtResource("3_order")]([SubResource("Order_milo")])

@@ -40,7 +40,6 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		_patience_bar.add_theme_stylebox_override("fill", _patience_style)
 	if world_card and not _world_card:
 		_world_card = true
-		custom_minimum_size = Vector2(220.0, 265.0)
 	elif not _world_card:
 		# Tarjetas fuera de despacho al 80%; el alto sigue las filas visibles.
 		custom_minimum_size = Vector2(156.0, 0.0)
@@ -80,6 +79,9 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 	else:
 		_price_label.hide()
 
+	if _world_card:
+		_fit_world_card.call_deferred()
+
 	# ── Paciencia ────────────────────────────────────────────────────────────
 	_patience_bar.max_value = maxf(customer.patience_max, 0.1)
 	_patience_bar.value = customer.patience_remaining
@@ -88,6 +90,13 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 	# Conectar señal de paciencia para actualizar la barra en tiempo real.
 	if not customer.patience_changed.is_connected(_on_patience_changed):
 		customer.patience_changed.connect(_on_patience_changed)
+
+
+## Ajusta la tarjeta tras actualizar sus filas y la mantiene centrada sobre el cliente.
+func _fit_world_card() -> void:
+	custom_minimum_size = Vector2(220.0, 265.0) if _extras_row.visible else Vector2.ZERO
+	reset_size()
+	position.x = -size.x * 0.5
 
 
 ## Desconecta las señales del cliente anterior para evitar callbacks huérfanos.

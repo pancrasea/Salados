@@ -16,6 +16,8 @@ class_name CustomerData
 ## Compatibilidad con los arquetipos actuales: cambia de textura al 30 %.
 @export var texture_alt: Texture2D
 @export var scale: Vector2 = Vector2.ZERO
+## Desplazamiento del sprite respecto a su puesto en la fila.
+@export var visual_offset: Vector2 = Vector2.ZERO
 ## Paciencia en segundos. 0 = usar `RunBalance.default_patience` (valor central
 ## de la partida); el arquetipo solo la define cuando necesita diferenciarse.
 @export_range(0.0, 300.0, 1.0) var patience_seconds: float = 0.0
