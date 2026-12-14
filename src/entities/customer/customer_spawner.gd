@@ -14,6 +14,8 @@ signal customers_changed(customers: Array)
 ## Pool de arquetipos de cliente. Se selecciona uno al azar en cada spawn.
 ## Si el pool está vacío se usa el customer_data que traiga la escena base.
 @export var customer_data_pool: Array[CustomerData] = []
+## Arquetipo opcional para la primera llegada de esta estación.
+@export var first_customer: CustomerData
 ## Optional generator; when assigned, each spawned customer receives a
 ## random OrderData before entering the tree (so its HUD shows the order).
 @export var order_generator: OrderGenerator
@@ -33,6 +35,7 @@ signal customers_changed(customers: Array)
 
 ## Currently active customers in row order.
 var active_customers: Array[CustomerBase] = []
+var _has_spawned_customer: bool = false
 var spawn_timer: Timer
 const MAX_EMPTY_WAIT: float = 2.0
 const LOW_PATIENCE_RATIO: float = 0.10
@@ -132,8 +135,11 @@ func spawn_customer() -> CustomerBase:
 	customer.position = Vector2(active_customers.size() * maxf(customer_spacing, 0.0), 0.0)
 	# Asignar CustomerData desde el pool (aleatorio) antes de add_child.
 	# Si el pool está vacío se respeta el customer_data que traiga la escena.
-	if not customer_data_pool.is_empty():
+	if not _has_spawned_customer and first_customer != null:
+		customer.customer_data = first_customer
+	elif not customer_data_pool.is_empty():
 		customer.customer_data = customer_data_pool[randi() % customer_data_pool.size()]
+	_has_spawned_customer = true
 	if order_generator != null:
 		# Asignado antes de add_child para que _ready pinte el pedido.
 		customer.order = order_generator.generate_for_customer(

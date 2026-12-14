@@ -14,6 +14,11 @@ const GALLERY_SCENE = preload("res://src/ui/GalleryView.tscn")
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
+const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
+const MILO_PORTRAIT = preload("res://assets/sprites/milo_face.png")
+const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
+const LUCHO_PORTRAIT = preload("res://assets/sprites/luxo_face.png")
+enum TutorialDialogueStep { INACTIVE, WAIT_FOR_LEFT, WAIT_FOR_PLATE, WAIT_FOR_DELIVERY }
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
 const MINIGAME_SCENES = [
 	preload("res://src/ui/Minigame1.tscn"),
@@ -33,12 +38,14 @@ var _minigame_intro: MinigameIntro = null
 var _pending_minigame_scene: PackedScene = null
 var _music_paused_for_minigame: bool = false
 var _tutorial_modal: TutorialSlides = null
+var _intro_dialogue: DialogueBox = null
+var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _tutorial_resume_game: bool = false
-var _tutorial_start_resumed_day: bool = false
 
 func _ready() -> void:
 	GameManager.main = self
 	GameManager.minigame_requested.connect(_on_minigame_requested)
+	GameManager.station_changed.connect(_on_tutorial_station_changed)
 	get_tree().paused = false
 	mouse_interaction.hide()
 	hud.hide()
@@ -67,6 +74,7 @@ func start_game() -> void:
 	if _starting_level:
 		return
 	_starting_level = true
+	_tutorial_dialogue_step = TutorialDialogueStep.INACTIVE
 	var transition := CanvasLayer.new()
 	transition.layer = 100
 	add_child(transition)
@@ -110,6 +118,10 @@ func start_game() -> void:
 		stations[side] = node
 
 	GameManager.setup_stations(stations)
+	if level != null and level.level_id == "level_1":
+		var preparation := stations.get(GameManager.Side.RIGHT) as PreparationStation
+		if preparation != null:
+			preparation.encebollado_preparado.connect(_on_tutorial_plate_prepared)
 	# La Sección 2 (corte/desmenuce) alimenta el almacén que consume la
 	# Sección 3 (preparación).
 	var corte := stations.get(GameManager.Side.LEFT) as CorteDesmenuce
@@ -122,6 +134,8 @@ func start_game() -> void:
 		var spawner := main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
 		if spawner != null:
 			GameManager.configure_customers(spawner)
+			if level != null and level.level_id == "level_1" and level.first_customer != null:
+				spawner.customer_spawned.connect(_on_tutorial_customer_spawned.bind(level.first_customer))
 			hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
 		_level_ui.queue_free()
@@ -155,16 +169,109 @@ func start_game() -> void:
 	await fade_out.finished
 	transition.queue_free()
 	_starting_level = false
-	# El tutorial abre antes de arrancar el reloj y los clientes del nivel 1.
+	# Los diálogos de entrada de Milo se muestran antes de iniciar la jornada.
 	if level != null and level.level_id == "level_1":
-		_tutorial_start_resumed_day = true
-		open_tutorial()
+		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_INTRO", _start_guided_day)
+	elif level != null and level.level_id == "level_2":
+		var milo := _show_milo_in_queue(main_station)
+		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_TWO_DIALOGUE_JUICE",
+			_show_milo_intro_followup.bind(milo, "LEVEL_TWO_DIALOGUE_SALINITY"))
+	elif level != null and level.level_id == "level_3":
+		var milo := _show_milo_in_queue(main_station)
+		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_THREE_DIALOGUE_INTRO",
+			_show_milo_intro_followup.bind(milo, "LEVEL_THREE_DIALOGUE_TOPPINGS"))
+	elif level != null and level.level_id == "level_4":
+		var milo := _show_milo_in_queue(main_station)
+		_open_dialogue(MILO_PORTRAIT, "Milo", "LEVEL_FOUR_DIALOGUE_INTRO", _finish_milo_intro.bind(milo))
 	else:
 		_on_objective_banner_closed()
 
 
-## Abre las tres páginas con el juego congelado. Desde pausa conserva ese menú
-## al cerrar; el inicio automático del nivel 1 devuelve el control al juego.
+## Pausa la jornada durante la línea y ejecuta la continuación al cerrarla.
+func _open_dialogue(portrait: Texture2D, speaker: String, text_key: String, after: Callable = Callable()) -> void:
+	get_tree().paused = true
+	_intro_dialogue = DIALOGUE_SCENE.instantiate() as DialogueBox
+	add_child(_intro_dialogue)
+	_intro_dialogue.show_line(portrait, speaker, tr(text_key))
+	_intro_dialogue.dismissed.connect(_on_intro_dialogue_dismissed.bind(after), CONNECT_ONE_SHOT)
+
+
+func _on_intro_dialogue_dismissed(after: Callable) -> void:
+	_intro_dialogue.queue_free()
+	_intro_dialogue = null
+	if after.is_valid():
+		after.call()
+	else:
+		get_tree().paused = false
+
+
+func _start_guided_day() -> void:
+	_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_LEFT
+	get_tree().paused = false
+	_on_objective_banner_closed()
+
+
+## Milo usa el primer puesto como invitado visual, sin pedido ni temporizador.
+func _show_milo_in_queue(main_station: Node) -> Sprite2D:
+	var queue_origin := main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner if main_station != null else null
+	if queue_origin == null:
+		return null
+	var milo := Sprite2D.new()
+	milo.texture = MILO_CUSTOMER.texture
+	milo.scale = MILO_CUSTOMER.scale
+	queue_origin.add_child(milo)
+	return milo
+
+
+## Mantiene a Milo en la fila hasta que se cierre la última línea.
+func _show_milo_intro_followup(milo: Sprite2D, text_key: String) -> void:
+	_open_dialogue(MILO_PORTRAIT, "Milo", text_key, _finish_milo_intro.bind(milo))
+
+
+func _finish_milo_intro(milo: Sprite2D) -> void:
+	if is_instance_valid(milo):
+		milo.hide()
+		milo.queue_free()
+	get_tree().paused = false
+	_on_objective_banner_closed()
+
+
+func _on_tutorial_station_changed(side: int) -> void:
+	if side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT:
+		_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_PLATE
+		_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PREP")
+
+
+func _on_tutorial_plate_prepared() -> void:
+	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_PLATE:
+		return
+	_tutorial_dialogue_step = TutorialDialogueStep.WAIT_FOR_DELIVERY
+	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_DELIVER")
+
+
+## Solo la entrega aceptada por el cliente de apertura completa este diálogo.
+func _on_tutorial_customer_spawned(customer: CustomerBase, opening_customer: CustomerData) -> void:
+	if customer.customer_data == opening_customer:
+		customer.served.connect(_on_tutorial_milo_served, CONNECT_ONE_SHOT)
+
+
+func _on_tutorial_milo_served(_customer: CustomerBase) -> void:
+	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_DELIVERY:
+		return
+	_tutorial_dialogue_step = TutorialDialogueStep.INACTIVE
+	_open_dialogue(LUCHO_PORTRAIT, "Lucho", "TUTORIAL_DIALOGUE_READY", _show_milo_refill_dialogue)
+
+
+func _show_milo_refill_dialogue() -> void:
+	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_REFILL", _show_milo_pause_tip)
+
+
+func _show_milo_pause_tip() -> void:
+	_open_dialogue(MILO_PORTRAIT, "Milo", "TUTORIAL_DIALOGUE_PAUSE_TIP")
+
+
+## Abre las diapositivas a petición del jugador. Si se abren desde pausa,
+## al cerrarlas se vuelve al menú de pausa.
 func open_tutorial(from_pause: bool = false) -> void:
 	if is_instance_valid(_tutorial_modal):
 		return
@@ -176,7 +283,7 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_tutorial_modal)
+	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal)
 
 
 func _on_tutorial_finished() -> void:
@@ -184,23 +291,23 @@ func _on_tutorial_finished() -> void:
 	_tutorial_modal = null
 	if _tutorial_resume_game:
 		get_tree().paused = false
-		if _tutorial_start_resumed_day:
-			_on_objective_banner_closed()
-	_tutorial_start_resumed_day = false
 
 
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
+	_tutorial_dialogue_step = TutorialDialogueStep.INACTIVE
 	GameManager.stop_day()
 	if is_instance_valid(_minigame_intro):
 		_minigame_intro.queue_free()
 		_minigame_intro = null
 		AudioManager.end_minigame_music(_music_paused_for_minigame)
 	_pending_minigame_scene = null
+	if is_instance_valid(_intro_dialogue):
+		_intro_dialogue.queue_free()
+		_intro_dialogue = null
 	if is_instance_valid(_tutorial_modal):
 		_tutorial_modal.queue_free()
 		_tutorial_modal = null
-	_tutorial_start_resumed_day = false
 	AudioManager.stop_rain()
 	if is_instance_valid(_minigame_modal):
 		AudioManager.end_minigame_music(_music_paused_for_minigame)

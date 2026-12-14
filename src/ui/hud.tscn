@@ -4,12 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cytql4154ax01" path="res://assets/sprites/ui/buttons/botones-21.png" id="2_4rn03"]
 [ext_resource type="Texture2D" uid="uid://blvuhga7r5jmv" path="res://assets/sprites/ui/BARRA_SALADEZ.png" id="3_salinity_frame"]
 [ext_resource type="Texture2D" uid="uid://ckfmye3unykbw" path="res://assets/sprites/ui/BARRA_SAL_RELLENO.png" id="4_salinity_fill"]
-[ext_resource type="Shader" path="res://src/ui/hp_warning_reveal.gdshader" id="5_hp_reveal"]
-
-[sub_resource type="ShaderMaterial" id="HpWarningMaterial"]
-resource_local_to_scene = true
-shader = ExtResource("5_hp_reveal")
-shader_parameter/reveal = 0.0
+[ext_resource type="Shader" uid="uid://iqv64csko0ok" path="res://src/ui/hp_warning_reveal.gdshader" id="5_hp_reveal"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_snmo6"]
 atlas = ExtResource("2_4rn03")
@@ -46,6 +41,11 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="ShaderMaterial" id="HpWarningMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("5_hp_reveal")
+shader_parameter/reveal = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_salinity_bg"]
 bg_color = Color(0.06, 0.09, 0.1, 0.85)
@@ -188,10 +188,10 @@ theme_override_font_sizes/font_size = 50
 text = "$20"
 horizontal_alignment = 2
 
-[node name="HpWarningLayer" type="CanvasLayer" parent="."]
+[node name="HpWarningLayer" type="CanvasLayer" parent="." unique_id=1867924386]
 layer = 10001
 
-[node name="HpWarning" type="TextureRect" parent="HpWarningLayer"]
+[node name="HpWarning" type="TextureRect" parent="HpWarningLayer" unique_id=2030358123]
 visible = false
 material = SubResource("HpWarningMaterial")
 anchors_preset = 1
@@ -209,10 +209,10 @@ layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -241.99988
-offset_top = 170.0
-offset_right = -101.99988
-offset_bottom = 640.0
+offset_left = -1889.0
+offset_top = 251.00002
+offset_right = -1749.0
+offset_bottom = 721.0
 grow_horizontal = 0
 scale = Vector2(1.5, 1.5)
 mouse_filter = 2

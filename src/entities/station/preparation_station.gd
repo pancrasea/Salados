@@ -4,6 +4,9 @@ class_name PreparationStation
 ## La mesa exige líquido de sopa y tres preparados del pool del nivel.
 ## Los preparados pueden repetirse; su combinación viaja con el encebollado.
 @export var recipe: RecipeData = preload("res://resources/recipes/encebollado.tres")
+
+## Emite cuando el plato terminado ya puede recogerse de la mesa.
+signal encebollado_preparado()
 @export var result_scene: PackedScene = preload("res://src/entities/item/base_item.tscn")
 
 var _ingredientes: Array[ItemData] = []
@@ -138,4 +141,5 @@ func _crear_encebollado() -> bool:
 	producto.scale = Vector2.ONE * 2.0
 	add_child(producto)
 	_producto_actual = producto
+	encebollado_preparado.emit()
 	return true
