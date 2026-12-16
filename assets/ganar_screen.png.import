@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daenjqvjdwto6"
-path="res://.godot/imported/fondo_ganar.png-baf18c1cc0ceefb67be551e9220b2922.ctex"
+uid="uid://bwt1jp4d613ad"
+path="res://.godot/imported/ganar_screen.png-b059eba43abdc75b4187dec2f5e1b837.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fondo_ganar.png"
-dest_files=["res://.godot/imported/fondo_ganar.png-baf18c1cc0ceefb67be551e9220b2922.ctex"]
+source_file="res://assets/ganar_screen.png"
+dest_files=["res://.godot/imported/ganar_screen.png-b059eba43abdc75b4187dec2f5e1b837.ctex"]
 
 [params]
 

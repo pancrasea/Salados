@@ -91,12 +91,11 @@ static func sorted_prepared_ingredients(items: Array[ItemData]) -> Array[ItemDat
 	return sorted
 
 
-## Precio de venta del plato base y sus extras; los ingredientes preparados
-## definen la receta, pero no suman al cobro.
-func price() -> int:
+## Suma el plato base y sus extras. Un valor negativo usa el precio del recurso.
+func price(base_price_override: int = -1) -> int:
 	var total: int = 0
 	if base != null:
-		total += base.price
+		total += base_price_override if base_price_override >= 0 else base.price
 	for extra in extras:
 		if extra != null:
 			total += extra.price

@@ -29,7 +29,8 @@
 script = ExtResource("1")
 level_id = "level_5"
 title_key = "LEVEL_5_NAME"
-money_goal = 44
+money_goal = 39
+encebollado_price = 6
 balance = ExtResource("2")
 front_station = ExtResource("3")
 front_background = ExtResource("30_background")

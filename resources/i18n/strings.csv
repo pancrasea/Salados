@@ -4,6 +4,7 @@ PAUSE_AUDIO_MUSIC,Música,Music,Música
 PAUSE_AUDIO_EFFECTS,Efectos,Effects,Efeitos
 PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
 PAUSE_TUTORIAL,Tutorial,Tutorial,Tutorial
+LEVEL_RESTART,Reiniciar nivel,Restart level,Reiniciar fase
 TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
 TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda.","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left.","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda."
 TUTORIAL_DIALOGUE_PREP,Ya te la sabes: corta y emplata los ingredientes para preparar un encebollado.,You know the drill. Chop and plate the ingredients to make an encebollado.,Você já sabe como é. Corte e monte os ingredientes para fazer um encebollado.
@@ -63,6 +64,8 @@ HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer
 MENU_PLAY,Jugar,Play,Jogar
+MENU_DIFFICULTY_EASY,Dificultad: Fácil,Difficulty: Easy,Dificuldade: Fácil
+MENU_DIFFICULTY_NORMAL,Dificultad: Normal,Difficulty: Normal,Dificuldade: Normal
 MENU_CONTINUE,Continuar,Continue,Continuar
 MENU_GALLERY,Galería,Gallery,Galeria
 GALLERY_TITLE,Galería de fotos,Photo gallery,Galeria de fotos

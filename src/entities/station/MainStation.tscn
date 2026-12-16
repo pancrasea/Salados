@@ -170,17 +170,18 @@ modulate = Color(0.35, 1, 0.45, 0.4)
 texture = ExtResource("19_mono_ask")
 
 [node name="PriceLabel" type="Label" parent="MonoArea" unique_id=1286406892]
-offset_left = -100.0
-offset_top = -242.0
-offset_right = 100.0
+offset_left = -200.0
+offset_top = -318.0
+offset_right = 200.0
 offset_bottom = -166.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 0.81, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.16, 0.1, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 60
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 120
 text = "$50"
 horizontal_alignment = 1
+vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MonoArea" unique_id=1298806857]

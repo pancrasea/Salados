@@ -29,6 +29,10 @@ class_name OrderGenerator extends Node
 ## El jugo puede acompañar a los toppings sin consumir este límite.
 @export_range(0, 5, 1) var max_toppings: int = 3
 
+## En Fácil, la tercera preferencia ocupa el 5 % si hay otras opciones válidas.
+var easy_mode: bool = false
+const EASY_THIRD_ORDER_CHANCE := 0.05
+
 
 ## Sortea entre las primeras preferencias del arquetipo y limita sus toppings
 ## al cupo del nivel. Duplica el recurso para no modificar la plantilla.
@@ -40,6 +44,11 @@ func generate_for_customer(customer_data: CustomerData, available_options: int, 
 		for index in count:
 			if customer_data.favorite_orders[index] != null:
 				choices.append(customer_data.favorite_orders[index])
+		if easy_mode and count == 3 and choices.size() > 1 and customer_data.favorite_orders[2] != null:
+			var third_choice: OrderData = choices.pop_back()
+			if randf() < EASY_THIRD_ORDER_CHANCE:
+				choices.clear()
+				choices.append(third_choice)
 		if not choices.is_empty():
 			# Solo cambia el sorteo entre preferencias existentes del arquetipo.
 			var total_weight := 0.0

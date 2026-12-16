@@ -84,16 +84,17 @@ func start_game() -> void:
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
 	transition.add_child(curtain)
-	var fade_in := create_tween()
+	# Al reiniciar desde pausa o derrota, el intento anterior queda congelado.
+	var fade_in := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(curtain, "color:a", 1.0, 0.25)
 	await fade_in.finished
 	# Centra la resolución base de la partida para que el tablero, el HUD y
 	# las zonas táctiles compartan el mismo espacio, con barras si sobra pantalla.
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	var level: LevelConfig = GameManager.selected_level
-	# Limpiar pantalla anterior
+	# Libera las estaciones antes de que el inventario emita el reinicio del día.
 	for child in scene_layer.get_children():
-		child.queue_free()
+		child.free()
 
 	var stations: Dictionary = {}
 
@@ -144,6 +145,7 @@ func start_game() -> void:
 		hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
 		_level_ui.queue_free()
+	_level_ui = null
 	if level != null and level.ui_scene != null:
 		_level_ui = level.ui_scene.instantiate()
 		add_child(_level_ui)
@@ -396,6 +398,7 @@ func _on_minigame_requested() -> void:
 func _open_minigame(scene: PackedScene) -> void:
 	if scene == null or is_instance_valid(_minigame_intro) or is_instance_valid(_minigame_modal):
 		return
+	GameEvents.close_refill_menu.emit()
 	GameManager.minigame_active = true
 	_pending_minigame_scene = scene
 	_music_paused_for_minigame = AudioManager.begin_minigame_music()

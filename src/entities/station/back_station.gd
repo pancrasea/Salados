@@ -1,11 +1,14 @@
 class_name BackStation extends Station
 
+## Milo puede volver a atender cuando termina el cooldown compartido.
+signal refill_finished
+
 @onready var jugo_spawn: Node2D = $JugoSpawn
 @onready var jugo_slots: Array[Marker2D] = [
 	$JugoSpawn/Slot1, $JugoSpawn/Slot2, $JugoSpawn/Slot3, $JugoSpawn/Slot4,
 ]
 @onready var jugo_progress: ProgressBar = $JugoProgress
-@onready var refill_progress: ProgressBar = $RefillProgress
+@onready var refill_progress: MinigamePieTimer = $RefillProgress
 @onready var exprimidor: ExprimidorItem = $ExprimidorItem
 const PASOS_POR_JUGO: int = 50
 const MAX_JUGOS: int = 3
@@ -36,7 +39,6 @@ func _ready() -> void:
 	GameEvents.exprimiendo_jugo.connect(_on_jugo_exprimiendo)
 	jugo_progress.max_value = PASOS_POR_JUGO
 	jugo_progress.value = PASOS_POR_JUGO
-	refill_progress.value = refill_progress.max_value
 	exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
 	if not juice_enabled:
 		exprimidor.hide()
@@ -46,7 +48,10 @@ func _process(delta: float) -> void:
 	if _refill_seconds_left <= 0.0:
 		return
 	_refill_seconds_left = maxf(_refill_seconds_left - delta, 0.0)
-	refill_progress.value = refill_progress.max_value * (1.0 - _refill_seconds_left / REFILL_COOLDOWN_SECONDS)
+	refill_progress.set_progress(_refill_seconds_left, REFILL_COOLDOWN_SECONDS)
+	if _refill_seconds_left <= 0.0:
+		refill_progress.hide()
+		refill_finished.emit()
 
 ## Reserva la siguiente recarga para cualquiera de los cuatro botones.
 ## Devuelve false durante los cinco segundos de espera compartida.
@@ -54,7 +59,8 @@ func try_start_refill() -> bool:
 	if not can_refill():
 		return false
 	_refill_seconds_left = REFILL_COOLDOWN_SECONDS
-	refill_progress.value = 0.0
+	refill_progress.set_progress(_refill_seconds_left, REFILL_COOLDOWN_SECONDS)
+	refill_progress.show()
 	return true
 
 ## Indica si ya terminó el cooldown compartido del menú de recarga.

@@ -15,6 +15,7 @@ extends Control
 @onready var sfx_label: Label = $SettingsOverlay/SettingsPanel/Margin/Content/SfxRow/SfxLabel
 @onready var close_button: Button = $SettingsOverlay/SettingsPanel/Margin/Content/CloseButton
 @onready var tutorial_button: Button = $TutorialButton
+@onready var restart_button: Button = $RestartButton
 ## Espacia las muestras para que arrastrar un slider no apile sonidos.
 var _last_preview_msec: int = -1000
 ## La portada usa este panel sin detener ni reanudar un día.
@@ -29,6 +30,7 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_value_changed)
 	close_button.pressed.connect(_close_settings)
 	tutorial_button.pressed.connect(_on_tutorial_button_pressed)
+	restart_button.pressed.connect(_on_restart_button_pressed)
 	hide()
 
 
@@ -44,6 +46,7 @@ func _localize_settings() -> void:
 	sfx_label.text = tr("PAUSE_AUDIO_EFFECTS")
 	close_button.text = tr("PAUSE_AUDIO_CLOSE")
 	tutorial_button.text = tr("PAUSE_TUTORIAL")
+	restart_button.text = tr("LEVEL_RESTART")
 
 
 ## Mantiene las regiones del atlas de pausa al cambiar su PNG por idioma.
@@ -70,7 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if settings_overlay.visible:
 			_close_settings()
 		elif get_tree().paused:
-			_resume_game()
+			if visible:
+				_resume_game()
 		elif get_node_or_null("/root/Main/SceneLayer/MainMenu") != null:
 			open_from_menu()
 		else:
@@ -79,10 +83,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pause_game() -> void:
+	GameEvents.close_refill_menu.emit()
 	AudioManager.play_sound(AudioManager.SFX.PAUSE)
 	AudioManager.set_music_muffled(true)
 	settings_overlay.hide()
 	tutorial_button.visible = not _opened_from_menu
+	restart_button.visible = not _opened_from_menu and GameManager.selected_level != null
 	show()
 	get_tree().paused = true
 	# Detener el contador del día mientras está pausado.
@@ -110,6 +116,12 @@ func _resume_game() -> void:
 
 func _on_continue_button_pressed() -> void:
 	_resume_game()
+
+
+func _on_restart_button_pressed() -> void:
+	AudioManager.set_music_muffled(false)
+	hide()
+	GameManager.restart_level()
 
 func _on_home_button_pressed() -> void:
 	if _opened_from_menu:
