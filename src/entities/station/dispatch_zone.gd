@@ -1,5 +1,8 @@
 class_name DispatchZone extends Node2D
 
+## Emite solo tras aceptar el producto en la estación receptora.
+signal dispatched(item: ItemData)
+
 const DISPATCHABLE_IDS := ["encebollado", "jugo_naranja"]
 
 ## Segundo cuadro del atlas, configurado por la escena compartida.
@@ -51,6 +54,7 @@ func dispatch(item: BaseItem) -> bool:
 		return false
 	if item.data.item_id in DISPATCHABLE_IDS:
 		AudioManager.play_sound(AudioManager.SFX.BELL)
+	dispatched.emit(item.data)
 	item.queue_free()
 	return true
 

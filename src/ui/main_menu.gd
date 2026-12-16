@@ -83,4 +83,3 @@ func _on_skip_btn_pressed() -> void:
 
 	main_container.visible = true
 	skip_btn.visible = false
-

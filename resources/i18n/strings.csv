@@ -6,7 +6,7 @@ PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
 PAUSE_TUTORIAL,Tutorial,Tutorial,Tutorial
 TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
 TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda.","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left.","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda."
-TUTORIAL_DIALOGUE_PREP,Ya te la sabes: corta y emplata los ingredientes para preparar un encebollado.,You know the drill. Chop and plate the ingredients to make an encebollado.,Você já sabe como é. Corte e monte os ingredientes para fazer um encebollado.
+TUTORIAL_DIALOGUE_PREP,"Escoge una yuca, una cebolla y un pescado. ¡Uno de cada uno!","Select one cassava, one onion and one fish. One of each!","Escolha uma mandioca, uma cebola e um peixe. Um de cada!"
 TUTORIAL_DIALOGUE_REFILL,"¡Bacán! Cuando necesites repostar, encuéntrame en la estación de la derecha.","Nice! When you need to restock, find me at the station on the right.","Legal! Quando precisar reabastecer, me procure na estação da direita."
 TUTORIAL_DIALOGUE_DELIVER,"¡Chévere! Ahora solo entrégamelo y estamos listos, mi ñaño.","Great! Now just hand it over and we're all set, buddy.","Boa! Agora é só me entregar e estamos prontos, meu irmão."
 TUTORIAL_DIALOGUE_READY,¡Estoy listo!,I'm ready!,Estou pronto!
@@ -179,3 +179,8 @@ ITEM_NARANJA,Naranja,Orange,Laranja
 ITEM_PAN,Pan,Bread,Pão
 ITEM_PLATO,Plato,Plate,Prato
 ITEM_EXPRIMIDOR,Exprimidor,Juicer,Espremedor
+TUTORIAL_GUIDE_CUT,Ahora corta y desmenuza los tres productos en la tabla. Haz tres clics por cada uno.,Now chop and shred all three ingredients on the board. Click three times on each.,Agora corte e desfie os três ingredientes na tábua. Clique três vezes em cada um.
+TUTORIAL_GUIDE_PLATE,¡Listo! Ahora coloca los tres ingredientes preparados en el plato.,All set! Now put the three prepared ingredients on the plate.,Pronto! Agora coloque os três ingredientes preparados no prato.
+TUTORIAL_GUIDE_SOUP,Agrega el caldo para completar el encebollado.,Add the broth to finish the encebollado.,Adicione o caldo para completar o encebollado.
+TUTORIAL_GUIDE_DISPATCH,¡Encebollado listo! Arrastra el plato hasta la campana para enviarlo.,Encebollado is ready! Drag the plate to the bell to send it.,O encebollado está pronto! Arraste o prato até o sino para enviá-lo.
+TUTORIAL_GUIDE_FRONT,Regresa a la estación principal con la flecha de la derecha.,Go back to the main station using the right arrow.,Volte à estação principal usando a seta da direita.

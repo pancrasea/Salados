@@ -7,6 +7,13 @@ class_name PreparationStation
 
 ## Emite cuando el plato terminado ya puede recogerse de la mesa.
 signal encebollado_preparado()
+## Notifica el ingrediente admitido en mesa, incluido el líquido.
+signal ingredient_added(item: ItemData)
+## -1: juego libre; 0: bloqueada; 1: preparados únicos; 2: solo caldo; 3: despacho.
+var guided_mode: int = -1:
+	set(value):
+		guided_mode = value
+		_actualizar_boton_limpiar()
 @export var result_scene: PackedScene = preload("res://src/entities/item/base_item.tscn")
 
 var _ingredientes: Array[ItemData] = []
@@ -32,6 +39,18 @@ func _on_clear_button_pressed() -> void:
 func can_receive_ingredient(item: ItemData) -> bool:
 	if item == null or recipe == null or recipe.final_product == null:
 		return false
+	if guided_mode >= 0:
+		if guided_mode == 1:
+			if _is_liquid(item):
+				return false
+			for ingredient in _ingredientes:
+				if _misma_identidad(ingredient, item):
+					return false
+		elif guided_mode == 2:
+			if not _is_liquid(item):
+				return false
+		else:
+			return false
 	if is_instance_valid(_producto_actual):
 		return false
 	if _is_liquid(item):
@@ -59,6 +78,7 @@ func recibir_ingrediente(item: ItemData) -> bool:
 		_ingredientes.clear()
 	AudioManager.play_sound(AudioManager.SFX.PICKUP)
 	_dibujar_ingredientes()
+	ingredient_added.emit(item)
 	return true
 
 
@@ -154,4 +174,4 @@ func _on_producto_retirado() -> void:
 
 func _actualizar_boton_limpiar() -> void:
 	if is_instance_valid(clear_button):
-		clear_button.disabled = _ingredientes.is_empty() and not is_instance_valid(_producto_actual)
+		clear_button.disabled = guided_mode >= 0 or (_ingredientes.is_empty() and not is_instance_valid(_producto_actual))
