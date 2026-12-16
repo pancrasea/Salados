@@ -256,6 +256,13 @@ func _verify_target_and_drop():
 		
 		if target == self:
 			continue
+		# La guía reserva el único encebollado para el destino indicado.
+		if data != null and data.item_id == "encebollado":
+			var gm := get_node_or_null("/root/GameManager")
+			var main: Node = gm.get("main") if gm != null else null
+			if is_instance_valid(main) and main.has_method("tutorial_allows_plate_drop") \
+			and not main.call("tutorial_allows_plate_drop", target):
+				continue
 
 		if target is WorkSurface:
 			on_work_surface = true

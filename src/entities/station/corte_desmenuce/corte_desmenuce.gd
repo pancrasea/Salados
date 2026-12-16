@@ -7,6 +7,13 @@ class_name CorteDesmenuce
 ## `item_preparado` entrega el ItemData ya preparado (con item_id) para que el
 ## almacén lo acumule y la sección de preparación lo consuma.
 signal item_preparado(item: ItemData)
+## Notifica una selección aceptada, antes de consumir el BaseItem.
+signal raw_selected(item: ItemData)
+## Solo durante la guía: elegir un ejemplar de cada crudo y cortar después.
+var guided_selection: bool = false
+var guided_selected_ids: Array[String] = []
+var guided_can_cut: bool = true
+var guided_can_select: bool = true
 
 ## Reglas de preparación admitidas. Cada regla enlaza un item de entrada con su
 ## `next_data_state` (el item preparado). El cilantro queda fuera del flujo.
@@ -190,7 +197,7 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click.button_index != MOUSE_BUTTON_LEFT or not click.pressed:
 		return
-	if BaseItem.current_item_dragging != null or not zona_central.esta_ocupada():
+	if not guided_can_cut or BaseItem.current_item_dragging != null or not zona_central.esta_ocupada():
 		return
 	if mouse_over_cutting_area():
 		zona_central.procesar_click()
@@ -199,7 +206,7 @@ func _input(event: InputEvent) -> void:
 
 ## Misma hitbox para procesar ingredientes y para mostrar el cursor de cuchillo.
 func mouse_over_cutting_area() -> bool:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or not guided_can_cut:
 		return false
 	var rectangulo := drop_shape.shape as RectangleShape2D
 	if rectangulo == null:
@@ -210,6 +217,9 @@ func mouse_over_cutting_area() -> bool:
 ## BaseItem llama recibir_item al pulsar en la fuente o al soltar en DropArea.
 func recibir_item(item: ItemData) -> bool:
 	if item == null or item.next_data_state == null:
+		return false
+	var item_key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+	if guided_selection and (not guided_can_select or item_key in guided_selected_ids):
 		return false
 
 	var dato: EncebolladoIngrediente = _buscar_por_item(item)
@@ -235,6 +245,9 @@ func recibir_item(item: ItemData) -> bool:
 	mensaje.text = tr("RAW_ADDED").format({
 		"item": tr(dato.nombre_visible), "count": zona_central.cantidad_en_fila()
 	})
+	if guided_selection:
+		guided_selected_ids.append(item_key)
+	raw_selected.emit(item)
 	return true
 
 
