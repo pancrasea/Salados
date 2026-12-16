@@ -15,6 +15,8 @@ const PROGRESS_PATH: String = "user://level_progress.cfg"
 ## Catálogo editable, nivel activo y progreso persistente entre sesiones.
 var level_catalog: LevelCatalog
 var selected_level: LevelConfig
+## Preferencia global del jugador, cargada desde el menú principal.
+var easy_mode: bool = false
 var bank_money: int = 0
 var completed_levels: Dictionary = {}
 var best_earnings: Dictionary = {}
@@ -369,9 +371,10 @@ func _find_salinity_effect(effect_id: String) -> LevelEffect:
 	return null
 
 
-## Paciencia de clientes nuevos bajo el efecto activo (1.0 sin efecto).
+## Combina la dificultad con el efecto de salinidad para clientes nuevos.
 func get_patience_time_multiplier() -> float:
-	return active_salinity_effect.patience_time_multiplier if active_salinity_effect != null else 1.0
+	var salinity_multiplier := active_salinity_effect.patience_time_multiplier if active_salinity_effect != null else 1.0
+	return salinity_multiplier * (1.2 if easy_mode else 1.0)
 
 
 ## Cada entrega recupera una unidad de cordura y, si está habilitada,
@@ -660,6 +663,14 @@ func go_to_next_level() -> void:
 	main.start_game()
 
 
+## Descarta el intento del nivel seleccionado y conserva el banco y los desbloqueos.
+func restart_level() -> void:
+	if not is_instance_valid(main) or selected_level == null or not is_level_unlocked(selected_level):
+		return
+	select_level(selected_level, true)
+	main.start_game()
+
+
 ## Continúa el único intento guardado, si su nivel sigue desbloqueado.
 func continue_level() -> void:
 	if not is_instance_valid(main):
@@ -694,6 +705,7 @@ func configure_customers(spawner: CustomerSpawner) -> void:
 	var generator := spawner.order_generator
 	if generator == null:
 		return
+	generator.easy_mode = easy_mode
 	generator.base_item = selected_level.order_base
 	if not selected_level.prepared_ingredient_pool.is_empty():
 		generator.prepared_ingredient_pool = selected_level.prepared_ingredient_pool.duplicate()

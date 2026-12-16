@@ -126,3 +126,9 @@ visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 27
 text = "END_NEXT_LEVEL"
+
+[node name="RestartButton" type="Button" parent="Fondo/Centro/Panel/VBox/Actions"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "LEVEL_RESTART"

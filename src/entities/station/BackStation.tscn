@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://1eaul736uonc" path="res://assets/sprites/main_character/Milo_distracted_1.png" id="10_wxak0"]
 [ext_resource type="Texture2D" uid="uid://dk2v3nnir0ul4" path="res://assets/sprites/main_character/Milo_refill_call.png" id="11_h38gg"]
 [ext_resource type="Texture2D" uid="uid://baofmyl3gxsfo" path="res://assets/sprites/main_character/Milo Running.png" id="12_rcgfe"]
+[ext_resource type="PackedScene" uid="uid://cgfgf6hrpleqp" path="res://src/ui/MinigamePieTimer.tscn" id="13_refill_timer"]
 
 [sub_resource type="Resource" id="Resource_rcgfe"]
 script = ExtResource("9_h38gg")
@@ -169,12 +170,11 @@ position = Vector2(1051, 313)
 scale = Vector2(3, 3)
 data = SubResource("Resource_rcgfe")
 
-[node name="RefillProgress" type="ProgressBar" parent="." unique_id=24178129]
-offset_left = 268.0
-offset_top = 54.0
-offset_right = 514.0
-offset_bottom = 81.0
-show_percentage = false
+[node name="RefillProgress" parent="." unique_id=24178129 instance=ExtResource("13_refill_timer")]
+visible = false
+z_index = 2
+position = Vector2(425, 500)
+scale = Vector2(0.65, 0.65)
 
 [node name="JugoProgress" type="ProgressBar" parent="." unique_id=1650042148]
 offset_left = 925.0

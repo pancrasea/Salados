@@ -31,7 +31,8 @@
 script = ExtResource("1")
 level_id = "level_3"
 title_key = "LEVEL_3_NAME"
-money_goal = 43
+money_goal = 30
+encebollado_price = 4
 minigame_chance = 0.20
 balance = ExtResource("2")
 front_station = ExtResource("3")

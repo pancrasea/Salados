@@ -22,6 +22,11 @@ load_path = "res://.godot/imported/assets_jugo.png-93ee5cd1d7dc339ffcd5f1c237cca
 atlas = SubResource("CompressedTexture2D_s8gdv")
 region = Rect2(1297, 88, 450, 527)
 
+[sub_resource type="LabelSettings" id="LabelSettings_stock"]
+font_size = 22
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
 [node name="MenuRefill" type="CanvasLayer" unique_id=1056578324]
 layer = 9999
 
@@ -84,6 +89,16 @@ layout_mode = 2
 texture_normal = SubResource("AtlasTexture_66wod")
 stretch_mode = 5
 
+[node name="OnionStock" type="Label" parent="Panel/VBoxContainer/GridContainer/OnionButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+label_settings = SubResource("LabelSettings_stock")
+horizontal_alignment = 1
+
 [node name="YucaButton" type="TextureButton" parent="Panel/VBoxContainer/GridContainer" unique_id=2055650839]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
@@ -92,6 +107,16 @@ layout_mode = 2
 texture_normal = SubResource("AtlasTexture_jr48m")
 stretch_mode = 5
 
+[node name="YucaStock" type="Label" parent="Panel/VBoxContainer/GridContainer/YucaButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+label_settings = SubResource("LabelSettings_stock")
+horizontal_alignment = 1
+
 [node name="FishButton" type="TextureButton" parent="Panel/VBoxContainer/GridContainer" unique_id=1262627398]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(100, 0)
@@ -99,6 +124,16 @@ custom_maximum_size = Vector2(100, 100)
 layout_mode = 2
 texture_normal = SubResource("AtlasTexture_1a7nu")
 stretch_mode = 5
+
+[node name="FishStock" type="Label" parent="Panel/VBoxContainer/GridContainer/FishButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+label_settings = SubResource("LabelSettings_stock")
+horizontal_alignment = 1
 
 [node name="OrangeButton" type="TextureButton" parent="Panel/VBoxContainer/GridContainer" unique_id=1727859915]
 unique_name_in_owner = true
