@@ -57,6 +57,8 @@ var _game_manager: Node = null
 
 
 func _ready() -> void:
+	timer_label.minimum_size_changed.connect(_fit_stats_background)
+	$PatiencePanel/Title.minimum_size_changed.connect(_fit_stats_background)
 	# La capa del aviso es independiente y debe ocultarse junto con el HUD.
 	visibility_changed.connect(_sync_hp_warning_layer)
 	_sync_hp_warning_layer()
@@ -114,6 +116,17 @@ func _update_goal() -> void:
 		# Colorea solo el saldo, incluido su símbolo de moneda.
 		var template := tr("LEVEL_GOAL_PROGRESS").replace("${earned}", "[color=%s]${earned}[/color]" % amount_color)
 		goal_label.text = template.format({"earned": earned, "goal": level.money_goal})
+	_fit_stats_background()
+
+
+## El fondo sigue el texto visible más largo, con 12 px de margen por lado.
+func _fit_stats_background() -> void:
+	var content_width := maxf(timer_label.get_minimum_size().x, $PatiencePanel/Title.get_minimum_size().x)
+	if goal_label.visible:
+		var font := goal_label.get_theme_font("normal_font")
+		var font_size := goal_label.get_theme_font_size("normal_font_size")
+		content_width = maxf(content_width, font.get_string_size(goal_label.get_parsed_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	$PatiencePanel/StatsBackground.offset_right = ceilf(content_width) + 12.0
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.

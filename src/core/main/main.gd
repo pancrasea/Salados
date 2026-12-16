@@ -22,6 +22,9 @@ const MINIGAME_SCENES = [
 	preload("res://src/ui/Minigame1.tscn"),
 	preload("res://src/ui/Minigame2.tscn"),
 	preload("res://src/ui/Minigame3.tscn"),
+	preload("res://src/ui/MinigameHelado.tscn"),
+	preload("res://src/ui/MinigameLimpieza.tscn"),
+	preload("res://src/ui/MinigameCables.tscn"),
 ]
 
 # Escenas de las 4 estaciones
@@ -429,6 +432,18 @@ func _on_debug_flies_pressed() -> void:
 
 func _on_debug_fuses_pressed() -> void:
 	_open_debug_minigame(2)
+
+
+func _on_debug_ice_cream_pressed() -> void:
+	_open_debug_minigame(3)
+
+
+func _on_debug_cleaning_pressed() -> void:
+	_open_debug_minigame(4)
+
+
+func _on_debug_wires_pressed() -> void:
+	_open_debug_minigame(5)
 
 
 func _open_debug_minigame(index: int) -> void:

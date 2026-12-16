@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://tsu54whvm8il"]
+
+[ext_resource type="Script" uid="uid://3snyv43m4aun" path="res://src/ui/minigame_cleaning.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://djllv6tb53alk" path="res://assets/sprites/minigames/backgrounds/minijuego_limpieza.png" id="2_background"]
+[ext_resource type="PackedScene" uid="uid://cgfgf6hrpleqp" path="res://src/ui/MinigamePieTimer.tscn" id="3_pie"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_kn051"]
+radius = 57.00877
+
+[node name="MinigameLimpieza" type="CanvasLayer" unique_id=60137184]
+process_mode = 3
+layer = 30
+script = ExtResource("1_script")
+time_limit_seconds = 4.0
+
+[node name="TimeLimit" type="Timer" parent="." unique_id=696057699]
+one_shot = true
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=416314627]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="Overlay" unique_id=259060262]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Playfield" type="Node2D" parent="Overlay" unique_id=1000600811]
+
+[node name="PieTimer" parent="." unique_id=1674507481 instance=ExtResource("3_pie")]
+z_index = 100
+position = Vector2(327.4286, 224.8163)
+scale = Vector2(1.102041, 1.102041)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PieTimer" unique_id=242531625]
+position = Vector2(1, -3)
+shape = SubResource("CircleShape2D_kn051")

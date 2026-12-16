@@ -8,10 +8,13 @@ class_name MinigamePieTimer extends Area2D
 	set(value):
 		radius = value
 		queue_redraw()
+## Actívalo para posiciones ajustadas sobre el fondo tal como se ve en el editor.
+## Los relojes antiguos usan directamente las coordenadas de la textura.
+@export var use_editor_viewport_coordinates: bool = false
 
 var _fraction: float = 1.0
 var _background: TextureRect = null
-var _design_position: Vector2 = Vector2.ZERO
+var _art_transform: Transform2D = Transform2D.IDENTITY
 var _last_shape_position: Vector2 = Vector2.INF
 var _last_shape_radius: float = -1.0
 
@@ -19,14 +22,20 @@ var _last_shape_radius: float = -1.0
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	# Las posiciones editadas se expresan en los 1920×1080 del arte. El fondo
-	# conserva su aspecto al ajustarse a la ventana y el reloj replica ese ajuste.
 	_background = get_node_or_null("../Overlay/Background") as TextureRect
 	if _background == null:
 		_background = get_node_or_null("../Background") as TextureRect
 	if _background == null or _background.texture == null:
 		return
-	_design_position = global_position - _background.global_position
+	_art_transform = global_transform
+	if use_editor_viewport_coordinates:
+		var editor_size := Vector2(
+			float(ProjectSettings.get_setting("display/window/size/viewport_width")),
+			float(ProjectSettings.get_setting("display/window/size/viewport_height"))
+		)
+		if editor_size.x > 0.0 and editor_size.y > 0.0:
+			# Quita el ajuste del fondo en la vista de diseño antes de aplicar el de juego.
+			_art_transform = _fit_art(editor_size, Vector2.ZERO).affine_inverse() * _art_transform
 	_background.resized.connect(_sync_with_background)
 	_sync_with_background()
 
@@ -46,15 +55,19 @@ func _process(_delta: float) -> void:
 
 
 func _sync_with_background() -> void:
-	if _background == null:
+	if _background == null or _background.size.x <= 0.0 or _background.size.y <= 0.0:
 		return
+	global_transform = _fit_art(_background.size, _background.global_position) * _art_transform
+
+
+## Replica el ajuste centrado del TextureRect sin cambiar la forma local del reloj.
+func _fit_art(bounds: Vector2, top_left: Vector2) -> Transform2D:
 	var art_size := _background.texture.get_size()
 	if art_size.x <= 0.0 or art_size.y <= 0.0:
-		return
-	var fit := minf(_background.size.x / art_size.x, _background.size.y / art_size.y)
-	var art_origin := _background.global_position + (_background.size - art_size * fit) * 0.5
-	global_position = art_origin + _design_position * fit
-	scale = Vector2.ONE * fit
+		return Transform2D.IDENTITY
+	var fit := minf(bounds.x / art_size.x, bounds.y / art_size.y)
+	var art_origin := top_left + (bounds - art_size * fit) * 0.5
+	return Transform2D(Vector2.RIGHT * fit, Vector2.DOWN * fit, art_origin)
 
 
 func set_progress(remaining: float, total: float) -> void:

@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://ca1u21f4vxfxu"]
+
+[ext_resource type="Script" uid="uid://coh1ius8g3wq4" path="res://src/ui/minigame_ice_cream.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ni42p55oeqb1" path="res://assets/sprites/minigames/backgrounds/minijuego_helado.png" id="2_background"]
+[ext_resource type="PackedScene" uid="uid://cgfgf6hrpleqp" path="res://src/ui/MinigamePieTimer.tscn" id="3_pie"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_qn4tn"]
+radius = 57.00877
+
+[node name="MinigameHelado" type="CanvasLayer" unique_id=1350266979]
+process_mode = 3
+layer = 30
+script = ExtResource("1_script")
+time_limit_seconds = 4.0
+
+[node name="TimeLimit" type="Timer" parent="." unique_id=914327543]
+one_shot = true
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=1434818676]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="Overlay" unique_id=337776353]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Playfield" type="Node2D" parent="Overlay" unique_id=633326957]
+
+[node name="PieTimer" parent="." unique_id=1086468950 instance=ExtResource("3_pie")]
+z_index = 100
+position = Vector2(331.8367, 227.0204)
+scale = Vector2(1.102041, 1.102041)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PieTimer" unique_id=1187606001]
+position = Vector2(-2, -5)
+shape = SubResource("CircleShape2D_qn4tn")
