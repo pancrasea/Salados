@@ -43,9 +43,9 @@ func _input(event: InputEvent) -> void:
 		return
 	match key_event.keycode:
 		KEY_A, KEY_LEFT:
-			_game_manager.call("turn_left")
+			_guided_turn(-1)
 		KEY_D, KEY_RIGHT:
-			_game_manager.call("turn_right")
+			_guided_turn(1)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -53,12 +53,12 @@ func _input(event: InputEvent) -> void:
 
 func _on_left_gui_input(event: InputEvent) -> void:
 	if _game_manager != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_game_manager.call("turn_left")
+		_guided_turn(-1)
 
 
 func _on_right_gui_input(event: InputEvent) -> void:
 	if _game_manager != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_game_manager.call("turn_right")
+		_guided_turn(1)
 
 
 ## Parpadeo continuo de una flecha mientras una estación necesita atención.
@@ -126,3 +126,10 @@ func _side_name(side: int) -> String:
 		SIDE_BACK:
 			return tr("NAV_BACK")
 	return "DESCONOCIDA"
+
+## La guía limita la navegación al objetivo actual; el juego normal no cambia.
+func _guided_turn(direction: int) -> void:
+	var main := _game_manager.get("main") as Node
+	if is_instance_valid(main) and not main.call("tutorial_allows_turn", direction):
+		return
+	_game_manager.call("turn_left" if direction < 0 else "turn_right")

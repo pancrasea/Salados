@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tutorial_focus.gd" id="1_focus"]
+
+[node name="TutorialFocus" type="CanvasLayer"]
+script = ExtResource("1_focus")
