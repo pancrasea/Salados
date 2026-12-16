@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://src/ui/end_of_day.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="2_font"]
+[ext_resource type="Shader" path="res://src/ui/end_of_day_reveal.gdshader" id="3_reveal"]
+
+[sub_resource type="ShaderMaterial" id="ResultReveal"]
+resource_local_to_scene = true
+shader = ExtResource("3_reveal")
+shader_parameter/reveal = 0.0
 
 [sub_resource type="FontVariation" id="TitleBold"]
 base_font = ExtResource("2_font")
@@ -20,6 +26,7 @@ border_width_bottom = 4
 border_color = Color(0.65, 0.12, 0.16, 1)
 
 [node name="EndOfDay" type="CanvasLayer"]
+process_mode = 3
 layer = 20
 script = ExtResource("1_script")
 
@@ -29,9 +36,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.68)
+color = Color(0, 0, 0, 0)
+
+[node name="ResultBackground" type="TextureRect" parent="Fondo"]
+material = SubResource("ResultReveal")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Centro" type="CenterContainer" parent="Fondo"]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

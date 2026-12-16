@@ -18,6 +18,8 @@ LEVEL_THREE_DIALOGUE_TOPPINGS,"¡Mi ñaño, ya tenemos toppings! ¡A los cliente
 LEVEL_FOUR_DIALOGUE_INTRO,"¡Muy bien, ñaño! A este ritmo podremos vencer al demonio muy pronto.","Great job, bro! At this rate, we'll be able to defeat the demon very soon.","Muito bem, mano! Nesse ritmo, vamos conseguir derrotar o demônio logo, logo."
 TUTORIAL_DIALOGUE_PAUSE_TIP,"¡Ah! Casi me olvido: te dejé el tutorial en el menú de pausa por si necesitas ayuda. Ji, ji.","Oh! I almost forgot. I left the tutorial in the pause menu in case you need help. Hehe.","Ah! Quase esqueci: deixei o tutorial no menu de pausa caso você precise de ajuda. Hehe."
 LEVEL_SELECT_TITLE,Selecciona un nivel,Select a level,Escolha um nível
+LEVEL_DETAIL_TIME,Duración: {time},Duration: {time},Duração: {time}
+LEVEL_DETAIL_GOAL,Meta: ${amount},Goal: ${amount},Meta: ${amount}
 LEVEL_BANK,Banco: ${amount},Bank: ${amount},Banco: ${amount}
 LEVEL_CARD,{name}  |  Meta: ${goal}  |  {seconds}s  |  {status},{name}  |  Goal: ${goal}  |  {seconds}s  |  {status},{name}  |  Meta: ${goal}  |  {seconds}s  |  {status}
 LEVEL_AVAILABLE,Disponible,Available,Disponível
@@ -42,9 +44,15 @@ MINIGAME_1_TITLE,Minijuego #1,Minigame #1,Minijogo #1
 MINIGAME_INTRO_COINS,¡ORDENA!,SORT THEM!,ORGANIZE!
 MINIGAME_INTRO_FLIES,¡APLÁSTALAS!,SWAT THEM!,ESMAGUE-AS!
 MINIGAME_INTRO_FUSES,¡ENCIÉNDELOS!,TURN THEM ON!,LIGUE-OS!
+MINIGAME_INTRO_ICE_CREAM,¡Que calooor!,SO HOOOT!,QUE CALOOOR!
+MINIGAME_INTRO_CLEANING,¡LIMPIAAA!,CLEAN IT UP!,LIMPAAA!
+MINIGAME_INTRO_WIRES,¡CONECTA!,CONNECT THEM!,CONECTE!
 MINIGAME_DEBUG_COINS,Probar monedas,Test coins,Testar moedas
 MINIGAME_DEBUG_FLIES,Probar moscas,Test flies,Testar moscas
 MINIGAME_DEBUG_FUSES,Probar fusibles,Test fuses,Testar fusíveis
+MINIGAME_DEBUG_ICE_CREAM,Probar helado,Test ice cream,Testar sorvete
+MINIGAME_DEBUG_CLEANING,Probar limpieza,Test cleaning,Testar limpeza
+MINIGAME_DEBUG_WIRES,Probar cables,Test wires,Testar cabos
 MINIGAME_2_TITLE,Minijuego #2,Minigame #2,Minijogo #2
 MINIGAME_2_BODY,Haz clic en las tres moscas antes de que acabe el tiempo.,Click all three flies before time runs out.,Clique nas três moscas antes que o tempo acabe.
 MINIGAME_3_TITLE,Minijuego #3: Fusibles,Minigame #3: Fuses,Minijogo #3: Fusíveis

@@ -1,7 +1,7 @@
 extends CanvasLayer
 class_name MinigameDemo
 
-## Base compartida por las tres escenas de minijuego. `finished` informa el
+## Base compartida por las escenas de minijuego. `finished` informa el
 ## resultado; Main cierra la escena y reanuda la partida.
 signal finished(won: bool)
 
@@ -15,16 +15,27 @@ var _completed: bool = false
 
 
 func _ready() -> void:
-	$Overlay/Center/Panel/Margin/Content/Buttons/WinButton.pressed.connect(_finish.bind(true))
-	$Overlay/Center/Panel/Margin/Content/Buttons/LoseButton.pressed.connect(_finish.bind(false))
+	# Solo la escena demo tiene botones para simular el resultado.
+	var demo_buttons := get_node_or_null("Overlay/Center/Panel/Margin/Content/Buttons")
+	if demo_buttons != null:
+		demo_buttons.get_node("WinButton").pressed.connect(_finish.bind(true))
+		demo_buttons.get_node("LoseButton").pressed.connect(_finish.bind(false))
+		demo_buttons.get_node("WinButton").grab_focus()
 	_timer.timeout.connect(_finish.bind(false))
 	_timer.start(time_limit_seconds)
 	_update_time_label()
-	$Overlay/Center/Panel/Margin/Content/Buttons/WinButton.grab_focus()
 
 
 func _process(_delta: float) -> void:
 	_update_time_label()
+
+
+## Coloca las piezas en coordenadas del arte aunque la ventana tenga otro formato.
+func _fit_playfield(playfield: Node2D, background: TextureRect) -> void:
+	var art_size := background.texture.get_size()
+	var fit := minf(background.size.x / art_size.x, background.size.y / art_size.y)
+	playfield.global_position = background.global_position + (background.size - art_size * fit) * 0.5
+	playfield.scale = Vector2.ONE * fit
 
 
 ## Admite que el reloj editable esté en la raíz o dentro del overlay.

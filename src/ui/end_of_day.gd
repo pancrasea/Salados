@@ -2,6 +2,12 @@ extends CanvasLayer
 
 ## Resume meta, HP, banco y estrellas de `last_settlement` con el juego pausado.
 const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
+const WIN_BACKGROUND = preload("res://assets/ganar_screen.png")
+const LOSE_BACKGROUND = preload("res://assets/loser_screen.png")
+const RESULT_DELAY: float = 2.0
+
+@onready var result_background: TextureRect = $Fondo/ResultBackground
+@onready var result_center: CenterContainer = $Fondo/Centro
 
 @onready var earned_label: Label = $Fondo/Centro/Panel/VBox/Resumen/GanadoHoy
 @onready var hp_excess_label: Label = $Fondo/Centro/Panel/VBox/Resumen/HpExcedente
@@ -55,6 +61,24 @@ func _ready() -> void:
 		restart_button.visible = level != null and datos.has("won")
 	next_level_button.pressed.connect(_on_next_level_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
+	_show_result(bool(datos.get("won", false)))
+
+
+## El fondo aparece primero; el resumen sube desde debajo de la pantalla a los 2 s.
+func _show_result(won: bool) -> void:
+	result_background.texture = WIN_BACKGROUND if won else LOSE_BACKGROUND
+	var reveal_material := result_background.material as ShaderMaterial
+	var animation := create_tween()
+	animation.tween_property(reveal_material, "shader_parameter/reveal", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	animation.tween_interval(RESULT_DELAY - 0.9)
+	animation.tween_callback(_show_result_panel)
+
+
+func _show_result_panel() -> void:
+	result_center.position.y = get_viewport().get_visible_rect().size.y
+	result_center.show()
+	var animation := create_tween()
+	animation.tween_property(result_center, "position:y", 0.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _on_boton_pressed() -> void:

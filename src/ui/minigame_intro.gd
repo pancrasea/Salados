@@ -1,15 +1,21 @@
 class_name MinigameIntro extends CanvasLayer
 
-## Entrada común de los tres minijuegos. finished se emite después del aviso
-## para que Main instancie el juego y recién entonces arranque sus diez segundos.
+## Entrada común. finished se emite después del aviso para que Main
+## instancie el minijuego y arranque su temporizador.
 signal finished()
 
 const BACKGROUNDS = [
 	preload("res://assets/sprites/minigames/backgrounds/minijuego_monedas.png"),
 	preload("res://assets/sprites/minigames/backgrounds/minijuego_moscas.png"),
 	preload("res://assets/sprites/minigames/backgrounds/minijuego_fusibles.png"),
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_helado.png"),
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_limpieza.png"),
+	preload("res://assets/sprites/minigames/backgrounds/minijuego_cables.png"),
 ]
-const WORD_KEYS = ["MINIGAME_INTRO_COINS", "MINIGAME_INTRO_FLIES", "MINIGAME_INTRO_FUSES"]
+const WORD_KEYS = [
+	"MINIGAME_INTRO_COINS", "MINIGAME_INTRO_FLIES", "MINIGAME_INTRO_FUSES",
+	"MINIGAME_INTRO_ICE_CREAM", "MINIGAME_INTRO_CLEANING", "MINIGAME_INTRO_WIRES",
+]
 
 @onready var background: TextureRect = $Screen/Background
 @onready var warning: TextureRect = $Screen/Warning
@@ -22,6 +28,9 @@ func configure(scene: PackedScene) -> void:
 	match scene.resource_path.get_file().get_basename():
 		"Minigame2": _kind = 1
 		"Minigame3": _kind = 2
+		"MinigameHelado": _kind = 3
+		"MinigameLimpieza": _kind = 4
+		"MinigameCables": _kind = 5
 		_: _kind = 0
 
 
