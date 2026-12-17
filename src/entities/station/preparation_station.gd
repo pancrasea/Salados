@@ -30,8 +30,18 @@ var _producto_actual: BaseItem = null
 func _ready() -> void:
 	clear_button.pressed.connect(_on_clear_button_pressed)
 	clear_button.disabled = true
+	var bell := get_node_or_null("ZonaDespacho/DispatchZone") as DispatchZone
+	if bell != null:
+		bell.use_click_dispatch(_ready_plates)
 	if result_reference != null:
 		result_reference.hide()
+
+
+func _ready_plates() -> Array[BaseItem]:
+	var items: Array[BaseItem] = []
+	if is_instance_valid(_producto_actual) and not _producto_actual.is_queued_for_deletion():
+		items.append(_producto_actual)
+	return items
 
 
 ## Descarta lo que quedó en la mesa, incluido el plato listo, sin devolver stock.
@@ -160,6 +170,7 @@ func _crear_encebollado() -> bool:
 		push_error("PreparationStation.result_scene debe heredar de BaseItem.")
 		return false
 	producto.data = recipe.final_product.duplicate() as ItemData
+	producto.drag_enabled = false
 	producto.data.preparation_ingredients = _prepared_on_table()
 	producto.data.preparation_key = OrderData.key_of_prepared(producto.data.preparation_ingredients)
 	producto.position = ingredientes_en_mesa.position

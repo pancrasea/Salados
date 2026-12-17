@@ -24,7 +24,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/rain.wav" id="21_rain"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/hombre_enojado.wav" id="22_angry_man"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mujer_enojada.wav" id="23_angry_woman"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/bell.wav" id="25_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bell_ring.mp3" id="25_bell"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/luxxo_grunido_2.wav" id="26_luxxo_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/luxxo_grunido_3.wav" id="27_luxxo_3"]
 

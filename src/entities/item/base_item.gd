@@ -9,6 +9,8 @@ class_name BaseItem extends Node2D
 @export var recipe: RecipeData
 
 var is_dragging: bool = false
+## Los productos recién hechos que esperan la campana se quedan en su mesa.
+var drag_enabled: bool = true
 var collected_ingredients: Array[ItemData] = []
 ## Productos de un combo que viajan juntos y definen su clave de entrega.
 var bundled_ingredients: Array[ItemData] = []
@@ -133,7 +135,7 @@ func _is_valid_drop_target(target: Node) -> bool:
 	if target is CustomerBase:
 		return data != null and (target as CustomerBase).can_receive(data)
 	if target is DispatchZone:
-		return data != null and data.is_final_product
+		return (target as DispatchZone).accepts_drop(data)
 	if target is CorteDesmenuce:
 		return data != null and data.next_data_state != null
 	return false
@@ -235,7 +237,7 @@ func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) 
 ## Inicia el arrastre. La fuente de toppings usa captura global para que el
 ## mismo clic que crea la unidad también permita soltarla fuera del pilito.
 func begin_drag(capture_global_release: bool = false) -> void:
-	if is_dragging or (BaseItem.current_item_dragging != null \
+	if not drag_enabled or is_dragging or (BaseItem.current_item_dragging != null \
 	and BaseItem.current_item_dragging != self):
 		return
 	BaseItem.current_item_dragging = self
@@ -346,7 +348,7 @@ func _verify_target_and_drop():
 		# Zona de despacho de preparación: envía el plato listo a la
 		# estación principal (bandeja) para agregarle los extras.
 		if target is DispatchZone:
-			if target.dispatch(self):
+			if target.accepts_drop(data) and target.dispatch(self):
 				successful_drop = true
 				break
 
