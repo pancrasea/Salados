@@ -30,8 +30,6 @@ const MINIGAME_SCENES = [
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
-const LEFT_STATION_SCENE  = preload("res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn")
-const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStation.tscn")
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
 const CUTTING_PLATING_SCENE = preload("res://src/entities/station/CuttingPlatingStation.tscn")
 var _level_ui: Node = null
@@ -104,7 +102,7 @@ func start_game() -> void:
 	await fade_in.finished
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
-	var use_guided_layout := level != null and level.level_id == "level_1" and not resuming
+	var run_tutorial := level != null and level.level_id == "level_1" and not resuming
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.free()
@@ -113,14 +111,9 @@ func start_game() -> void:
 
 	var configs: Array = [
 		[GameManager.Side.FRONT, level.front_station if level != null and level.front_station != null else MAIN_STATION_SCENE],
+		[GameManager.Side.LEFT, CUTTING_PLATING_SCENE],
 		[GameManager.Side.BACK,  level.back_station if level != null and level.back_station != null else BACK_STATION_SCENE],
 	]
-	# La guía del primer nivel sigue usando la disposición que espera su foco.
-	if use_guided_layout:
-		configs.append([GameManager.Side.LEFT, level.left_station if level.left_station != null else LEFT_STATION_SCENE])
-		configs.append([GameManager.Side.RIGHT, level.right_station if level.right_station != null else RIGHT_STATION_SCENE])
-	else:
-		configs.append([GameManager.Side.LEFT, CUTTING_PLATING_SCENE])
 
 	for cfg in configs:
 		var side: int = cfg[0]
@@ -140,8 +133,8 @@ func start_game() -> void:
 		stations[side] = node
 
 	GameManager.setup_stations(stations)
-	if use_guided_layout:
-		var preparation := stations.get(GameManager.Side.RIGHT) as PreparationStation
+	if run_tutorial:
+		var preparation := GameManager.get_station(GameManager.Side.RIGHT) as PreparationStation
 		if preparation != null:
 			preparation.encebollado_preparado.connect(_on_tutorial_plate_prepared)
 			preparation.ingredient_added.connect(_on_tutorial_ingredient_added)
@@ -153,7 +146,7 @@ func start_game() -> void:
 	var corte := GameManager.get_station(GameManager.Side.LEFT) as CorteDesmenuce
 	if corte != null and GameManager.warehouse != null:
 		corte.item_preparado.connect(GameManager.warehouse.agregar)
-		if use_guided_layout:
+		if run_tutorial:
 			_tutorial_cut = corte
 			corte.raw_selected.connect(_on_tutorial_raw_selected)
 			corte.item_preparado.connect(_on_tutorial_cut_finished)
@@ -165,7 +158,7 @@ func start_game() -> void:
 		spawner = main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
 	if spawner != null:
 		GameManager.configure_customers(spawner)
-		if level != null and level.level_id == "level_1" and not resuming and level.first_customer != null:
+		if run_tutorial and level.first_customer != null:
 			spawner.customer_spawned.connect(_on_tutorial_customer_spawned.bind(level.first_customer))
 		hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
@@ -202,7 +195,7 @@ func start_game() -> void:
 	_starting_level = false
 	# Los diálogos de entrada de Milo se muestran antes de iniciar la jornada.
 	# Genera solo el pedido de Milo durante el tutorial, sin activar el spawner.
-	if level != null and level.level_id == "level_1" and not resuming and spawner != null \
+	if run_tutorial and spawner != null \
 	and spawner.first_customer != null and spawner.spawn_customer() != null:
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
 	elif level != null and level.level_id == "level_2":
@@ -382,6 +375,15 @@ func _process(_delta: float) -> void:
 		_refresh_spotlight()
 
 
+## Usa el área clickeable completa de cada caja o pila pendiente.
+func _focus_remaining_sources(source: FoodSpawner, selected_ids: Array[String], rects: Array[Rect2]) -> void:
+	for index in source.foods.size():
+		var item := source.foods[index]
+		var key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+		if key not in selected_ids:
+			rects.append(_shape_focus(source.slot_regions[index]))
+
+
 ## La máscara no intercepta clics; las estaciones validan el orden de acciones.
 func _refresh_spotlight() -> void:
 	if not is_instance_valid(_spotlight):
@@ -392,31 +394,20 @@ func _refresh_spotlight() -> void:
 		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
 			var arrow := mouse_interaction.get_node("left/Flecha" if direction < 0 else "right/Flecha") as Control
-			rects.append(_focus_rect(arrow, Rect2(arrow.size * 0.5 - Vector2(45, 45), Vector2(90, 90))))
+			var focus_size := Vector2.ONE * (float(arrow.get("tamano")) + 16.0)
+			rects.append(_focus_rect(arrow, Rect2((arrow.size - focus_size) * 0.5, focus_size)))
 		TutorialDialogueStep.SELECT_RAW:
-			for pair in [["Cebolla", "item_cebolla_colorada"], ["Pescado", "item_albacora"], ["Yuca", "item_yuca"]]:
-				if not pair[1] in _tutorial_cut.guided_selected_ids:
-					var focus := _sprite_focus(_tutorial_cut.get_node(pair[0]) as Sprite2D)
-					for child in _tutorial_cut.materia_prima_fuente.get_children():
-						if child is BaseItem and not child.is_queued_for_deletion():
-							var key: String = child.data.item_id if child.data.item_id != "" else child.data.resource_path.get_file().get_basename()
-							if key == pair[1]:
-								focus = focus.merge(_shape_focus(child.get_node("Area2D/CollisionShape2D") as CollisionShape2D))
-					rects.append(focus)
+			_focus_remaining_sources(_tutorial_cut.materia_prima_fuente, _tutorial_cut.guided_selected_ids, rects)
 		TutorialDialogueStep.CUT:
 			rects.append(_shape_focus(_tutorial_cut.drop_shape))
 		TutorialDialogueStep.PLATE_INGREDIENTS:
-			for child in _tutorial_prep.get_node("Ingredientes").get_children():
-				if child is BaseItem and not child.is_queued_for_deletion() and not child.data.item_id in _prepared_selected:
-					rects.append(_sprite_focus(child.sprite_2d))
+			var source := _tutorial_prep.get_node("Ingredientes") as FoodSpawner
+			_focus_remaining_sources(source, _prepared_selected, rects)
 		TutorialDialogueStep.PLATE_SOUP:
-			rects.append(_sprite_focus(_tutorial_prep.get_node("Olla/Sprite2D") as Sprite2D))
-			rects.append(_shape_focus(_tutorial_prep.get_node("AssemblyArea/CollisionShape2D") as CollisionShape2D))
+			var pot := _tutorial_prep.get_node("Olla") as SoupPot
+			rects.append(_shape_focus(pot.liquid_hitbox))
 		TutorialDialogueStep.DISPATCH:
-			rects.append(_sprite_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Campana") as Sprite2D))
-			for child in _tutorial_prep.get_children():
-				if child is BaseItem and child.data.item_id == "encebollado":
-					rects.append(_sprite_focus(child.sprite_2d))
+			rects.append(_shape_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
 		TutorialDialogueStep.WAIT_FOR_DELIVERY:
 			if is_instance_valid(_tutorial_milo):
 				rects.append(_sprite_focus(_tutorial_milo.get_node("Visual") as Sprite2D))
@@ -455,23 +446,7 @@ func _show_milo_pause_tip() -> void:
 
 ## Inicia el reloj y las llegadas normales tras la última línea de Milo.
 func _finish_guided_preparation() -> void:
-	var previous_cut := _tutorial_cut
-	var previous_prep := _tutorial_prep
 	_reset_guided_preparation()
-	# La guía termina en la vista frontal. Cambiamos solo las escenas de trabajo;
-	# el inventario, la fila y el intento ya están en GameManager.
-	if is_instance_valid(previous_cut) and is_instance_valid(previous_prep):
-		var combined := CUTTING_PLATING_SCENE.instantiate() as CuttingPlatingStation
-		combined.hide()
-		scene_layer.add_child(combined)
-		combined.cutting.item_preparado.connect(GameManager.warehouse.agregar)
-		previous_cut.queue_free()
-		previous_prep.queue_free()
-		GameManager.setup_stations({
-			GameManager.Side.FRONT: GameManager.get_station(GameManager.Side.FRONT),
-			GameManager.Side.LEFT: combined,
-			GameManager.Side.BACK: GameManager.get_station(GameManager.Side.BACK),
-		})
 	get_tree().paused = false
 	_on_objective_banner_closed()
 
