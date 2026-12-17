@@ -41,6 +41,16 @@ func _ready() -> void:
 			area.input_pickable = toppings_enabled
 		game_manager.connect("salinity_changed", Callable(self, "_refresh_monkey"))
 		game_manager.connect("station_changed", Callable(self, "_start_monkey_entry"))
+		if level != null and level.blackout_front_background != null:
+			var backdrop := $Fondo as TextureRect
+			var update_backdrop := _update_blackout_background.bind(backdrop, backdrop.texture, level.blackout_front_background)
+			game_manager.connect("salinity_effect_changed", update_backdrop)
+			update_backdrop.call(game_manager.get("active_salinity_effect"))
+
+
+## Recupera el arte normal cada vez que vuelve la luz, incluso temporalmente.
+func _update_blackout_background(effect: LevelEffect, backdrop: TextureRect, normal: Texture2D, blackout: Texture2D) -> void:
+	backdrop.texture = blackout if effect != null and effect.effect_id == "blackout" else normal
 
 
 func _bind_pile(area: Area2D, item_id: String) -> void:

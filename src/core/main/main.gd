@@ -599,6 +599,14 @@ func _on_day_ended() -> void:
 			dispatch_station.call("show_unpaid_monkey")
 			# Da un momento para ver la reacción antes de cubrir la estación con el resumen.
 			await get_tree().create_timer(1.0, true).timeout
+	var level := GameManager.selected_level
+	if level != null and level.level_id == "level_1" and bool(settlement.get("won", false)):
+		_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+		_level_cinematic.epilogue = true
+		add_child(_level_cinematic)
+		await _level_cinematic.finished
+		_level_cinematic.queue_free()
+		_level_cinematic = null
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)

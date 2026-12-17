@@ -29,7 +29,6 @@ level_id = "level_2"
 title_key = "LEVEL_2_NAME"
 money_goal = 33
 minigame_chance = 0.0
-minigame_chance_per_salinity_step = 0.0
 balance = ExtResource("2")
 front_station = ExtResource("3")
 front_background = ExtResource("30_background")

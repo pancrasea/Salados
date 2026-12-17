@@ -57,6 +57,7 @@ func _ready() -> void:
 	if game_manager != null and bool(datos.get("won", false)):
 		var next_level: LevelConfig = game_manager.call("get_next_level") as LevelConfig
 		next_level_button.visible = next_level != null and bool(game_manager.call("is_level_unlocked", next_level))
+		$Fondo/Centro/Panel/VBox/LevelUnlocked.visible = level != null and level.level_id == "level_1" and next_level_button.visible
 	else:
 		restart_button.visible = level != null and datos.has("won")
 	next_level_button.pressed.connect(_on_next_level_pressed)

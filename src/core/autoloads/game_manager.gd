@@ -555,17 +555,12 @@ func next_minigame_scene() -> PackedScene:
 	_minigame_cursor = (index + 1) % scenes.size()
 	return scenes[index]
 
-## Sortea al finalizar una entrega correcta; si hay saladez, exige el umbral.
-## Conserva la probabilidad base y los aumentos por saladez.
+## Sortea una vez por pedido completado, con la probabilidad fija del nivel.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active or selected_level == null \
-	or selected_level.minigame_scenes.is_empty() \
-	or (selected_level.salinity_enabled and salinity < selected_level.salinity_threshold):
+	or selected_level.minigame_scenes.is_empty():
 		return
-	var base_chance := selected_level.minigame_chance
-	var step_chance := selected_level.minigame_chance_per_salinity_step
-	var chance := base_chance + floori(salinity / 25.0) * step_chance
-	if randf() < clampf(chance, 0.0, 1.0):
+	if randf() < selected_level.minigame_chance:
 		minigame_active = true
 		minigame_requested.emit()
 

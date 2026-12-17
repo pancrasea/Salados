@@ -11,6 +11,7 @@ enum Speaker { LUCHO, MILO }
 @export var milo_panel: Texture2D
 
 @onready var _panel: TextureRect = $Screen/Panel
+@onready var _plain_background: ColorRect = $Screen/Panel/PlainBackground
 @onready var _speaker: Label = $Screen/Panel/Text/Speaker
 @onready var _body: Label = $Screen/Panel/Text/Body
 
@@ -25,6 +26,26 @@ func show_line(speaker: Speaker, body: String) -> void:
 	var is_lucho := speaker == Speaker.LUCHO
 	_panel.texture = lucho_panel if is_lucho else milo_panel
 	_speaker.text = "Lucho" if is_lucho else "Milo"
+	_reveal_text(body)
+
+
+## Presentación sin retrato para narración y personajes sin cuadro propio.
+func show_plain_line(speaker_name: String, body: String) -> void:
+	_panel.texture = null
+	_plain_background.visible = not body.is_empty()
+	var content := _speaker.get_parent() as Control
+	content.anchor_left = 0.12
+	content.anchor_top = 0.50
+	content.anchor_right = 0.88
+	content.anchor_bottom = 0.94
+	_speaker.text = speaker_name
+	_speaker.visible = not speaker_name.is_empty()
+	_speaker.add_theme_color_override("font_color", Color.WHITE)
+	_body.add_theme_color_override("font_color", Color.WHITE)
+	_reveal_text(body)
+
+
+func _reveal_text(body: String) -> void:
 	_body.text = body
 	# Calcula los saltos de línea con la frase completa antes de mostrar las letras.
 	_body.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING

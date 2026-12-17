@@ -12,18 +12,23 @@ signal juice_served(count_on_table: int)
 @onready var jugo_progress: ProgressBar = $JugoProgress
 @onready var refill_progress: MinigamePieTimer = $RefillProgress
 @onready var exprimidor: ExprimidorItem = $ExprimidorItem
+@onready var _milo_timer_position: Vector2 = refill_progress.position
 const PASOS_POR_JUGO: int = 50
 const MAX_JUGOS: int = 3
 const MAX_JUGOS_EN_MESA: int = 4
 const JUICE_TUTORIAL_COUNT: int = 3
 const REFILL_COOLDOWN_SECONDS: float = 5.0
 const JUGO_SCENE := preload("res://src/entities/item/base_item.tscn")
+const PIE_TIMER := preload("res://src/ui/MinigamePieTimer.tscn")
 @onready var jugo_data : ItemData = preload("res://resources/items/jugo_naranja.tres")
 
 var fruits_progress: Dictionary[BaseItem, int]
 ## Jugos producidos desde la última recarga de esta jarra.
 var jugos_producidos: int = 0
 var _refill_seconds_left: float = 0.0
+var _refill_item: ItemData
+var _refill_quantity: int = 0
+var _ingredient_timer: MinigamePieTimer
 ## Cada índice ocupado apunta al vaso terminado; se libera al salir de la escena.
 var _jugos_en_mesa: Dictionary = {}
 ## En el primer nivel solo se permite reponer ingredientes de cocina.
@@ -49,25 +54,68 @@ func _ready() -> void:
 	if not juice_enabled:
 		exprimidor.hide()
 		jugo_progress.hide()
+		$ZonaDespacho.hide()
 
 func _process(delta: float) -> void:
 	if _refill_seconds_left <= 0.0:
 		return
 	_refill_seconds_left = maxf(_refill_seconds_left - delta, 0.0)
 	refill_progress.set_progress(_refill_seconds_left, REFILL_COOLDOWN_SECONDS)
+	if is_instance_valid(_ingredient_timer):
+		_ingredient_timer.set_progress(_refill_seconds_left, REFILL_COOLDOWN_SECONDS)
 	if _refill_seconds_left <= 0.0:
 		refill_progress.hide()
+		_clear_ingredient_timer()
+		var item := _refill_item
+		var quantity := _refill_quantity
+		_refill_item = null
+		_refill_quantity = 0
+		if item != null:
+			GameManager.refill_ing(item, quantity)
+		else:
+			refill_jugos()
 		refill_finished.emit()
 
-## Reserva la siguiente recarga para cualquiera de los cuatro botones.
-## Devuelve false durante los cinco segundos de espera compartida.
-func try_start_refill() -> bool:
-	if not can_refill():
+## Deja pendiente un ingrediente o la jarra (item nulo) hasta el regreso de Milo.
+func try_start_refill(item: ItemData = null, quantity: int = 0) -> bool:
+	if not can_refill() or (item == null and not juice_enabled):
 		return false
+	_refill_item = item
+	_refill_quantity = quantity
 	_refill_seconds_left = REFILL_COOLDOWN_SECONDS
+	if item != null:
+		refill_progress.position = _milo_timer_position
+		_show_ingredient_timer(item)
+	else:
+		refill_progress.position = exprimidor.position
 	refill_progress.set_progress(_refill_seconds_left, REFILL_COOLDOWN_SECONDS)
 	refill_progress.show()
 	return true
+
+
+## El reloj sigue el centro del collider de la caja, sin recibir clics.
+func _show_ingredient_timer(item: ItemData) -> void:
+	var cutting := GameManager.get_station(GameManager.Side.LEFT) as CorteDesmenuce
+	if not is_instance_valid(cutting):
+		return
+	var region := cutting.materia_prima_fuente.stock_region_for(item)
+	if region == null:
+		return
+	_ingredient_timer = PIE_TIMER.instantiate() as MinigamePieTimer
+	_ingredient_timer.radius = 17.0
+	_ingredient_timer.z_index = 2
+	region.add_child(_ingredient_timer)
+
+
+func _clear_ingredient_timer() -> void:
+	if is_instance_valid(_ingredient_timer):
+		_ingredient_timer.hide()
+		_ingredient_timer.queue_free()
+	_ingredient_timer = null
+
+
+func _exit_tree() -> void:
+	_clear_ingredient_timer()
 
 ## Indica si ya terminó el cooldown compartido del menú de recarga.
 func can_refill() -> bool:

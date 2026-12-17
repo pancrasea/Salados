@@ -11,9 +11,8 @@ class_name LevelConfig extends Resource
 @export_range(-1, 100000, 1) var encebollado_price: int = -1
 ## Errores que agotan el HP y terminan el nivel como derrota.
 @export_range(0, 100, 1) var max_mistakes: int = 10
-## Probabilidad al salir cada cliente y aumento por cada 25 puntos de saladez.
+## Probabilidad fija al completar correctamente un pedido.
 @export_range(0.0, 1.0, 0.01) var minigame_chance: float = 0.10
-@export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
 ## Compatibilidad con niveles anteriores; el HP agotado ya termina el nivel.
 @export_range(0.0, 1.0, 0.01) var minigame_chance_when_sanity_empty: float = 0.10
 ## Escenas del nivel en orden de aparición. Al terminar la lista vuelve al inicio.
@@ -28,6 +27,8 @@ class_name LevelConfig extends Resource
 @export var front_station: PackedScene
 ## Textura opcional para Fondo de la estación de clientes; null conserva la escena.
 @export var front_background: Texture2D
+## Textura frontal opcional mientras está activo el apagón.
+@export var blackout_front_background: Texture2D
 @export var left_station: PackedScene
 @export var right_station: PackedScene
 @export var back_station: PackedScene

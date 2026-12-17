@@ -30,7 +30,6 @@ level_id = "level_1"
 title_key = "LEVEL_1_NAME"
 money_goal = 23
 minigame_chance = 0.0
-minigame_chance_per_salinity_step = 0.0
 salinity_enabled = false
 initial_salinity = 0.0
 salinity_per_customer = 0.0
