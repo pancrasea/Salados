@@ -157,7 +157,7 @@ shape = SubResource("RectangleShape2D_chifle_pile")
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
 visible = false
 z_index = 5
-position = Vector2(460, 932)
+position = Vector2(460, 952)
 input_pickable = false
 
 [node name="MonoSprite" type="Sprite2D" parent="MonoArea" unique_id=1575013887]
