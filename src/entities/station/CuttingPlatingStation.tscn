@@ -25,15 +25,15 @@
 
 [sub_resource type="RectangleShape2D" id="CajaPescado"]
 resource_local_to_scene = true
-size = Vector2(299, 150)
+size = Vector2(345.75256, 182.45752)
 
 [sub_resource type="RectangleShape2D" id="CajaYuca"]
 resource_local_to_scene = true
-size = Vector2(318.5, 144.5)
+size = Vector2(369.7527, 175.95752)
 
 [sub_resource type="RectangleShape2D" id="CajaCebolla"]
 resource_local_to_scene = true
-size = Vector2(271, 134)
+size = Vector2(353, 192.45752)
 
 [sub_resource type="RectangleShape2D" id="Tabla1"]
 resource_local_to_scene = true
@@ -95,30 +95,30 @@ collision_mask = 0
 input_pickable = false
 
 [node name="Pescado" type="CollisionShape2D" parent="Corte/Cajas" unique_id=682964694]
-position = Vector2(726.25256, 840.5425)
+position = Vector2(702.8763, 856.77124)
 shape = SubResource("CajaPescado")
 
 [node name="Yuca" type="CollisionShape2D" parent="Corte/Cajas" unique_id=1298310297]
-position = Vector2(1104.5027, 836.2925)
+position = Vector2(1078.8763, 852.02124)
 shape = SubResource("CajaYuca")
 
 [node name="Cebolla" type="CollisionShape2D" parent="Corte/Cajas" unique_id=1455754254]
-position = Vector2(364.75244, 839.5425)
+position = Vector2(334.5, 868.77124)
 shape = SubResource("CajaCebolla")
 
 [node name="Pescado" type="Sprite2D" parent="Corte" unique_id=351259162]
-position = Vector2(688.7525, 965.5425)
-scale = Vector2(0.35046163, 0.3728821)
+position = Vector2(673.5, 1000)
+scale = Vector2(0.4850455, 0.5576408)
 texture = ExtResource("box_fish")
 
 [node name="Yuca" type="Sprite2D" parent="Corte" unique_id=955966285]
-position = Vector2(1079.7524, 965.0425)
-scale = Vector2(0.4024772, 0.39164886)
+position = Vector2(1042.7524, 997.49994)
+scale = Vector2(0.49870595, 0.56568354)
 texture = ExtResource("box_yuca")
 
 [node name="Cebolla" type="Sprite2D" parent="Corte" unique_id=463114387]
-position = Vector2(329.25247, 967.5425)
-scale = Vector2(0.36736676, 0.3889679)
+position = Vector2(312.5, 1004.5)
+scale = Vector2(0.48764625, 0.5871315)
 texture = ExtResource("box_onion")
 
 [node name="MateriaPrima" type="Node2D" parent="Corte" unique_id=559408127 node_paths=PackedStringArray("slot_regions")]
