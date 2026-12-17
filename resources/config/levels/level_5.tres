@@ -32,7 +32,7 @@
 
 [resource]
 script = ExtResource("1")
-minigame_scenes = Array[PackedScene]([ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2"), ExtResource("minigame_3")])
+minigame_scenes = Array[PackedScene]([ExtResource("minigame_3"), ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2")])
 minigame_coin_count = 9
 minigame_fly_variants = 3
 minigame_middle_fuse_on = true

@@ -32,6 +32,7 @@ var minigame_active: bool = false
 signal minigame_requested()
 ## Resultado del modal de prueba, disponible para futuros minijuegos.
 signal minigame_finished(won: bool)
+var _minigame_cursor := 0
 ## Entregas rechazadas y clientes perdidos durante el intento activo.
 var mistakes: int = 0
 ## Emitida al cambiar el contador de errores de la jornada.
@@ -234,6 +235,7 @@ func save_checkpoint() -> void:
 		"monkey_paid": _monkey_paid_this_day,
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 		"power_restore_remaining": _power_restore_remaining,
+		"minigame_cursor": _minigame_cursor,
 	}
 	_save_progress()
 
@@ -258,6 +260,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	_monkey_paid_this_day = bool(checkpoint.get("monkey_paid", monkey_cooldown))
 	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
 	_power_restore_remaining = maxf(float(checkpoint.get("power_restore_remaining", 0.0)), 0.0)
+	_minigame_cursor = maxi(int(checkpoint.get("minigame_cursor", 0)), 0)
 	active_salinity_effect = _find_salinity_effect(saved_effect_id)
 	# Si cambió el efecto del nivel, retoma con el nuevo sin reactivar uno ya pagado.
 	if active_salinity_effect == null and saved_effect_id != "" and selected_level != null:
@@ -479,6 +482,7 @@ func start_day(deferred: bool = false) -> void:
 	_day_result_pending = false
 	_sanity_defeat = false
 	minigame_active = false
+	_minigame_cursor = 0
 	mistakes = 0
 	sanity_damage = 0
 	mistakes_changed.emit(mistakes)
@@ -538,6 +542,18 @@ func finish_minigame(won: bool, repaired_power: bool = false) -> void:
 				if is_instance_valid(customer):
 					customer.restore_patience_fraction(1.0)
 	minigame_finished.emit(won)
+
+
+## Avanza solo cuando se va a abrir un minijuego. El sorteo decide cuándo.
+func next_minigame_scene() -> PackedScene:
+	if selected_level == null:
+		return null
+	var scenes := selected_level.minigame_scenes.filter(func(scene: PackedScene) -> bool: return scene != null)
+	if scenes.is_empty():
+		return null
+	var index := _minigame_cursor % scenes.size()
+	_minigame_cursor = (index + 1) % scenes.size()
+	return scenes[index]
 
 ## Sortea al finalizar una entrega correcta; si hay saladez, exige el umbral.
 ## Conserva la probabilidad base y los aumentos por saladez.

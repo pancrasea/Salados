@@ -16,7 +16,7 @@ class_name LevelConfig extends Resource
 @export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
 ## Compatibilidad con niveles anteriores; el HP agotado ya termina el nivel.
 @export_range(0.0, 1.0, 0.01) var minigame_chance_when_sanity_empty: float = 0.10
-## Escenas elegibles al activarse un minijuego; cada nivel puede cambiar su pool.
+## Escenas del nivel en orden de aparición. Al terminar la lista vuelve al inicio.
 @export var minigame_scenes: Array[PackedScene] = []
 ## Ajustes para los minijuegos que se reutilizan en varios niveles.
 @export_range(3, 15, 1) var minigame_coin_count: int = 6

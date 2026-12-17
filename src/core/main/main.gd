@@ -603,11 +603,11 @@ func _on_day_ended() -> void:
 func _on_minigame_requested() -> void:
 	if is_instance_valid(_minigame_modal) or is_instance_valid(_minigame_intro):
 		return
-	var level: LevelConfig = GameManager.selected_level
-	if level == null or level.minigame_scenes.is_empty():
+	var scene := GameManager.next_minigame_scene()
+	if scene == null:
 		GameManager.minigame_active = false
 		return
-	_open_minigame(level.minigame_scenes.pick_random())
+	_open_minigame(scene)
 
 
 ## Pausa la jornada y muestra el aviso antes de iniciar el timer del minijuego.

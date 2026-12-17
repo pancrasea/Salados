@@ -11,9 +11,6 @@
 [ext_resource type="Resource" uid="uid://nl3jb2lsawa2" path="res://resources/customers/customer3/toti_v1.tres" id="9"]
 [ext_resource type="Resource" uid="uid://h0p1oe53ub4q" path="res://resources/customers/customer1/omelec_v1.tres" id="10"]
 [ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="11"]
-[ext_resource type="PackedScene" path="res://src/ui/Minigame1.tscn" id="12_elix3"]
-[ext_resource type="PackedScene" path="res://src/ui/Minigame2.tscn" id="13_dw68u"]
-[ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="14_6ryt2"]
 [ext_resource type="Resource" uid="uid://d38cwj0qh00k" path="res://resources/items/jugo_naranja.tres" id="15"]
 [ext_resource type="Script" uid="uid://yvcolwcuf4a0" path="res://src/core/resources_scripts/customer_data.gd" id="20"]
 [ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="21"]
@@ -24,16 +21,14 @@
 [ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
 [ext_resource type="Texture2D" uid="uid://dx10jxctr1lhu" path="res://assets/sprites/ui/fondos/level2.png" id="30_background"]
 
-[ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="minigame_0"]
-[ext_resource type="PackedScene" path="res://src/ui/MinigameLimpieza.tscn" id="minigame_1"]
 
 [resource]
 script = ExtResource("1")
-minigame_scenes = Array[PackedScene]([ExtResource("minigame_0"), ExtResource("minigame_1")])
+minigame_scenes = Array[PackedScene]([])
 level_id = "level_2"
 title_key = "LEVEL_2_NAME"
 money_goal = 33
-minigame_chance = 0.1
+minigame_chance = 0.0
 minigame_chance_per_salinity_step = 0.0
 balance = ExtResource("2")
 front_station = ExtResource("3")
