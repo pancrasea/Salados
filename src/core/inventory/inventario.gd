@@ -28,6 +28,11 @@ var _cantidades: Dictionary = {}
 var max_por_item: int = 0
 
 
+## Los inventarios especializados pueden dar cupos distintos por ingrediente.
+func cupo_de(_item: ItemData) -> int:
+	return max_por_item
+
+
 ## Define cupo y stock inicial. `inicial = -1` inicia lleno; `limite <= 0`
 ## quita el cupo del ítem.
 func configurar_limite(item: ItemData, limite: int, inicial: int = -1) -> void:
@@ -63,8 +68,9 @@ func agregar(item: ItemData, cantidad: int = 1) -> int:
 	_items[clave] = item
 	var actual: int = int(_cantidades.get(clave, 0))
 	var total: int = actual + cantidad
-	if max_por_item > 0:
-		total = mini(total, max_por_item)
+	var cupo := cupo_de(item)
+	if cupo > 0:
+		total = mini(total, cupo)
 	if total == actual:
 		return actual
 	_cantidades[clave] = total
@@ -75,9 +81,10 @@ func agregar(item: ItemData, cantidad: int = 1) -> int:
 ## True si se pueden añadir `cantidad` unidades del ítem sin superar el cupo
 ## máximo por ítem (si `max_por_item` es 0, siempre hay espacio).
 func hay_espacio(item: ItemData, cantidad: int = 1) -> bool:
-	if max_por_item <= 0:
+	var cupo := cupo_de(item)
+	if cupo <= 0:
 		return true
-	return cantidad_de(item) + cantidad <= max_por_item
+	return cantidad_de(item) + cantidad <= cupo
 
 
 ## Consume `cantidad` unidades. Devuelve true solo si había stock suficiente
@@ -132,8 +139,9 @@ func establecer_cantidad(item: ItemData, cantidad: int) -> void:
 		return
 	_items[clave] = item
 	var total := maxi(cantidad, 0)
-	if max_por_item > 0:
-		total = mini(total, max_por_item)
+	var cupo := cupo_de(item)
+	if cupo > 0:
+		total = mini(total, cupo)
 	if total == 0:
 		_cantidades.erase(clave)
 	else:

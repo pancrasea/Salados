@@ -43,7 +43,11 @@ signal food_spawned(food: ItemData, item: BaseItem)
 @export_range(1.0, 3.0, 0.05) var click_area_multiplier: float = 1.0
 ## Slots (unidades visibles) por cada ItemData de `foods`. Acota cuántas
 ## unidades del mismo ingrediente se muestran a la vez.
-@export_range(1, 6, 1) var slots_per_item: int = 1
+@export_range(1, 9, 1) var slots_per_item: int = 1
+## Mantiene nueve posiciones fijas en las pilas aunque el cupo sea menor.
+@export var fixed_stack_grid: bool = false
+## Cupos particulares de la pila, por item_id. Los demás usan slots_per_item.
+@export var stack_capacity_overrides: Dictionary[String, int] = {}
 ## Si está activo, los slots de cada alimento se alinean en horizontal (una
 ## fila por alimento) y los alimentos se apilan en `row_spacing`. Si no, se usa
 ## la columna vertical clásica.
@@ -63,6 +67,11 @@ enum StockSource { INFINITE, PREPARADOS, MATERIA_PRIMA }
 ## Envía al hacer clic un ítem a la estación padre; no inicia arrastre.
 ## Se usa solo en las fuentes de corte y preparación.
 @export var click_to_station: bool = false
+## Un rectángulo por alimento, en orden de foods. Si se indica, define el
+## origen y la hitbox de la fila en vez de la separación del layout clásico.
+@export var slot_regions: Array[CollisionShape2D] = []
+## Úsalo cuando la fuente ya muestra un sprite fijo para el crudo.
+@export var hide_spawned_icon: bool = false
 
 var _slot_timers: Array[Timer] = []
 var _slot_instances: Array[BaseItem] = []
@@ -76,6 +85,9 @@ var _consuming: bool = false
 
 
 func _ready() -> void:
+	var uses_stack_input := fixed_stack_grid and click_to_station and stock_source == StockSource.PREPARADOS
+	set_process(uses_stack_input)
+	set_process_input(uses_stack_input)
 	_slot_instances.resize(_slot_count())
 	_stock_labels.resize(_slot_count())
 	_create_slot_timers()
@@ -88,6 +100,46 @@ func _ready() -> void:
 			_add_stock_label(slot, foods[_item_index(slot)])
 	if spawn_on_ready:
 		refill()
+
+
+## El rectángulo editable de la pila recibe el clic incluso en celdas vacías.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	var group := _stack_at(event.position)
+	if group < 0:
+		return
+	var station := get_parent() as PreparationStation
+	var first_slot := group * _per_item()
+	# Se llena desde el primer slot y se retira primero el último ocupado.
+	for slot in range(first_slot + _per_item() - 1, first_slot - 1, -1):
+		var item := _slot_instances[slot]
+		if not is_instance_valid(item) or item.is_queued_for_deletion():
+			continue
+		if station.recibir_ingrediente(item.data):
+			item.queue_free()
+		get_viewport().set_input_as_handled()
+		return
+
+
+func _process(_delta: float) -> void:
+	var group := _stack_at(get_viewport().get_mouse_position())
+	for index in _slot_instances.size():
+		if _is_slot_filled(index):
+			_slot_instances[index].set_source_hover(_item_index(index) == group)
+
+
+func _stack_at(point: Vector2) -> int:
+	if not is_visible_in_tree() or BaseItem.current_item_dragging != null:
+		return -1
+	for group in foods.size():
+		var region := _slot_region(group * _per_item())
+		if region == null or region.disabled:
+			continue
+		var size := (region.shape as RectangleShape2D).size
+		if Rect2(-size * 0.5, size).has_point(region.make_canvas_position_local(point)):
+			return group
+	return -1
 
 
 ## Resuelve el inventario desde el autoload GameManager. Se resuelve por ruta
@@ -124,7 +176,12 @@ func _slot_count() -> int:
 
 ## Slots por alimento (mínimo 1).
 func _per_item() -> int:
-	return maxi(slots_per_item, 1)
+	return 9 if fixed_stack_grid else clampi(slots_per_item, 1, 9)
+
+
+## Cupo real de un ingrediente, independientemente de las posiciones dibujadas.
+func capacity_for(food: ItemData) -> int:
+	return clampi(stack_capacity_overrides.get(food.item_id, slots_per_item), 1, _per_item())
 
 
 ## Índice del ItemData (en `foods`) al que pertenece un slot.
@@ -160,10 +217,35 @@ func parpadear_fila(food: ItemData) -> void:
 
 ## Posición local del slot según el layout configurado.
 func _slot_position(flat_index: int) -> Vector2:
+	var region := _slot_region(flat_index)
+	if region != null:
+		return to_local(region.to_global(_cell_offset(flat_index, region)))
 	if horizontal_groups:
 		var slot_j := flat_index % _per_item()
 		return first_slot_offset + Vector2(slot_j * slot_spacing, _item_index(flat_index) * row_spacing)
 	return first_slot_offset + Vector2(0.0, flat_index * slot_spacing)
+
+
+func _slot_region(flat_index: int) -> CollisionShape2D:
+	var index := _item_index(flat_index)
+	var region := slot_regions[index] if index < slot_regions.size() else null
+	return region if region != null and region.shape is RectangleShape2D else null
+
+
+## Distribuye las unidades en hasta tres columnas. El arte puede solaparse,
+## pero cada ingrediente conserva su propia celda clickeable.
+func _region_grid() -> Vector2i:
+	var count := _per_item()
+	var columns := ceili(sqrt(count))
+	return Vector2i(columns, ceili(float(count) / columns))
+
+
+func _cell_offset(flat_index: int, region: CollisionShape2D) -> Vector2:
+	var grid := _region_grid()
+	var index := flat_index % _per_item()
+	var cell := Vector2(index % grid.x, floori(float(index) / grid.x))
+	var dimensions := (region.shape as RectangleShape2D).size / Vector2(grid)
+	return dimensions * (cell - Vector2(grid - Vector2i.ONE) * 0.5)
 
 
 ## Cuántos slots ocupados tiene un alimento actualmente.
@@ -199,8 +281,7 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 	if stock_source != StockSource.INFINITE:
 		if _inventory == null:
 			return
-		# Se muestran hasta `slots_per_item` unidades, acotadas por el stock.
-		var capacidad := mini(_inventory.cantidad_de(food), _per_item())
+		var capacidad := mini(_inventory.cantidad_de(food), capacity_for(food))
 		if _filled_for_item(_item_index(flat_index)) >= capacidad:
 			return
 	var item := item_scene.instantiate() as BaseItem
@@ -213,8 +294,16 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 	item.scale = item_scale
 	item.position = _slot_position(flat_index)
 	add_child(item)
+	var region := _slot_region(flat_index)
+	if region != null:
+		item.use_reference_hitbox(region, _cell_offset(flat_index, region), _region_grid())
+		if is_processing_input():
+			# La pila recibe el clic una sola vez, sin input por ícono.
+			(item.get_node("Area2D") as Area2D).input_pickable = false
 	if item.sprite_2d != null:
 		item.sprite_2d.scale *= item_visual_scale
+		if hide_spawned_icon:
+			item.sprite_2d.hide()
 	#_fit_click_area_to_sprite(item)
 	if show_name_labels:
 		_add_name_label(item, food)
@@ -255,18 +344,26 @@ func _add_name_label(item: BaseItem, food: ItemData) -> void:
 	item.add_child(label)
 
 
-## Conserva el contador en la posición del slot aunque el crudo se arrastre.
+## Fija el contador sobre la fuente, centrado respecto al collider si existe.
 func _add_stock_label(flat_index: int, food: ItemData) -> void:
 	var label := _stock_labels[flat_index]
 	if label == null:
 		label = Label.new()
 		label.name = "StockLabel_%d" % flat_index
-		label.position = _slot_position(flat_index) + Vector2(48.0, 40.0) * item_scale
 		label.scale = item_scale
 		label.z_index = 1
-		label.custom_minimum_size = Vector2(64.0, 0.0)
+		label.custom_minimum_size = Vector2(64.0, 32.0)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 6)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var top_center := _slot_position(flat_index) - Vector2(0.0, 48.0) * item_scale
+		var region := _slot_region(flat_index)
+		if region != null:
+			var half_height := (region.shape as RectangleShape2D).size.y * 0.5
+			top_center = to_local(region.to_global(_cell_offset(flat_index, region) - Vector2(0.0, half_height)))
+		label.position = top_center - Vector2(32.0, 36.0) * item_scale
 		add_child(label)
 		_stock_labels[flat_index] = label
 	_update_stock_label(label, food)
@@ -299,6 +396,9 @@ func _refresh_stock_labels() -> void:
 ## admitir clics seguidos sobre el mismo ingrediente.
 func _on_food_exited(flat_index: int) -> void:
 	if not is_inside_tree() or flat_index < 0 or flat_index >= _slot_timers.size():
+		return
+	# Retirar la estación completa no consume sus ingredientes de muestra.
+	if is_queued_for_deletion() or get_parent().is_queued_for_deletion():
 		return
 	_slot_instances[flat_index] = null
 	var item_index := _item_index(flat_index)

@@ -33,6 +33,7 @@ const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn
 const LEFT_STATION_SCENE  = preload("res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn")
 const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStation.tscn")
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
+const CUTTING_PLATING_SCENE = preload("res://src/entities/station/CuttingPlatingStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
 var _menu_scale_aspect: Window.ContentScaleAspect
@@ -103,6 +104,7 @@ func start_game() -> void:
 	await fade_in.finished
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
+	var use_guided_layout := level != null and level.level_id == "level_1" and not resuming
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.free()
@@ -111,10 +113,14 @@ func start_game() -> void:
 
 	var configs: Array = [
 		[GameManager.Side.FRONT, level.front_station if level != null and level.front_station != null else MAIN_STATION_SCENE],
-		[GameManager.Side.LEFT,  level.left_station if level != null and level.left_station != null else LEFT_STATION_SCENE],
-		[GameManager.Side.RIGHT, level.right_station if level != null and level.right_station != null else RIGHT_STATION_SCENE],
 		[GameManager.Side.BACK,  level.back_station if level != null and level.back_station != null else BACK_STATION_SCENE],
 	]
+	# La guía del primer nivel sigue usando la disposición que espera su foco.
+	if use_guided_layout:
+		configs.append([GameManager.Side.LEFT, level.left_station if level.left_station != null else LEFT_STATION_SCENE])
+		configs.append([GameManager.Side.RIGHT, level.right_station if level.right_station != null else RIGHT_STATION_SCENE])
+	else:
+		configs.append([GameManager.Side.LEFT, CUTTING_PLATING_SCENE])
 
 	for cfg in configs:
 		var side: int = cfg[0]
@@ -134,7 +140,7 @@ func start_game() -> void:
 		stations[side] = node
 
 	GameManager.setup_stations(stations)
-	if level != null and level.level_id == "level_1":
+	if use_guided_layout:
 		var preparation := stations.get(GameManager.Side.RIGHT) as PreparationStation
 		if preparation != null:
 			preparation.encebollado_preparado.connect(_on_tutorial_plate_prepared)
@@ -144,10 +150,10 @@ func start_game() -> void:
 			bell.dispatched.connect(_on_tutorial_dispatched)
 	# La Sección 2 (corte/desmenuce) alimenta el almacén que consume la
 	# Sección 3 (preparación).
-	var corte := stations.get(GameManager.Side.LEFT) as CorteDesmenuce
+	var corte := GameManager.get_station(GameManager.Side.LEFT) as CorteDesmenuce
 	if corte != null and GameManager.warehouse != null:
 		corte.item_preparado.connect(GameManager.warehouse.agregar)
-		if level != null and level.level_id == "level_1":
+		if use_guided_layout:
 			_tutorial_cut = corte
 			corte.raw_selected.connect(_on_tutorial_raw_selected)
 			corte.item_preparado.connect(_on_tutorial_cut_finished)
@@ -449,7 +455,23 @@ func _show_milo_pause_tip() -> void:
 
 ## Inicia el reloj y las llegadas normales tras la última línea de Milo.
 func _finish_guided_preparation() -> void:
+	var previous_cut := _tutorial_cut
+	var previous_prep := _tutorial_prep
 	_reset_guided_preparation()
+	# La guía termina en la vista frontal. Cambiamos solo las escenas de trabajo;
+	# el inventario, la fila y el intento ya están en GameManager.
+	if is_instance_valid(previous_cut) and is_instance_valid(previous_prep):
+		var combined := CUTTING_PLATING_SCENE.instantiate() as CuttingPlatingStation
+		combined.hide()
+		scene_layer.add_child(combined)
+		combined.cutting.item_preparado.connect(GameManager.warehouse.agregar)
+		previous_cut.queue_free()
+		previous_prep.queue_free()
+		GameManager.setup_stations({
+			GameManager.Side.FRONT: GameManager.get_station(GameManager.Side.FRONT),
+			GameManager.Side.LEFT: combined,
+			GameManager.Side.BACK: GameManager.get_station(GameManager.Side.BACK),
+		})
 	get_tree().paused = false
 	_on_objective_banner_closed()
 

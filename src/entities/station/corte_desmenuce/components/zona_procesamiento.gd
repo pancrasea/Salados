@@ -18,6 +18,7 @@ var clics: int = 0
 var _ingredientes: Array[EncebolladoIngrediente] = [null, null, null]
 ## Orden de llegada de los espacios ocupados; los iconos y puntos no se mueven.
 var _turnos: Array[int] = []
+var _world_icons: Array[Sprite2D] = []
 
 @onready var titulo: Label = $Contenido/Titulo
 @onready var instruccion: Label = $Contenido/Instruccion
@@ -44,6 +45,15 @@ func _ready() -> void:
 		for indice in range(MAX_INGREDIENTES):
 			_dibujar_espacio(indice)
 	_dibujar_estado()
+
+
+## Los íconos de la cola quedan atados a los centros editados en la escena.
+func set_visual_slots(slots: Array[Marker2D]) -> void:
+	fila.hide()
+	for slot in slots:
+		var icon := Sprite2D.new()
+		slot.add_child(icon)
+		_world_icons.append(icon)
 
 ## Conserva el significado original: hay al menos un ingrediente en proceso.
 func esta_ocupada() -> bool:
@@ -147,10 +157,17 @@ func procesar_click() -> void:
 		ingrediente_terminado.emit(dato.id)
 
 func _dibujar_espacio(indice: int) -> void:
+	var dato := _ingredientes[indice]
+	var texture := dato.item_entrada.icon if dato != null and dato.item_entrada != null else null
+	if indice < _world_icons.size():
+		var icon_world := _world_icons[indice]
+		icon_world.texture = texture
+		if texture != null:
+			icon_world.scale = Vector2.ONE * (115.0 / maxf(texture.get_width(), texture.get_height()))
+		return
 	var espacio := fila.get_child(indice) as Control
 	var icono := espacio.get_node("Icono") as TextureRect
-	var dato := _ingredientes[indice]
-	icono.texture = dato.item_entrada.icon if dato != null and dato.item_entrada != null else null
+	icono.texture = texture
 	icono.visible = icono.texture != null
 
 func _dibujar_estado() -> void:

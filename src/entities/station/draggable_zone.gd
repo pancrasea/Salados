@@ -176,7 +176,7 @@ func _update_combo_visual(item: BaseItem) -> void:
 		topping_sprite.scale = Vector2.ONE * COMBO_TOPPING_SCALE
 		topping_sprite.position = Vector2(
 			item.sprite_2d.position.x + (index - (toppings.size() - 1) * 0.5) * 24.0,
-			item.sprite_2d.position.y - 23.0
+			item.sprite_2d.position.y - 15.0
 		)
 		topping_row.add_child(topping_sprite)
 
