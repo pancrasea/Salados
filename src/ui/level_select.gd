@@ -14,6 +14,7 @@ const MAX_CUSTOMER_PORTRAITS := 3
 
 var _selected_level: LevelConfig
 var _modal_tween: Tween
+var _portrait_textures: Dictionary[Texture2D, Texture2D] = {}
 
 
 func _ready() -> void:
@@ -63,9 +64,12 @@ func _open_level_details(level: LevelConfig) -> void:
 		if customer == null or customer.texture == null:
 			continue
 		var portrait := TextureRect.new()
-		portrait.texture = customer.texture
-		portrait.custom_minimum_size = Vector2(120, 170)
+		portrait.texture = _fit_portrait_texture(customer.texture)
+		var height := customers_row.custom_minimum_size.y
+		var texture_size := portrait.texture.get_size()
+		portrait.custom_minimum_size.x = ceilf(height * texture_size.x / maxf(texture_size.y, 1.0))
 		portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		portrait.size_flags_vertical = Control.SIZE_FILL
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -74,6 +78,24 @@ func _open_level_details(level: LevelConfig) -> void:
 			break
 	modal.show()
 	_animate_details(0.0, false)
+
+
+## Recorta el margen transparente para que la altura corresponda al personaje.
+func _fit_portrait_texture(texture: Texture2D) -> Texture2D:
+	if _portrait_textures.has(texture):
+		return _portrait_textures[texture]
+	var source := texture.get_image()
+	var fitted := texture
+	if source != null and not source.is_empty():
+		var bounds := source.get_used_rect()
+		if bounds.has_area():
+			var trimmed := AtlasTexture.new()
+			trimmed.atlas = texture
+			trimmed.region = Rect2(bounds)
+			trimmed.filter_clip = true
+			fitted = trimmed
+	_portrait_textures[texture] = fitted
+	return fitted
 
 
 func _on_overlay_input(event: InputEvent) -> void:

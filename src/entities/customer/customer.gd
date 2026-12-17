@@ -13,6 +13,8 @@ signal patience_expired(customer: CustomerBase)
 signal item_rejected(customer: CustomerBase, item: ItemData)
 ## Emitted after the requested item definition is accepted.
 signal item_received(customer: CustomerBase, item: ItemData)
+## Avisa a las cartillas que deben retirar los productos recién entregados.
+signal order_progress_changed
 ## Emitted when the customer is served successfully.
 signal served(customer: CustomerBase)
 ## Emitted when the customer leaves or is served and can be removed from the scene.
@@ -28,6 +30,7 @@ enum State { WAITING, SERVED, LEFT }
 ## CustomerData.requested_item; si es null se usa el modo clásico por ítem.
 ## Lo asigna CustomerSpawner con un OrderGenerator antes de add_child.
 @export var order: OrderData
+var _received_order_items: PackedStringArray
 
 ## Current lifecycle state; only WAITING customers accept interaction.
 var state: State = State.WAITING
@@ -308,16 +311,31 @@ func set_selected(selected: bool) -> void:
 	selected_changed.emit(self, is_selected)
 
 
-## Chequeo no mutante: ¿aceptaría este ítem? Usa el mismo criterio que
-## `receive_item` (pedido estructurado por clave canónica; modo clásico por
-## igualdad de referencia con CustomerData.requested_item). Lo usa el resaltado
-## de destinos al arrastrar (ver BaseItem).
+## Valida contra los productos pendientes sin modificar el pedido.
 func can_receive(item: ItemData) -> bool:
 	if state != State.WAITING or customer_data == null:
 		return false
 	if order != null:
-		return order.matches(item)
+		return not order.matching_delivery(item, _received_order_items).is_empty()
 	return customer_data.requested_item != null and item == customer_data.requested_item
+
+
+## La cartilla muestra solo el plato base y los extras que todavía faltan.
+func pending_order_base() -> ItemData:
+	if order == null:
+		return customer_data.requested_item if customer_data != null else null
+	if order.base != null and OrderData.key_for(order.base, []) not in _received_order_items:
+		return order.base
+	return null
+
+
+func pending_order_extras() -> Array[ItemData]:
+	var pending: Array[ItemData] = []
+	if order != null:
+		for item in order.extras:
+			if item != null and OrderData.key_for(item, []) not in _received_order_items:
+				pending.append(item)
+	return pending
 
 
 ## Pago efectivo: precio del plato base más cada extra del pedido.
@@ -333,19 +351,21 @@ func reward_for_order() -> int:
 	return maxi(order.price(base_price), 0)
 
 
-## Accepts an item while this customer is still waiting; selection is NOT
-## required, any customer in the row can receive its order. With a
-## structured order it compares canonical keys (ItemData.recipe_key vs
-## OrderData.key); otherwise it falls back to the legacy exact-reference
-## check against CustomerData.requested_item.
-## Returns true when the customer is served, otherwise false.
+## Devuelve true si el producto se acepta y puede consumirse. El pago y
+## `served` se disparan una sola vez, al completar todos los requisitos.
 func receive_item(item: ItemData) -> bool:
 	if state != State.WAITING or customer_data == null:
 		return false
 	if order != null:
-		if not order.matches(item):
+		var delivered := order.matching_delivery(item, _received_order_items)
+		if delivered.is_empty():
 			item_rejected.emit(self, item)
 			return false
+		_received_order_items.append_array(delivered)
+		if _received_order_items.size() < order.key().split(",", false).size():
+			item_received.emit(self, item)
+			order_progress_changed.emit()
+			return true
 	else:
 		if customer_data.requested_item == null:
 			return false

@@ -1,6 +1,6 @@
 extends "res://src/ui/minigame_demo.gd"
 
-## Minijuego 3: los tres fusibles permanecen verdes después de activarlos.
+## Minijuego 3: cada fusible alterna entre apagado y encendido al pulsarlo.
 ## Emite `finished(true)` cuando los tres están encendidos; el timer pierde.
 
 const FUSE_OFF := preload("res://assets/sprites/minigames/objects/fusible_apagado.png")
@@ -16,6 +16,7 @@ var _activated: Array[bool] = [false, false, false]
 
 
 func _ready() -> void:
+	_activated[1] = level_config != null and level_config.minigame_middle_fuse_on
 	_timer.timeout.connect(_finish.bind(false))
 	_timer.start(time_limit_seconds)
 	_update_time_label()
@@ -25,10 +26,10 @@ func _ready() -> void:
 
 
 func _on_fuse_pressed(index: int) -> void:
-	if _activated[index]:
+	if _completed:
 		return
 	AudioManager.play_sound(AudioManager.SFX.HIT)
-	_activated[index] = true
+	_activated[index] = not _activated[index]
 	_update_fuse(index)
 	if not _activated.has(false):
 		_finish(true)

@@ -16,7 +16,7 @@ const PROGRESS_PATH: String = "user://level_progress.cfg"
 var level_catalog: LevelCatalog
 var selected_level: LevelConfig
 ## Preferencia global del jugador, cargada desde el menú principal.
-var easy_mode: bool = false
+var easy_mode: bool = true
 var bank_money: int = 0
 var completed_levels: Dictionary = {}
 var best_earnings: Dictionary = {}
@@ -55,6 +55,7 @@ var monkey_cooldown: bool = false
 var _monkey_paid_this_day: bool = false
 const MONKEY_SALINITY_THRESHOLD: float = 50.0
 var active_salinity_effect: LevelEffect = null
+var _power_restore_remaining := 0.0
 ## Emitida al cambiar la barra, en puntos porcentuales.
 signal salinity_changed(value: float)
 ## Emitida al activar un efecto o con null al iniciar otro intento.
@@ -232,6 +233,7 @@ func save_checkpoint() -> void:
 		"monkey_cooldown": monkey_cooldown,
 		"monkey_paid": _monkey_paid_this_day,
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
+		"power_restore_remaining": _power_restore_remaining,
 	}
 	_save_progress()
 
@@ -255,6 +257,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
 	_monkey_paid_this_day = bool(checkpoint.get("monkey_paid", monkey_cooldown))
 	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
+	_power_restore_remaining = maxf(float(checkpoint.get("power_restore_remaining", 0.0)), 0.0)
 	active_salinity_effect = _find_salinity_effect(saved_effect_id)
 	# Si cambió el efecto del nivel, retoma con el nuevo sin reactivar uno ya pagado.
 	if active_salinity_effect == null and saved_effect_id != "" and selected_level != null:
@@ -399,11 +402,22 @@ func _raise_salinity(points: float) -> void:
 	if salinity > MONKEY_SALINITY_THRESHOLD:
 		monkey_cooldown = false
 	salinity_changed.emit(salinity)
-	if active_salinity_effect == null and salinity >= selected_level.salinity_threshold \
-	and not selected_level.salinity_effects.is_empty():
-		active_salinity_effect = selected_level.salinity_effects.pick_random()
-		if active_salinity_effect != null:
-			salinity_effect_changed.emit(active_salinity_effect)
+	_activate_salinity_effect_if_ready()
+
+
+## Una reparación temporal solo inhibe el apagón; el umbral se vuelve a
+## evaluar al terminar la luz recuperada.
+func _activate_salinity_effect_if_ready() -> void:
+	if active_salinity_effect != null or selected_level == null or not selected_level.salinity_enabled \
+	or salinity < selected_level.salinity_threshold:
+		return
+	var candidates := selected_level.salinity_effects.filter(
+		func(effect: LevelEffect) -> bool:
+			return effect != null and (effect.effect_id != "blackout" or _power_restore_remaining <= 0.0)
+	)
+	if not candidates.is_empty():
+		active_salinity_effect = candidates.pick_random()
+		salinity_effect_changed.emit(active_salinity_effect)
 
 
 ## Cobra al mono solo si está pidiendo y hay saldo. Cada 10 puntos de saladez
@@ -476,6 +490,7 @@ func start_day(deferred: bool = false) -> void:
 	monkey_cooldown = false
 	_monkey_paid_this_day = false
 	active_salinity_effect = null
+	_power_restore_remaining = 0.0
 	salinity_changed.emit(salinity)
 	salinity_effect_changed.emit(null)
 	if selected_level != null:
@@ -504,11 +519,16 @@ func stop_day() -> void:
 
 ## Cierra el minijuego; solo la victoria llena la paciencia de cada cliente
 ## que aún espera, y luego publica el resultado.
-func finish_minigame(won: bool) -> void:
+func finish_minigame(won: bool, repaired_power: bool = false) -> void:
 	if not minigame_active:
 		return
 	minigame_active = false
 	if won:
+		if repaired_power and selected_level != null and selected_level.minigame_power_restore_seconds > 0.0 \
+		and active_salinity_effect != null and active_salinity_effect.effect_id == "blackout":
+			_power_restore_remaining = selected_level.minigame_power_restore_seconds
+			active_salinity_effect = null
+			salinity_effect_changed.emit(null)
 		var front := get_station(Side.FRONT)
 		var spawner: CustomerSpawner = null
 		if front != null:
@@ -519,12 +539,12 @@ func finish_minigame(won: bool) -> void:
 					customer.restore_patience_fraction(1.0)
 	minigame_finished.emit(won)
 
-## Sortea al finalizar una entrega correcta, solo desde el umbral alto de saladez.
+## Sortea al finalizar una entrega correcta; si hay saladez, exige el umbral.
 ## Conserva la probabilidad base y los aumentos por saladez.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active or selected_level == null \
-	or not selected_level.salinity_enabled \
-	or salinity < selected_level.salinity_threshold:
+	or selected_level.minigame_scenes.is_empty() \
+	or (selected_level.salinity_enabled and salinity < selected_level.salinity_threshold):
 		return
 	var base_chance := selected_level.minigame_chance
 	var step_chance := selected_level.minigame_chance_per_salinity_step
@@ -619,6 +639,10 @@ func _process(delta: float) -> void:
 	if not day_running:
 		return
 	_day_elapsed += delta
+	if _power_restore_remaining > 0.0:
+		_power_restore_remaining = maxf(_power_restore_remaining - delta, 0.0)
+		if _power_restore_remaining == 0.0:
+			_activate_salinity_effect_if_ready()
 	_autosave_elapsed += delta
 	if _autosave_elapsed >= 5.0:
 		_autosave_elapsed = 0.0

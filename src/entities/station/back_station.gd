@@ -2,6 +2,8 @@ class_name BackStation extends Station
 
 ## Milo puede volver a atender cuando termina el cooldown compartido.
 signal refill_finished
+## Informa el total de vasos listos en mesa tras servir uno.
+signal juice_served(count_on_table: int)
 
 @onready var jugo_spawn: Node2D = $JugoSpawn
 @onready var jugo_slots: Array[Marker2D] = [
@@ -13,6 +15,7 @@ signal refill_finished
 const PASOS_POR_JUGO: int = 50
 const MAX_JUGOS: int = 3
 const MAX_JUGOS_EN_MESA: int = 4
+const JUICE_TUTORIAL_COUNT: int = 3
 const REFILL_COOLDOWN_SECONDS: float = 5.0
 const JUGO_SCENE := preload("res://src/entities/item/base_item.tscn")
 @onready var jugo_data : ItemData = preload("res://resources/items/jugo_naranja.tres")
@@ -25,6 +28,8 @@ var _refill_seconds_left: float = 0.0
 var _jugos_en_mesa: Dictionary = {}
 ## En el primer nivel solo se permite reponer ingredientes de cocina.
 var juice_enabled: bool = true
+## Durante la guía, el primer despacho debe hacerse con tres vasos juntos.
+var juice_tutorial_active: bool = false
 
 
 func _enter_tree() -> void:
@@ -66,7 +71,7 @@ func try_start_refill() -> bool:
 
 ## Indica si ya terminó el cooldown compartido del menú de recarga.
 func can_refill() -> bool:
-	return _refill_seconds_left <= 0.0
+	return not juice_tutorial_active and _refill_seconds_left <= 0.0
 
 ## Repone las tres cargas y habilita de nuevo el exprimidor. También descarta
 ## cualquier progreso parcial de una fruta anterior a la recarga.
@@ -115,6 +120,7 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		print("JUGO LISTO")
 		var sprite_index: int = MAX_JUGOS - jugos_producidos
 		print("Jugos restantes en la jarra: %d" % (sprite_index))
+		juice_served.emit(_jugos_en_mesa.size())
 
 
 ## Despacha los vasos en el orden de los espacios, sin incluir el vaso vacío.
@@ -124,6 +130,8 @@ func _ready_juices() -> Array[BaseItem]:
 		var juice := _jugos_en_mesa.get(index) as BaseItem
 		if is_instance_valid(juice) and not juice.is_queued_for_deletion():
 			items.append(juice)
+	if juice_tutorial_active and items.size() < JUICE_TUTORIAL_COUNT:
+		items.clear()
 	return items
 
 

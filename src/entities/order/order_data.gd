@@ -25,23 +25,30 @@ func key() -> String:
 	return key_of_contents(contents)
 
 
-## Devuelve true si el ItemData entregado corresponde a este pedido.
-## Los platos armados usan recipe_key; los cuatro productos individuales
-## configurados también pueden servirse solos cuando no hay extras.
+## Devuelve true cuando un solo envío completa el pedido.
 func matches(item: ItemData) -> bool:
+	var delivered := matching_delivery(item)
+	return not delivered.is_empty() and delivered.size() == key().split(",", false).size()
+
+
+## Valida el envío entero contra lo pendiente. Un combo con un agregado
+## equivocado o repetido se rechaza completo, sin consumir parte del pedido.
+func matching_delivery(item: ItemData, received: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	if item == null:
-		return false
-	if item.recipe_key != "":
-		if item.recipe_key != key():
-			return false
-		# Compara cantidades por tipo: yuca+yuca+pescado equivale a
-		# pescado+yuca+yuca, incluso después de combinar el plato.
-		if not item.preparation_ingredients.is_empty():
-			return same_prepared_ingredients(item.preparation_ingredients, prepared_ingredients)
-		return item.preparation_key == prepared_key()
-	return base != null and extras.is_empty() \
-		and base.item_id in ["chifle", "jugo_naranja", "maiz_tostado", "limon"] \
-		and item.item_id == base.item_id
+		return PackedStringArray()
+	var pending := key().split(",", false)
+	var delivery_key := item.recipe_key if item.recipe_key != "" else _id_for(item)
+	var delivered := delivery_key.split(",", false)
+	for id in delivered:
+		if id not in pending or id in received:
+			return PackedStringArray()
+		pending.remove_at(pending.find(id))
+	if "encebollado" in delivered:
+		var correct_preparation := same_prepared_ingredients(item.preparation_ingredients, prepared_ingredients) \
+			if not item.preparation_ingredients.is_empty() else item.preparation_key == prepared_key()
+		if not correct_preparation:
+			return PackedStringArray()
+	return delivered
 
 
 ## Identidad del relleno, con repeticiones conservadas y orden irrelevante.

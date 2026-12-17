@@ -6,12 +6,14 @@ PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
 PAUSE_TUTORIAL,Tutorial,Tutorial,Tutorial
 LEVEL_RESTART,Reiniciar nivel,Restart level,Reiniciar fase
 TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
-TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda.","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left.","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda."
+TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda. (Puedes usar A o D para moverte entre estaciones.)","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left. (You can use A or D to move between stations.)","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda. (Você pode usar A ou D para se mover entre as estações.)"
 TUTORIAL_DIALOGUE_PREP,"Escoge una yuca, una cebolla y un pescado. ¡Uno de cada uno!","Select one cassava, one onion and one fish. One of each!","Escolha uma mandioca, uma cebola e um peixe. Um de cada!"
 TUTORIAL_DIALOGUE_REFILL,"¡Bacán! Cuando necesites repostar, encuéntrame en la estación de la derecha.","Nice! When you need to restock, find me at the station on the right.","Legal! Quando precisar reabastecer, me procure na estação da direita."
 TUTORIAL_DIALOGUE_DELIVER,"¡Chévere! Ahora solo entrégamelo y estamos listos, mi ñaño.","Great! Now just hand it over and we're all set, buddy.","Boa! Agora é só me entregar e estamos prontos, meu irmão."
 TUTORIAL_DIALOGUE_READY,¡Estoy listo!,I'm ready!,Estou pronto!
-LEVEL_TWO_DIALOGUE_JUICE,"Ñaño, ya conseguí una jarrita para los jugos :3 ¡Pilas!","Bro, I got us a little pitcher for the juice :3 Stay sharp!","Mano, já consegui uma jarrinha para os sucos :3 Fica esperto!"
+LEVEL_TWO_DIALOGUE_JUICE,"Ñaño, ya conseguí una jarrita para los jugos. Vamos a la estación de la derecha.","Bro, I got us a little pitcher for the juice. Let's go to the station on the right.","Mano, já consegui uma jarrinha para os sucos. Vamos para a estação da direita."
+TUTORIAL_GUIDE_SERVE_JUICES,Arrastra el vaso hasta la jarra y mantenlo ahí hasta que se llene. Sirve tres jugos.,Drag the cup to the pitcher and hold it there until it fills. Serve three juices.,Arraste o copo até a jarra e segure até encher. Sirva três sucos.
+TUTORIAL_GUIDE_JUICE_BELL,"¡Listo! Haz clic en la campana para enviar los tres jugos a la estación de entrega.","All set! Click the bell to send all three juices to the serving station.","Pronto! Clique no sino para enviar os três sucos à estação de entrega."
 LEVEL_TWO_DIALOGUE_SALINITY,"¡Oh! Y parece que va a llover. Eso hará que los clientes se impacienten más rápido :(","Oh! And it looks like it's going to rain. That'll make customers lose patience faster :(","Ah! E parece que vai chover. Isso vai fazer os clientes perderem a paciência mais rápido :("
 LEVEL_THREE_DIALOGUE_INTRO,"¡Cheverísimo, ñaño! ¡Sigamos así! Aunque mi sentido arácnido me dice que hoy pasarán cosas raras... Tengo miedo. :S","Awesome, bro! Let's keep it up! Though my spider-sense tells me weird things are going to happen today... I'm scared. :S","Show, mano! Vamos continuar assim! Mas meu sentido aranha diz que coisas estranhas vão acontecer hoje... Estou com medo. :S"
 LEVEL_THREE_DIALOGUE_TOPPINGS,"¡Mi ñaño, ya tenemos toppings! ¡A los clientes les encantarán! :D","Bro, we've got toppings now! The customers are going to love them! :D","Meu mano, agora temos acompanhamentos! Os clientes vão adorar! :D"
@@ -72,8 +74,8 @@ HUD_SALINITY_EFFECT,Efecto: {effect},Effect: {effect},Efeito: {effect}
 MENU_SKIP,Omitir,Skip,Pular
 MENU_REFILL,Reabastecer,Refill,Reabastecer
 MENU_PLAY,Jugar,Play,Jogar
-MENU_DIFFICULTY_EASY,Dificultad: Fácil,Difficulty: Easy,Dificuldade: Fácil
 MENU_DIFFICULTY_NORMAL,Dificultad: Normal,Difficulty: Normal,Dificuldade: Normal
+MENU_DIFFICULTY_HARD,Dificultad: Difícil,Difficulty: Hard,Dificuldade: Difícil
 MENU_CONTINUE,Continuar,Continue,Continuar
 MENU_GALLERY,Galería,Gallery,Galeria
 GALLERY_TITLE,Galería de fotos,Photo gallery,Galeria de fotos

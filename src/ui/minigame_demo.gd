@@ -7,6 +7,8 @@ signal finished(won: bool)
 
 ## Tiempo real disponible para completar cada escena; corre con el juego pausado.
 @export_range(1.0, 60.0, 1.0) var time_limit_seconds: float = 5.0
+## Main asigna la configuración antes de que la escena entre al árbol.
+var level_config: LevelConfig
 
 var _completed: bool = false
 @onready var _timer: Timer = $TimeLimit

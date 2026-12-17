@@ -28,8 +28,18 @@
 [ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="25"]
 [ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
 
+[ext_resource type="PackedScene" path="res://src/ui/Minigame1.tscn" id="minigame_0"]
+[ext_resource type="PackedScene" path="res://src/ui/Minigame2.tscn" id="minigame_1"]
+[ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="minigame_2"]
+[ext_resource type="PackedScene" path="res://src/ui/MinigameCables.tscn" id="minigame_3"]
+
 [resource]
 script = ExtResource("1")
+minigame_scenes = Array[PackedScene]([ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2"), ExtResource("minigame_3")])
+minigame_coin_count = 8
+minigame_fly_variants = 2
+minigame_middle_fuse_on = true
+minigame_power_restore_seconds = 30.0
 level_id = "level_4"
 title_key = "LEVEL_4_NAME"
 money_goal = 34
