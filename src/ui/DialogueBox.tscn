@@ -43,6 +43,16 @@ mouse_filter = 2
 texture = SubResource("MiloPanel")
 expand_mode = 1
 
+[node name="PlainBackground" type="ColorRect" parent="Screen/Panel"]
+visible = false
+layout_mode = 1
+anchor_left = 0.09
+anchor_top = 0.45
+anchor_right = 0.91
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="Text" type="VBoxContainer" parent="Screen/Panel"]
 layout_mode = 1
 anchor_left = 0.27
