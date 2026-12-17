@@ -24,6 +24,7 @@ const HP_WARNING_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/sprites/ui/luxxo_bravo_2.png"),
 	preload("res://assets/sprites/ui/luxxo_bravo_3.png"),
 ]
+const HP_WARNING_ENTRY_DURATION := 0.35
 
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
@@ -33,7 +34,8 @@ const HP_WARNING_TEXTURES: Array[Texture2D] = [
 @onready var salinity_effect: Label = %SalinityEffect
 @onready var patience_bar: ProgressBar = %PatienceBar
 @onready var _hp_warning_layer: CanvasLayer = $HpWarningLayer
-@onready var _hp_warning: TextureRect = $HpWarningLayer/HpWarning
+@onready var _hp_warning: TextureRect = $HpWarningLayer/HpWarningAnchor/HpWarning
+@onready var _hp_warning_echoes: Node2D = $HpWarningLayer/HpWarningAnchor/Echoes
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var objective_banner: PanelContainer = $ObjectiveBanner
@@ -54,6 +56,8 @@ var _game_manager: Node = null
 
 
 func _ready() -> void:
+	timer_label.minimum_size_changed.connect(_fit_stats_background)
+	$PatiencePanel/Title.minimum_size_changed.connect(_fit_stats_background)
 	# La capa del aviso es independiente y debe ocultarse junto con el HUD.
 	visibility_changed.connect(_sync_hp_warning_layer)
 	_sync_hp_warning_layer()
@@ -110,6 +114,17 @@ func _update_goal() -> void:
 		# Colorea solo el saldo, incluido su símbolo de moneda.
 		var template := tr("LEVEL_GOAL_PROGRESS").replace("${earned}", "[color=%s]${earned}[/color]" % amount_color)
 		goal_label.text = template.format({"earned": earned, "goal": level.money_goal})
+	_fit_stats_background()
+
+
+## El fondo sigue el texto visible más largo, con 12 px de margen por lado.
+func _fit_stats_background() -> void:
+	var content_width := maxf(timer_label.get_minimum_size().x, $PatiencePanel/Title.get_minimum_size().x)
+	if goal_label.visible:
+		var font := goal_label.get_theme_font("normal_font")
+		var font_size := goal_label.get_theme_font_size("normal_font_size")
+		content_width = maxf(content_width, font.get_string_size(goal_label.get_parsed_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	$PatiencePanel/StatsBackground.offset_right = ceilf(content_width) + 12.0
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.
@@ -131,14 +146,24 @@ func _on_sanity_changed(damage: int) -> void:
 	patience_bar.max_value = maxi(limit, 1)
 	patience_bar.value = hp
 	if _hp_warning_trigger_hp > 0 and (hp == 0 or hp > _hp_warning_trigger_hp):
-		_hp_warning_trigger_hp = 0
-		if _hp_warning_tween != null and _hp_warning_tween.is_valid():
-			_hp_warning_tween.kill()
-		_hp_warning.hide()
+		_clear_hp_warning()
 
 
 func _sync_hp_warning_layer() -> void:
 	_hp_warning_layer.visible = visible
+	if not visible:
+		_clear_hp_warning()
+
+
+## Un aviso nuevo, una curación o un cambio de pantalla cancela el efecto anterior.
+func _clear_hp_warning() -> void:
+	_hp_warning_trigger_hp = 0
+	if _hp_warning_tween != null and _hp_warning_tween.is_valid():
+		_hp_warning_tween.kill()
+	_hp_warning.hide()
+	for echo in _hp_warning_echoes.get_children():
+		echo.hide()
+		echo.queue_free()
 
 
 ## Los tres avisos solo reaccionan a errores que dejan el HP en un umbral.
@@ -150,24 +175,46 @@ func _show_hp_warning_for_mistake(hp: int) -> void:
 		3: stage = 3
 	if stage == 0:
 		return
+	_clear_hp_warning()
 	_hp_warning_trigger_hp = hp
-	if _hp_warning_tween != null and _hp_warning_tween.is_valid():
-		_hp_warning_tween.kill()
 	_hp_warning.texture = HP_WARNING_TEXTURES[stage - 1]
-	var material := _hp_warning.material as ShaderMaterial
-	material.set_shader_parameter("reveal", 0.0)
+	_hp_warning.scale = Vector2.ONE * 2.0
+	_hp_warning.modulate.a = 0.0
 	_hp_warning.show()
 	# Las variantes largas ya incluyen su pitch para ajustar la duración por separado.
 	match stage:
 		1: AudioManager.play_sound(AudioManager.SFX.ANGRY_WOMAN, -1.0, 0.75)
 		2: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_2)
 		3: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_3)
-	_hp_warning_tween = create_tween()
-	_hp_warning_tween.tween_property(material, "shader_parameter/reveal", 1.0, 0.45)
-	# Mantén el aviso completo tres segundos antes de invertir el barrido.
+	_hp_warning_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# El zoom usa el pivote sobre Lucho para simular profundidad en el mismo sitio.
+	_hp_warning_tween.tween_property(_hp_warning, "scale", Vector2.ONE, HP_WARNING_ENTRY_DURATION)
+	_hp_warning_tween.parallel().tween_property(_hp_warning, "modulate:a", 1.0, HP_WARNING_ENTRY_DURATION)
+	_hp_warning_tween.tween_callback(_burst_hp_warning)
 	_hp_warning_tween.tween_interval(3.0)
-	_hp_warning_tween.tween_property(material, "shader_parameter/reveal", 0.0, 0.45)
+	_hp_warning_tween.tween_property(_hp_warning, "modulate:a", 0.0, 0.3)
 	_hp_warning_tween.tween_callback(_hp_warning.hide)
+
+
+## Reutiliza el arte completo del aviso activo en tres ecos sin texto añadido.
+func _burst_hp_warning() -> void:
+	for index in range(3):
+		var echo := Sprite2D.new()
+		echo.texture = _hp_warning.texture
+		echo.centered = false
+		var base_scale := _hp_warning.size.x / echo.texture.get_width()
+		# El mismo pivote mantiene toda la expansión dentro del límite de 1.30.
+		echo.position = _hp_warning.position + _hp_warning.pivot_offset
+		echo.offset = -_hp_warning.pivot_offset / base_scale
+		echo.scale = Vector2.ONE * base_scale
+		echo.modulate.a = 0.4
+		_hp_warning_echoes.add_child(echo)
+		var duration := 0.18 + index * 0.04
+		var expansion := 1.18 + index * 0.06
+		var tween := echo.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(echo, "scale", Vector2.ONE * base_scale * expansion, duration)
+		tween.tween_property(echo, "modulate:a", 0.0, duration)
+		tween.chain().tween_callback(echo.queue_free)
 
 
 ## Muestra el nombre del efecto elegido al llegar al umbral.
@@ -273,11 +320,13 @@ func _refresh_info() -> void:
 func _build_precios(balance: RunBalance) -> void:
 	if balance.platos_catalogo.is_empty():
 		return
+	var level := _game_manager.get("selected_level") as LevelConfig
 	_add_section(tr("HUD_PRICE_SECTION"))
 	for item in balance.platos_catalogo:
 		if item == null:
 			continue
-		_add_row(tr("HUD_PRICE_ROW").format({"item": _nombre(item), "price": item.price}))
+		var price := level.get_item_price(item) if level != null else item.price
+		_add_row(tr("HUD_PRICE_ROW").format({"item": _nombre(item), "price": price}))
 
 
 ## Sección 2 (corte/desmenuce): unidades restantes de crudos y su cupo diario.

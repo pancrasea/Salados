@@ -327,7 +327,10 @@ func reward_for_order() -> int:
 		return 0
 	if order == null:
 		return customer_data.reward
-	return maxi(order.price(), 0)
+	var game_manager := get_node_or_null("/root/GameManager")
+	var level := game_manager.get("selected_level") as LevelConfig if game_manager != null else null
+	var base_price := level.get_item_price(order.base) if level != null and order.base != null else -1
+	return maxi(order.price(base_price), 0)
 
 
 ## Accepts an item while this customer is still waiting; selection is NOT

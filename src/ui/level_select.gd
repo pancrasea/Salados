@@ -1,66 +1,107 @@
-extends Control
+﻿extends Control
 
 const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
+const LevelCircle = preload("res://src/ui/level_circle.gd")
+const MAX_CUSTOMER_PORTRAITS := 3
 
-## Construye las tarjetas desde LevelCatalog; no conoce niveles concretos.
+@onready var modal: Control = $LevelDetails
+@onready var modal_center: CenterContainer = $LevelDetails/Center
+@onready var level_title: Label = $LevelDetails/Center/Panel/Margin/Content/Title
+@onready var customers_row: HBoxContainer = $LevelDetails/Center/Panel/Margin/Content/CustomersFrame/Margin/Customers
+@onready var duration_label: Label = $LevelDetails/Center/Panel/Margin/Content/Duration
+@onready var goal_label: Label = $LevelDetails/Center/Panel/Margin/Content/Goal
+@onready var play_button: Button = $LevelDetails/Center/Panel/Margin/Content/Play
+
+var _selected_level: LevelConfig
+var _modal_tween: Tween
+
+
 func _ready() -> void:
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(820, 0)
-	column.add_theme_constant_override("separation", 22)
-	center.add_child(column)
-
-	var title := Label.new()
-	title.text = tr("LEVEL_SELECT_TITLE")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
-	column.add_child(title)
-
-	var bank := Label.new()
-	bank.text = tr("LEVEL_BANK").format({"amount": GameManager.bank_money})
-	bank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bank.add_theme_font_size_override("font_size", 26)
-	column.add_child(bank)
-
-	for level in GameManager.get_levels():
-		if level == null:
+	$Heading/Title.text = tr("LEVEL_SELECT_TITLE")
+	$Heading/Bank.text = tr("LEVEL_BANK").format({"amount": GameManager.bank_money})
+	var levels := GameManager.get_levels()
+	# Los círculos son nodos editables; sus posiciones se conservan en la escena.
+	for index in $Circles.get_child_count():
+		var circle := $Circles.get_child(index) as LevelCircle
+		circle.visible = index < levels.size()
+		if not circle.visible:
 			continue
-		var button := Button.new()
-		var unlocked := GameManager.is_level_unlocked(level)
-		var status := tr("LEVEL_AVAILABLE") if unlocked else tr("LEVEL_LOCKED")
-		# Partidas anteriores al sistema de estrellas conservan una victoria visible.
-		var completed := bool(GameManager.completed_levels.get(level.level_id, false))
-		var stars_int := clampi(int(GameManager.best_stars.get(level.level_id, 1 if completed else 0)), 0, 3)
-		var stars_str := ""
-		if completed:
-			stars_str = "\n" + "★".repeat(stars_int) + "☆".repeat(3 - stars_int)
+		var level: LevelConfig = levels[index]
+		circle.set_unlocked(GameManager.is_level_unlocked(level))
+		circle.pressed.connect(_open_level_details.bind(level))
+	BUTTON_STYLE.apply($Back)
+	$Back.pressed.connect(GameManager.go_to_menu)
+	BUTTON_STYLE.apply(play_button)
+	play_button.pressed.connect(_on_play_pressed)
+	$LevelDetails/Dim.gui_input.connect(_on_overlay_input)
 
-		button.text = tr("LEVEL_CARD").format({
-			"name": tr(level.title_key), "goal": level.money_goal,
-			"seconds": int(level.balance.day_duration) if level.balance != null else 120,
-			"status": status,
-		}) + stars_str
-		# El botón largo conserva los datos y estrellas de cada nivel.
-		BUTTON_STYLE.apply(button, true)
-		button.add_theme_font_size_override("font_size", 22)
-		button.disabled = not unlocked
-		button.pressed.connect(_choose_level.bind(level))
-		column.add_child(button)
 
-	var back := Button.new()
-	back.text = tr("LEVEL_BACK")
-	BUTTON_STYLE.apply(back)
-	back.add_theme_font_size_override("font_size", 26)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(GameManager.go_to_menu)
-	column.add_child(back)
+## Los niveles bloqueados permiten ver la ficha; Jugar respeta el desbloqueo.
+func _open_level_details(level: LevelConfig) -> void:
+	_selected_level = level
+	level_title.text = tr(level.title_key)
+	var completed := bool(GameManager.completed_levels.get(level.level_id, false))
+	var stars := clampi(int(GameManager.best_stars.get(level.level_id, 1 if completed else 0)), 0, 3)
+	var rating: Label = $LevelDetails/Center/Panel/Margin/Content/Rating
+	rating.text = "★".repeat(stars) + "☆".repeat(3 - stars)
+	rating.visible = completed
+	var seconds := roundi(level.balance.day_duration) if level.balance != null else 120
+	duration_label.text = tr("LEVEL_DETAIL_TIME").format({"time": "%d:%02d" % [seconds / 60, seconds % 60]})
+	goal_label.text = tr("LEVEL_DETAIL_GOAL").format({"amount": level.money_goal})
+	var unlocked := GameManager.is_level_unlocked(level)
+	play_button.disabled = not unlocked
+	play_button.text = tr("MENU_PLAY" if unlocked else "LEVEL_LOCKED")
+	for child in customers_row.get_children():
+		customers_row.remove_child(child)
+		child.queue_free()
+	var customers: Array[CustomerData] = level.customer_pool.duplicate()
+	# Prioriza al cliente inicial dentro de los tres retratos disponibles.
+	if level.first_customer != null:
+		customers.erase(level.first_customer)
+		customers.push_front(level.first_customer)
+	for customer in customers:
+		if customer == null or customer.texture == null:
+			continue
+		var portrait := TextureRect.new()
+		portrait.texture = customer.texture
+		portrait.custom_minimum_size = Vector2(120, 170)
+		portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		customers_row.add_child(portrait)
+		if customers_row.get_child_count() == MAX_CUSTOMER_PORTRAITS:
+			break
+	modal.show()
+	_animate_details(0.0, false)
+
+
+func _on_overlay_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_animate_details(get_viewport_rect().size.y, true)
+		get_viewport().set_input_as_handled()
+
+
+## Anima el contenedor para que el panel conserve su centrado y tamaño de contenido.
+func _animate_details(target_y: float, closing: bool) -> void:
+	if _modal_tween != null and _modal_tween.is_valid():
+		_modal_tween.kill()
+	if not closing:
+		modal_center.position.y = get_viewport_rect().size.y
+	_modal_tween = create_tween()
+	_modal_tween.tween_property(modal_center, "position:y", target_y, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN if closing else Tween.EASE_OUT)
+	if closing:
+		_modal_tween.tween_callback(modal.hide)
+
+
+func _on_play_pressed() -> void:
+	_choose_level(_selected_level)
 
 
 ## Selecciona primero los datos; Main realiza la transición negra.
 func _choose_level(level: LevelConfig) -> void:
-	if not GameManager.is_level_unlocked(level):
+	if level == null or not GameManager.is_level_unlocked(level):
 		return
+	play_button.disabled = true
 	GameManager.select_level(level, true)
 	GameManager.go_to_game()

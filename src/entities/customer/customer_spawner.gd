@@ -84,6 +84,9 @@ func _spawn_early() -> void:
 
 ## Al vaciarse la fila, espera como máximo dos segundos por el siguiente.
 func _schedule_empty_spawn() -> void:
+	# Al desmontar la estación, el cliente puede salir después que el timer.
+	if not is_instance_valid(_empty_timer) or not _empty_timer.is_inside_tree():
+		return
 	if _spawning_started and active_customers.is_empty() and _empty_timer.is_stopped():
 		_empty_timer.start()
 

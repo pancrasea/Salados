@@ -7,6 +7,8 @@ class_name LevelConfig extends Resource
 @export var level_id: String = ""
 @export var title_key: String = ""
 @export var money_goal: int = 50
+## Precio base del encebollado en este nivel. -1 usa el precio del recurso.
+@export_range(-1, 100000, 1) var encebollado_price: int = -1
 ## Errores que agotan el HP y terminan el nivel como derrota.
 @export_range(0, 100, 1) var max_mistakes: int = 10
 ## Probabilidad al salir cada cliente y aumento por cada 25 puntos de saladez.
@@ -76,3 +78,10 @@ class_name LevelConfig extends Resource
 @export var use_minimum_reward: bool = false
 ## Campo legado: los preparados internos ya no suman al precio de venta.
 @export_range(0.1, 10.0, 0.1) var ingredient_price_multiplier: float = 1.0
+
+
+## Conserva el precio del catálogo para los demás platos y agregados.
+func get_item_price(item: ItemData) -> int:
+	if item.item_id == "encebollado" and encebollado_price >= 0:
+		return encebollado_price
+	return item.price

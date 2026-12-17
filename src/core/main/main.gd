@@ -23,6 +23,9 @@ const MINIGAME_SCENES = [
 	preload("res://src/ui/Minigame1.tscn"),
 	preload("res://src/ui/Minigame2.tscn"),
 	preload("res://src/ui/Minigame3.tscn"),
+	preload("res://src/ui/MinigameHelado.tscn"),
+	preload("res://src/ui/MinigameLimpieza.tscn"),
+	preload("res://src/ui/MinigameCables.tscn"),
 ]
 
 # Escenas de las 4 estaciones
@@ -32,6 +35,8 @@ const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStati
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
+var _level_story: CanvasLayer
+const LEVEL_STORY = preload("res://src/ui/level_one_story.gd")
 var _menu_scale_aspect: Window.ContentScaleAspect
 var _minigame_modal: MinigameDemo = null
 var _minigame_intro: MinigameIntro = null
@@ -94,14 +99,25 @@ func start_game() -> void:
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain.mouse_filter = Control.MOUSE_FILTER_STOP
 	transition.add_child(curtain)
-	var fade_in := create_tween()
+	# Al reiniciar desde pausa o derrota, el intento anterior queda congelado.
+	var fade_in := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(curtain, "color:a", 1.0, 0.25)
 	await fade_in.finished
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
-		child.queue_free()
+		child.free()
+
+	# La historia precede a las estaciones y al reloj. Continuar conserva el intento.
+	if level != null and level.level_id == "level_1" and not resuming:
+		get_tree().paused = true
+		mouse_interaction.hide()
+		_level_story = LEVEL_STORY.new()
+		add_child(_level_story)
+		await _level_story.finished
+		_level_story.queue_free()
+		_level_story = null
 
 	var stations: Dictionary = {}
 
@@ -160,6 +176,7 @@ func start_game() -> void:
 		hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
 		_level_ui.queue_free()
+	_level_ui = null
 	if level != null and level.ui_scene != null:
 		_level_ui = level.ui_scene.instantiate()
 		add_child(_level_ui)
@@ -462,7 +479,7 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal)
+	return is_instance_valid(_level_story) or is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal)
 
 
 func _on_tutorial_finished() -> void:
@@ -560,6 +577,7 @@ func _on_minigame_requested() -> void:
 func _open_minigame(scene: PackedScene) -> void:
 	if scene == null or is_instance_valid(_minigame_intro) or is_instance_valid(_minigame_modal):
 		return
+	GameEvents.close_refill_menu.emit()
 	GameManager.minigame_active = true
 	_pending_minigame_scene = scene
 	_music_paused_for_minigame = AudioManager.begin_minigame_music()
@@ -590,6 +608,18 @@ func _on_debug_flies_pressed() -> void:
 
 func _on_debug_fuses_pressed() -> void:
 	_open_debug_minigame(2)
+
+
+func _on_debug_ice_cream_pressed() -> void:
+	_open_debug_minigame(3)
+
+
+func _on_debug_cleaning_pressed() -> void:
+	_open_debug_minigame(4)
+
+
+func _on_debug_wires_pressed() -> void:
+	_open_debug_minigame(5)
 
 
 func _open_debug_minigame(index: int) -> void:

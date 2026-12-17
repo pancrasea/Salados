@@ -2,6 +2,12 @@ extends CanvasLayer
 
 ## Resume meta, HP, banco y estrellas de `last_settlement` con el juego pausado.
 const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
+const WIN_BACKGROUND = preload("res://assets/ganar_screen.png")
+const LOSE_BACKGROUND = preload("res://assets/loser_screen.png")
+const RESULT_DELAY: float = 2.0
+
+@onready var result_background: TextureRect = $Fondo/ResultBackground
+@onready var result_center: CenterContainer = $Fondo/Centro
 
 @onready var earned_label: Label = $Fondo/Centro/Panel/VBox/Resumen/GanadoHoy
 @onready var hp_excess_label: Label = $Fondo/Centro/Panel/VBox/Resumen/HpExcedente
@@ -15,6 +21,7 @@ const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 ]
 @onready var boton: Button = $Fondo/Centro/Panel/VBox/Actions/Boton
 @onready var next_level_button: Button = $Fondo/Centro/Panel/VBox/Actions/NextLevelButton
+@onready var restart_button: Button = $Fondo/Centro/Panel/VBox/Actions/RestartButton
 
 
 func _ready() -> void:
@@ -44,12 +51,34 @@ func _ready() -> void:
 		star_labels[index].add_theme_constant_override("outline_size", 4)
 	BUTTON_STYLE.apply(boton)
 	BUTTON_STYLE.apply(next_level_button)
+	BUTTON_STYLE.apply(restart_button)
 	boton.pressed.connect(_on_boton_pressed)
 	# Solo se ofrece avanzar cuando la victoria desbloqueó otro nivel.
 	if game_manager != null and bool(datos.get("won", false)):
 		var next_level: LevelConfig = game_manager.call("get_next_level") as LevelConfig
 		next_level_button.visible = next_level != null and bool(game_manager.call("is_level_unlocked", next_level))
+	else:
+		restart_button.visible = level != null and datos.has("won")
 	next_level_button.pressed.connect(_on_next_level_pressed)
+	restart_button.pressed.connect(_on_restart_pressed)
+	_show_result(bool(datos.get("won", false)))
+
+
+## El fondo aparece primero; el resumen sube desde debajo de la pantalla a los 2 s.
+func _show_result(won: bool) -> void:
+	result_background.texture = WIN_BACKGROUND if won else LOSE_BACKGROUND
+	var reveal_material := result_background.material as ShaderMaterial
+	var animation := create_tween()
+	animation.tween_property(reveal_material, "shader_parameter/reveal", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	animation.tween_interval(RESULT_DELAY - 0.9)
+	animation.tween_callback(_show_result_panel)
+
+
+func _show_result_panel() -> void:
+	result_center.position.y = get_viewport().get_visible_rect().size.y
+	result_center.show()
+	var animation := create_tween()
+	animation.tween_property(result_center, "position:y", 0.0, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _on_boton_pressed() -> void:
@@ -62,6 +91,12 @@ func _on_boton_pressed() -> void:
 func _on_next_level_pressed() -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	queue_free()
-	get_tree().paused = false
 	if game_manager != null:
 		game_manager.call("go_to_next_level")
+
+
+func _on_restart_pressed() -> void:
+	var game_manager := get_node_or_null("/root/GameManager")
+	queue_free()
+	if game_manager != null:
+		game_manager.call("restart_level")

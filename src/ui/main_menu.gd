@@ -3,6 +3,7 @@ extends Control
 @onready var video: VideoStreamPlayer = $VideoStreamPlayer
 @onready var skip_btn: Button = $SkipBtn
 @onready var language_select: OptionButton = $LanguageSelect
+@onready var difficulty_select: OptionButton = $DifficultySelect
 @onready var continue_button: Button = %ContinueButton
 
 const LANGUAGE_CODES = ["es", "en", "pt_BR"]
@@ -15,6 +16,11 @@ func _ready() -> void:
 	language_select.add_item("Español")
 	language_select.add_item("English")
 	language_select.add_item("Português (BR)")
+	# El desplegable usa fuentes propias, independientes del botón.
+	var language_popup := language_select.get_popup()
+	language_popup.add_theme_font_size_override("font_size", language_popup.get_theme_font_size("font_size") * 2)
+	var difficulty_popup := difficulty_select.get_popup()
+	difficulty_popup.add_theme_font_size_override("font_size", language_popup.get_theme_font_size("font_size"))
 	var settings := ConfigFile.new()
 	var locale := "es"
 	if settings.load(LANGUAGE_SETTINGS_PATH) == OK:
@@ -24,10 +30,14 @@ func _ready() -> void:
 	TranslationServer.set_locale(locale)
 	language_select.select(LANGUAGE_CODES.find(locale))
 	language_select.item_selected.connect(_on_language_selected)
+	GameManager.easy_mode = bool(settings.get_value("gameplay", "easy_mode", false))
+	_refresh_difficulty_options()
+	difficulty_select.item_selected.connect(_on_difficulty_selected)
 	for button: Button in [%PlayButton, %ContinueButton, %GalleryButton, %ExitButton]:
 		BUTTON_STYLE.apply(button)
 	BUTTON_STYLE.apply_text_colors(skip_btn)
 	BUTTON_STYLE.apply_text_colors(language_select)
+	BUTTON_STYLE.apply_text_colors(difficulty_select)
 	# La portada es visual: conserva la música del menú y repite el video.
 	video.finished.connect(_on_portada_video_finished)
 	video.play()
@@ -40,9 +50,26 @@ func _on_language_selected(index: int) -> void:
 		return
 	var locale: String = LANGUAGE_CODES[index]
 	TranslationServer.set_locale(locale)
+	_refresh_difficulty_options()
 	var settings := ConfigFile.new()
 	settings.load(LANGUAGE_SETTINGS_PATH)
 	settings.set_value("language", "locale", locale)
+	settings.save(LANGUAGE_SETTINGS_PATH)
+
+
+## Actualiza los nombres traducidos y refleja la preferencia guardada.
+func _refresh_difficulty_options() -> void:
+	difficulty_select.clear()
+	difficulty_select.add_item(tr("MENU_DIFFICULTY_EASY"))
+	difficulty_select.add_item(tr("MENU_DIFFICULTY_NORMAL"))
+	difficulty_select.select(0 if GameManager.easy_mode else 1)
+
+
+func _on_difficulty_selected(index: int) -> void:
+	GameManager.easy_mode = index == 0
+	var settings := ConfigFile.new()
+	settings.load(LANGUAGE_SETTINGS_PATH)
+	settings.set_value("gameplay", "easy_mode", GameManager.easy_mode)
 	settings.save(LANGUAGE_SETTINGS_PATH)
 
 
