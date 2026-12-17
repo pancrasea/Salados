@@ -37,6 +37,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	GameEvents.exprimiendo_jugo.connect(_on_jugo_exprimiendo)
+	($ZonaDespacho/DispatchZone as DispatchZone).use_click_dispatch(_ready_juices)
 	jugo_progress.max_value = PASOS_POR_JUGO
 	jugo_progress.value = PASOS_POR_JUGO
 	exprimidor.actualizar_nivel(MAX_JUGOS - jugos_producidos)
@@ -100,6 +101,7 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		var slot_index := _primer_slot_libre()
 		var jugo := JUGO_SCENE.instantiate() as BaseItem
 		jugo.data = jugo_data
+		jugo.drag_enabled = false
 		# Iguala la altura del vaso vacío con una escala uniforme para conservar la silueta.
 		var empty_sprite := item.sprite_2d
 		var empty_height := empty_sprite.texture.get_height() * absf(empty_sprite.scale.y * item.scale.y)
@@ -122,7 +124,17 @@ func _on_jugo_exprimiendo(item: BaseItem) -> void:
 		print("Jugos restantes en la jarra: %d" % (sprite_index))
 
 
-## Los slots siguen ocupados mientras se arrastra un jugo: si vuelve, no se solapa.
+## Despacha los vasos en el orden de los espacios, sin incluir el vaso vacío.
+func _ready_juices() -> Array[BaseItem]:
+	var items: Array[BaseItem] = []
+	for index in jugo_slots.size():
+		var juice := _jugos_en_mesa.get(index) as BaseItem
+		if is_instance_valid(juice) and not juice.is_queued_for_deletion():
+			items.append(juice)
+	return items
+
+
+## Cada vaso terminado ocupa su espacio hasta que sale de la mesa.
 func _primer_slot_libre() -> int:
 	for index in mini(MAX_JUGOS_EN_MESA, jugo_slots.size()):
 		if not _jugos_en_mesa.has(index):

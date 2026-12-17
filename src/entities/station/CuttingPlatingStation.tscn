@@ -1,0 +1,271 @@
+[gd_scene format=3 uid="uid://tpjuovtvc6nx"]
+
+[ext_resource type="Script" uid="uid://djdott783drad" path="res://src/entities/station/cutting_plating_station.gd" id="1"]
+[ext_resource type="Script" uid="uid://brnct65djgr6r" path="res://src/entities/station/corte_desmenuce/corte_desmenuce.gd" id="2"]
+[ext_resource type="Script" uid="uid://cpdr06go35ch6" path="res://src/entities/station/preparation_station.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://c31pw5w5gtu4i" path="res://assets/sprites/ui/fondos/back_alley.jpg" id="4"]
+[ext_resource type="Texture2D" uid="uid://d0nn5c1e6nl3t" path="res://assets/sprites/estacion_corte.png" id="5"]
+[ext_resource type="Script" uid="uid://d32mm0dvlxby5" path="res://src/entities/item/food_spawner.gd" id="6"]
+[ext_resource type="Script" uid="uid://3lbagxejrkv8" path="res://src/entities/item/item_data.gd" id="7"]
+[ext_resource type="PackedScene" uid="uid://cprepj6on75a7" path="res://src/entities/item/base_item.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://colioqqg4bngg" path="res://src/entities/station/corte_desmenuce/components/zona_procesamiento.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://csouppot001" path="res://src/entities/station/soup_pot.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://cdispatch001" path="res://src/entities/station/dispatch_zone.tscn" id="11"]
+[ext_resource type="Texture2D" uid="uid://dwkpg1lema6g4" path="res://assets/sprites/items/assets_entrega.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://dp2nwpke6jh4v" path="res://assets/sprites/fish_box.png" id="box_fish"]
+[ext_resource type="Texture2D" uid="uid://cghxq6sstykco" path="res://assets/sprites/onion_box.png" id="box_onion"]
+[ext_resource type="Texture2D" uid="uid://2tivoioo26ld" path="res://assets/sprites/yuca_box.png" id="box_yuca"]
+[ext_resource type="Resource" uid="uid://d1wpe56ey86qb" path="res://resources/items/pescado_desmenuzado.tres" id="prep_fish"]
+[ext_resource type="Resource" uid="uid://borulpe255co3" path="res://resources/items/cebolla_cortada.tres" id="prep_onion"]
+[ext_resource type="Resource" uid="uid://brmnjx18mklq5" path="res://resources/items/yuca_desmenuzada.tres" id="prep_yuca"]
+[ext_resource type="Resource" uid="uid://bs6x8roxg4tob" path="res://resources/items/item_albacora.tres" id="raw_fish"]
+[ext_resource type="Resource" uid="uid://dp16ststomd85" path="res://resources/items/item_cebolla_colorada.tres" id="raw_onion"]
+[ext_resource type="Resource" uid="uid://ddhjmj1sdmjxl" path="res://resources/items/item_yuca.tres" id="raw_yuca"]
+[ext_resource type="Texture2D" uid="uid://dhu77btkphbxe" path="res://assets/sprites/tarrina_olla.png" id="tarrina_olla"]
+
+[sub_resource type="RectangleShape2D" id="CajaPescado"]
+resource_local_to_scene = true
+size = Vector2(299, 150)
+
+[sub_resource type="RectangleShape2D" id="CajaYuca"]
+resource_local_to_scene = true
+size = Vector2(318.5, 144.5)
+
+[sub_resource type="RectangleShape2D" id="CajaCebolla"]
+resource_local_to_scene = true
+size = Vector2(271, 134)
+
+[sub_resource type="RectangleShape2D" id="Tabla1"]
+resource_local_to_scene = true
+size = Vector2(736, 188)
+
+[sub_resource type="RectangleShape2D" id="PilaPescado"]
+resource_local_to_scene = true
+size = Vector2(202, 183)
+
+[sub_resource type="RectangleShape2D" id="PilaYuca"]
+resource_local_to_scene = true
+size = Vector2(202, 188)
+
+[sub_resource type="RectangleShape2D" id="PilaCebolla"]
+resource_local_to_scene = true
+size = Vector2(202, 190)
+
+[sub_resource type="RectangleShape2D" id="Caldo"]
+resource_local_to_scene = true
+size = Vector2(436, 190)
+
+[sub_resource type="RectangleShape2D" id="Ensamblaje"]
+resource_local_to_scene = true
+size = Vector2(218, 156)
+
+[sub_resource type="RectangleShape2D" id="PlatoListo"]
+resource_local_to_scene = true
+size = Vector2(172, 136)
+
+[sub_resource type="AtlasTexture" id="PlatoArte"]
+atlas = ExtResource("12")
+region = Rect2(1456, 529, 378, 309)
+
+[node name="CorteYEmplatado" type="Node2D" unique_id=1919689363]
+script = ExtResource("1")
+
+[node name="Fondo" type="TextureRect" parent="." unique_id=1409239726]
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ArteEstacion" type="Sprite2D" parent="." unique_id=1243436159]
+position = Vector2(115, 107)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("5")
+centered = false
+
+[node name="Corte" type="Node2D" parent="." unique_id=1199952538 node_paths=PackedStringArray("cutting_markers")]
+script = ExtResource("2")
+cutting_markers = [NodePath("DropArea/CollisionShape2D/PosicionesCorte/Centro1"), NodePath("DropArea/CollisionShape2D/PosicionesCorte/Centro2"), NodePath("DropArea/CollisionShape2D/PosicionesCorte/Centro3")]
+
+[node name="Cajas" type="Area2D" parent="Corte" unique_id=1540260050]
+position = Vector2(-33, 128)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+
+[node name="Pescado" type="CollisionShape2D" parent="Corte/Cajas" unique_id=682964694]
+position = Vector2(726.25256, 840.5425)
+shape = SubResource("CajaPescado")
+
+[node name="Yuca" type="CollisionShape2D" parent="Corte/Cajas" unique_id=1298310297]
+position = Vector2(1104.5027, 836.2925)
+shape = SubResource("CajaYuca")
+
+[node name="Cebolla" type="CollisionShape2D" parent="Corte/Cajas" unique_id=1455754254]
+position = Vector2(364.75244, 839.5425)
+shape = SubResource("CajaCebolla")
+
+[node name="Pescado" type="Sprite2D" parent="Corte" unique_id=351259162]
+position = Vector2(688.7525, 965.5425)
+scale = Vector2(0.35046163, 0.3728821)
+texture = ExtResource("box_fish")
+
+[node name="Yuca" type="Sprite2D" parent="Corte" unique_id=955966285]
+position = Vector2(1079.7524, 965.0425)
+scale = Vector2(0.4024772, 0.39164886)
+texture = ExtResource("box_yuca")
+
+[node name="Cebolla" type="Sprite2D" parent="Corte" unique_id=463114387]
+position = Vector2(329.25247, 967.5425)
+scale = Vector2(0.36736676, 0.3889679)
+texture = ExtResource("box_onion")
+
+[node name="MateriaPrima" type="Node2D" parent="Corte" unique_id=559408127 node_paths=PackedStringArray("slot_regions")]
+script = ExtResource("6")
+foods = Array[ExtResource("7")]([ExtResource("raw_fish"), ExtResource("raw_yuca"), ExtResource("raw_onion")])
+item_scene = ExtResource("8")
+show_name_labels = false
+stock_source = 2
+click_to_station = true
+slot_regions = [NodePath("../Cajas/Pescado"), NodePath("../Cajas/Yuca"), NodePath("../Cajas/Cebolla")]
+hide_spawned_icon = true
+
+[node name="DropArea" type="Area2D" parent="Corte" unique_id=1154387657]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Corte/DropArea" unique_id=282533745]
+position = Vector2(579, 763)
+shape = SubResource("Tabla1")
+
+[node name="PosicionesCorte" type="Node2D" parent="Corte/DropArea/CollisionShape2D" unique_id=230494633]
+
+[node name="Centro1" type="Marker2D" parent="Corte/DropArea/CollisionShape2D/PosicionesCorte" unique_id=1529779264]
+position = Vector2(-240, 0)
+
+[node name="Centro2" type="Marker2D" parent="Corte/DropArea/CollisionShape2D/PosicionesCorte" unique_id=1008379036]
+
+[node name="Centro3" type="Marker2D" parent="Corte/DropArea/CollisionShape2D/PosicionesCorte" unique_id=1564171783]
+position = Vector2(240, 0)
+
+[node name="ZonaCentral" parent="Corte" unique_id=1244647634 instance=ExtResource("9")]
+unique_name_in_owner = true
+visible = false
+tipo_aceptado = 2
+
+[node name="ProgresoPuntos" type="Label" parent="Corte" unique_id=1320543618]
+unique_name_in_owner = true
+offset_left = 252.0
+offset_top = 540.0
+offset_right = 920.0
+offset_bottom = 578.0
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+
+[node name="Mensaje" type="Label" parent="Corte" unique_id=2077474299]
+unique_name_in_owner = true
+visible = false
+
+[node name="ProgresoTotal" type="Label" parent="Corte" unique_id=1023574143]
+unique_name_in_owner = true
+visible = false
+
+[node name="Emplatado" type="Node2D" parent="." unique_id=549651604 node_paths=PackedStringArray("result_reference", "result_hitbox")]
+script = ExtResource("3")
+result_reference = NodePath("EncebolladoReferencia")
+result_hitbox = NodePath("PlatoListo/CollisionShape2D")
+
+[node name="PilasPreparados" type="Area2D" parent="Emplatado" unique_id=889792562]
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+
+[node name="Pescado" type="CollisionShape2D" parent="Emplatado/PilasPreparados" unique_id=1715921350]
+position = Vector2(395, 400.5)
+shape = SubResource("PilaPescado")
+
+[node name="Yuca" type="CollisionShape2D" parent="Emplatado/PilasPreparados" unique_id=1504081346]
+position = Vector2(660, 401)
+shape = SubResource("PilaYuca")
+
+[node name="Cebolla" type="CollisionShape2D" parent="Emplatado/PilasPreparados" unique_id=36608156]
+position = Vector2(918, 397)
+shape = SubResource("PilaCebolla")
+
+[node name="Ingredientes" type="Node2D" parent="Emplatado" unique_id=652825718 node_paths=PackedStringArray("slot_regions")]
+script = ExtResource("6")
+foods = Array[ExtResource("7")]([ExtResource("prep_fish"), ExtResource("prep_yuca"), ExtResource("prep_onion")])
+item_scene = ExtResource("8")
+show_name_labels = false
+item_visual_scale = 1.52
+slots_per_item = 4
+fixed_stack_grid = true
+stack_capacity_overrides = Dictionary[String, int]({
+"yuca_desmenuzada": 9
+})
+horizontal_groups = true
+stock_source = 1
+click_to_station = true
+slot_regions = [NodePath("../PilasPreparados/Pescado"), NodePath("../PilasPreparados/Yuca"), NodePath("../PilasPreparados/Cebolla")]
+
+[node name="Olla" parent="Emplatado" unique_id=41688345 node_paths=PackedStringArray("liquid_hitbox") instance=ExtResource("10")]
+position = Vector2(1199, 319)
+click_to_station = true
+liquid_hitbox = NodePath("../FuenteCaldo/CollisionShape2D")
+use_fixed_source_art = true
+
+[node name="Sprite2D" parent="Emplatado/Olla" index="0"]
+position = Vector2(90.99999, -13)
+scale = Vector2(0.25828126, 0.27462965)
+texture = ExtResource("tarrina_olla")
+
+[node name="FuenteCaldo" type="Area2D" parent="Emplatado" unique_id=1861041003]
+position = Vector2(1199, 319)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/FuenteCaldo" unique_id=1535424637]
+position = Vector2(97, -30)
+shape = SubResource("Caldo")
+
+[node name="AssemblyArea" type="Area2D" parent="Emplatado" unique_id=1609138792]
+position = Vector2(1409.49, 440.345)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/AssemblyArea" unique_id=43529474]
+shape = SubResource("Ensamblaje")
+
+[node name="PlatoListo" type="Area2D" parent="Emplatado" unique_id=1409582879]
+position = Vector2(1409.49, 440.345)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/PlatoListo" unique_id=608682129]
+shape = SubResource("PlatoListo")
+
+[node name="IngredientesEnMesa" type="Node2D" parent="Emplatado" unique_id=246961300]
+position = Vector2(1409.49, 440.345)
+scale = Vector2(0.56, 0.56)
+
+[node name="EncebolladoReferencia" type="Sprite2D" parent="Emplatado" unique_id=1450960359]
+position = Vector2(1409.49, 440.345)
+scale = Vector2(0.41, 0.41)
+texture = SubResource("PlatoArte")
+
+[node name="ClearButton" type="Button" parent="Emplatado" unique_id=467622589]
+offset_left = 1526.0
+offset_top = 438.0
+offset_right = 1706.0
+offset_bottom = 489.0
+theme_override_font_sizes/font_size = 27
+text = "PREP_CLEAR"
+
+[node name="ZonaDespacho" type="Node2D" parent="Emplatado" unique_id=607768083]
+position = Vector2(1124, 776)
+scale = Vector2(0.7, 0.7)
+
+[node name="DispatchZone" parent="Emplatado/ZonaDespacho" unique_id=1632457518 instance=ExtResource("11")]
+
+[editable path="Emplatado/Olla"]

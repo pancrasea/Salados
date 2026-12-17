@@ -38,17 +38,23 @@ var _click_tweens: Dictionary = {}
 @onready var puntos: Label = %ProgresoPuntos
 @onready var progreso: Label = %ProgresoTotal
 @onready var materia_prima_fuente: FoodSpawner = $MateriaPrima
+## Centros visuales de los tres crudos; el DropArea recibe todos los cortes.
+@export var cutting_markers: Array[Marker2D] = []
 
 const SIDE_LEFT: int = 1
 const SIDE_RIGHT: int = 2
 
 func _enter_tree() -> void:
 	# La fuente crea sus primeros ítems antes del _ready de la estación.
-	($MateriaPrima as FoodSpawner).food_spawned.connect(_fit_raw_pile_hitbox)
+	var source := $MateriaPrima as FoodSpawner
+	if source.slot_regions.is_empty():
+		source.food_spawned.connect(_fit_raw_pile_hitbox)
 
 
 func _ready() -> void:
 	zona_central.ingrediente_terminado.connect(_cuando_termina_ingrediente)
+	if not cutting_markers.is_empty():
+		zona_central.set_visual_slots(cutting_markers)
 	_refrescar_progreso()
 	_refrescar_puntos()
 	var game_manager := get_node_or_null("/root/GameManager")
@@ -208,10 +214,12 @@ func _input(event: InputEvent) -> void:
 func mouse_over_cutting_area() -> bool:
 	if not is_visible_in_tree() or not guided_can_cut:
 		return false
+	if drop_shape == null or drop_shape.disabled:
+		return false
 	var rectangulo := drop_shape.shape as RectangleShape2D
 	if rectangulo == null:
 		return false
-	var posicion_local := drop_shape.to_local(get_global_mouse_position())
+	var posicion_local := drop_shape.get_local_mouse_position()
 	return Rect2(-rectangulo.size / 2.0, rectangulo.size).has_point(posicion_local)
 
 ## BaseItem llama recibir_item al pulsar en la fuente o al soltar en DropArea.

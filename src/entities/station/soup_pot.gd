@@ -20,6 +20,10 @@ signal liquid_spawned(item: BaseItem)
 @export var spawn_on_ready: bool = true
 ## Permite servir el líquido con un clic cuando la olla vive en preparación.
 @export var click_to_station: bool = false
+## Área en la escena que fija dónde aparece y dónde recibe clics el caldo.
+@export var liquid_hitbox: CollisionShape2D
+## En modo clic, muestra solo el arte fijo de la fuente y resáltalo con el ítem.
+@export var use_fixed_source_art: bool = false
 
 var _item: BaseItem = null
 var _timer: Timer
@@ -46,7 +50,13 @@ func refill() -> void:
 	item.data = liquid_data
 	if click_to_station:
 		item.click_receiver = get_parent()
+	if liquid_hitbox != null:
+		item.position = to_local(liquid_hitbox.global_position)
 	add_child(item)
+	item.use_reference_hitbox(liquid_hitbox)
+	if use_fixed_source_art and click_to_station:
+		item.source_hover_sprite = $Sprite2D
+		item.sprite_2d.hide()
 	item.tree_exited.connect(_on_item_exited)
 	_item = item
 	liquid_spawned.emit(item)

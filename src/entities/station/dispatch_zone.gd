@@ -9,6 +9,7 @@ const DISPATCHABLE_IDS := ["encebollado", "jugo_naranja"]
 @export var hover_texture: Texture2D
 
 @onready var _area: Area2D = $Area2D
+@onready var _hitbox: CollisionShape2D = $Area2D/CollisionShape2D
 @onready var _bell: Sprite2D = $Campana
 @onready var _hint: Sprite2D = $Campana/HintOverlay
 @onready var _idle_frame: AtlasTexture = _bell.texture as AtlasTexture
@@ -25,10 +26,44 @@ const DISPATCHABLE_IDS := ["encebollado", "jugo_naranja"]
 ## Nombre del área receptora dentro de la estación destino.
 @export var receiver_name: String = "DraggableZone"
 
+var _click_source: Callable
+
+
+## En modo clic, la estación entrega la lista de productos listos al pulsar.
+func use_click_dispatch(source: Callable) -> void:
+	_click_source = source
+	_area.input_event.connect(_on_bell_input)
+
+
+func accepts_drop(data: ItemData) -> bool:
+	return not _click_source.is_valid() and data != null and data.is_final_product
+
+
+func _on_bell_input(viewport: Node, event: InputEvent, _shape_index: int) -> void:
+	if not is_visible_in_tree() or is_instance_valid(BaseItem.current_item_dragging):
+		return
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	var items: Array[BaseItem] = _click_source.call()
+	var sent := false
+	for item in items:
+		if dispatch(item, false):
+			sent = true
+	if sent:
+		AudioManager.play_sound(AudioManager.SFX.BELL)
+	(viewport as Viewport).set_input_as_handled()
+
 
 ## El arte cambia al pasar un plato válido; la silueta verde avisa mientras se
 ## arrastra, incluso antes de soltarlo sobre el collider.
 func _process(_delta: float) -> void:
+	if _click_source.is_valid():
+		var items: Array[BaseItem] = _click_source.call()
+		var active := is_visible_in_tree() and not items.is_empty() and _pointer_over_bell()
+		_bell.texture = hover_texture if active and hover_texture != null else _idle_frame
+		_hint.texture = _bell.texture
+		_hint.visible = active
+		return
 	var carried := BaseItem.current_item_dragging
 	var can_dispatch := is_instance_valid(carried) and carried.is_dragging \
 		and carried.data != null and carried.data.item_id in DISPATCHABLE_IDS
@@ -41,10 +76,19 @@ func _process(_delta: float) -> void:
 	_hint.texture = _bell.texture
 
 
+## Usa el mismo collider en ambas estaciones, con la escala de cada instancia.
+## Las áreas cercanas al plato no interrumpen el resaltado de la campana.
+func _pointer_over_bell() -> bool:
+	var rectangle := _hitbox.shape as RectangleShape2D
+	if rectangle == null or _hitbox.disabled:
+		return false
+	return Rect2(-rectangle.size * 0.5, rectangle.size).has_point(_hitbox.get_local_mouse_position())
+
+
 ## Intenta despachar `item`. Solo acepta platos terminados (is_final_product);
 ## devuelve true si el área pudo crear una copia arrastrable del producto.
-func dispatch(item: BaseItem) -> bool:
-	if item == null or item.data == null or not item.data.is_final_product:
+func dispatch(item: BaseItem, play_bell: bool = true) -> bool:
+	if not is_instance_valid(item) or item.is_queued_for_deletion() or item.data == null or not item.data.is_final_product:
 		return false
 	var receiver := _find_receiver()
 	if receiver == null:
@@ -52,7 +96,7 @@ func dispatch(item: BaseItem) -> bool:
 		return false
 	if not receiver.receive(item.data):
 		return false
-	if item.data.item_id in DISPATCHABLE_IDS:
+	if play_bell and item.data.item_id in DISPATCHABLE_IDS:
 		AudioManager.play_sound(AudioManager.SFX.BELL)
 	dispatched.emit(item.data)
 	item.queue_free()

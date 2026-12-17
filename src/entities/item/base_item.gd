@@ -9,6 +9,8 @@ class_name BaseItem extends Node2D
 @export var recipe: RecipeData
 
 var is_dragging: bool = false
+## Los productos recién hechos que esperan la campana se quedan en su mesa.
+var drag_enabled: bool = true
 var collected_ingredients: Array[ItemData] = []
 ## Productos de un combo que viajan juntos y definen su clave de entrega.
 var bundled_ingredients: Array[ItemData] = []
@@ -19,6 +21,8 @@ var _capture_global_release: bool = false
 ## Estación que recibe este ítem con un clic. Solo las fuentes configuradas
 ## lo asignan; los demás BaseItem conservan el arrastre habitual.
 var click_receiver: Node = null
+## Permite que una fuente con arte fijo dibuje el hover sobre su propio sprite.
+var source_hover_sprite: Sprite2D
 static var current_item_dragging: BaseItem = null
 ## La fuente de corte conserva su hover al consumir el ítem con un clic.
 var _accepted_cutting_click: bool = false
@@ -31,6 +35,7 @@ var _source_hover_outline: Sprite2D = null
 ## Solo estos iconos grandes se reducen; el Area2D mantiene su tamaño.
 const SMALL_ICON_SCALE: float = 0.2
 const SOURCE_HOVER_SHADER := preload("res://src/entities/item/cutting_hover_outline.gdshader")
+const FIXED_SOURCE_OUTLINE_SHADER := preload("res://src/entities/item/fixed_source_outline.gdshader")
 const SMALL_ICON_KEYS = [
 	"item_cebolla_colorada", "item_albacora", "item_yuca",
 	"cebolla_cortada", "albacora_desmenuzada", "yuca_desmenuzada",
@@ -53,6 +58,22 @@ func _ready() -> void:
 		_update_visual()
 	$Area2D.mouse_entered.connect(_on_area_mouse_entered)
 	$Area2D.mouse_exited.connect(_on_area_mouse_exited)
+
+
+## Copia la forma del editor al ítem interactivo, conservando posición y escala.
+## Las pilas de preparados subdividen un rectángulo en celdas independientes.
+func use_reference_hitbox(reference: CollisionShape2D, offset: Vector2 = Vector2.ZERO, grid: Vector2i = Vector2i.ONE) -> void:
+	if reference == null or reference.shape == null:
+		return
+	var collider := $Area2D/CollisionShape2D as CollisionShape2D
+	collider.shape = reference.shape
+	if grid != Vector2i.ONE and reference.shape is RectangleShape2D:
+		var cell := reference.shape.duplicate() as RectangleShape2D
+		cell.size /= Vector2(grid)
+		collider.shape = cell
+	collider.global_transform = reference.global_transform.translated_local(offset)
+	collider.disabled = reference.disabled
+
 
 func _update_visual():
 	if sprite_2d:
@@ -114,7 +135,7 @@ func _is_valid_drop_target(target: Node) -> bool:
 	if target is CustomerBase:
 		return data != null and (target as CustomerBase).can_receive(data)
 	if target is DispatchZone:
-		return data != null and data.is_final_product
+		return (target as DispatchZone).accepts_drop(data)
 	if target is CorteDesmenuce:
 		return data != null and data.next_data_state != null
 	return false
@@ -134,10 +155,10 @@ func _on_area_mouse_entered() -> void:
 	if BaseItem.current_item_dragging == null:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		_set_cutting_hover(true)
-		_set_source_hover(true)
+		set_source_hover(true)
 
 func _on_area_mouse_exited() -> void:
-	_set_source_hover(false)
+	set_source_hover(false)
 	if not _accepted_cutting_click:
 		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
@@ -146,7 +167,7 @@ func _on_area_mouse_exited() -> void:
 func _exit_tree() -> void:
 	if BaseItem.current_item_dragging == self:
 		BaseItem.current_item_dragging = null
-	_set_source_hover(false)
+	set_source_hover(false)
 	if not _accepted_cutting_click:
 		_set_cutting_hover(false)
 	if BaseItem.current_item_dragging == null:
@@ -161,9 +182,10 @@ func _set_cutting_hover(enabled: bool) -> void:
 
 
 ## El vaso vacío o lleno y los ítems clicables de preparación resaltan su sprite
-## visible. El crudo de corte conserva el contorno en el sprite fijo de la mesa.
-func _set_source_hover(enabled: bool) -> void:
-	if sprite_2d == null or sprite_2d.texture == null:
+## visible. También lo usa la fuente para resaltar toda una pila de preparados.
+func set_source_hover(enabled: bool) -> void:
+	var visual := source_hover_sprite if is_instance_valid(source_hover_sprite) else sprite_2d
+	if visual == null or visual.texture == null:
 		return
 	var is_juice_cup := data != null and data.item_id in ["naranja", "jugo_naranja"] \
 		and get_parent() is BackStation
@@ -174,15 +196,20 @@ func _set_source_hover(enabled: bool) -> void:
 	if enabled and not is_instance_valid(_source_hover_outline):
 		_source_hover_outline = Sprite2D.new()
 		_source_hover_outline.name = "SourceHoverOutline"
-		_source_hover_outline.texture = sprite_2d.texture
-		_source_hover_outline.scale = Vector2.ONE * 1.15
+		_source_hover_outline.texture = visual.texture
+		var has_fixed_art := visual == source_hover_sprite
+		_source_hover_outline.centered = visual.centered
+		_source_hover_outline.offset = visual.offset
+		_source_hover_outline.flip_h = visual.flip_h
+		_source_hover_outline.flip_v = visual.flip_v
+		_source_hover_outline.scale = Vector2.ONE if has_fixed_art else Vector2.ONE * 1.15
 		_source_hover_outline.show_behind_parent = true
 		var material := ShaderMaterial.new()
-		material.shader = SOURCE_HOVER_SHADER
+		material.shader = FIXED_SOURCE_OUTLINE_SHADER if has_fixed_art else SOURCE_HOVER_SHADER
 		_source_hover_outline.material = material
-		sprite_2d.add_child(_source_hover_outline)
+		visual.add_child(_source_hover_outline)
 	elif not enabled and is_instance_valid(_source_hover_outline):
-		sprite_2d.remove_child(_source_hover_outline)
+		_source_hover_outline.get_parent().remove_child(_source_hover_outline)
 		_source_hover_outline.queue_free()
 		_source_hover_outline = null
 
@@ -210,7 +237,7 @@ func _on_area_2d_input_event(viewport: Node, event: InputEvent, shape_idx: int) 
 ## Inicia el arrastre. La fuente de toppings usa captura global para que el
 ## mismo clic que crea la unidad también permita soltarla fuera del pilito.
 func begin_drag(capture_global_release: bool = false) -> void:
-	if is_dragging or (BaseItem.current_item_dragging != null \
+	if not drag_enabled or is_dragging or (BaseItem.current_item_dragging != null \
 	and BaseItem.current_item_dragging != self):
 		return
 	BaseItem.current_item_dragging = self
@@ -321,7 +348,7 @@ func _verify_target_and_drop():
 		# Zona de despacho de preparación: envía el plato listo a la
 		# estación principal (bandeja) para agregarle los extras.
 		if target is DispatchZone:
-			if target.dispatch(self):
+			if target.accepts_drop(data) and target.dispatch(self):
 				successful_drop = true
 				break
 

@@ -13,10 +13,16 @@ class_name AlmacenPreparados
 
 ## Cupo máximo por ingrediente preparado (alineado con la fuente `Ingredientes`).
 const MAX_POR_ITEM: int = 3
+## Excepciones copiadas de la fuente de preparados del nivel activo.
+var cupos_preparados: Dictionary[String, int] = {}
 
 
 func _init() -> void:
 	max_por_item = MAX_POR_ITEM
+
+
+func cupo_de(item: ItemData) -> int:
+	return cupos_preparados.get(_clave_de(item), max_por_item)
 
 
 ## Alias de compatibilidad: total de unidades preparadas acumuladas.

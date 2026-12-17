@@ -30,9 +30,8 @@ const MINIGAME_SCENES = [
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
-const LEFT_STATION_SCENE  = preload("res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn")
-const RIGHT_STATION_SCENE = preload("res://src/entities/station/PreparationStation.tscn")
 const BACK_STATION_SCENE  = preload("res://src/entities/station/BackStation.tscn")
+const CUTTING_PLATING_SCENE = preload("res://src/entities/station/CuttingPlatingStation.tscn")
 var _level_ui: Node = null
 var _starting_level: bool = false
 var _menu_scale_aspect: Window.ContentScaleAspect
@@ -69,7 +68,8 @@ func _ready() -> void:
 
 # Limpia SceneLayer y carga la nueva pantalla
 func change_screen(scene: PackedScene) -> void:
-	get_window().content_scale_aspect = _menu_scale_aspect
+	# En el selector el fondo y los marcadores comparten el lienzo del editor.
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP if scene == LEVEL_SELECT_SCENE else _menu_scale_aspect
 	for child in scene_layer.get_children():
 		child.queue_free()
 	scene_layer.add_child(scene.instantiate())
@@ -103,11 +103,11 @@ func start_game() -> void:
 	var fade_in := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(curtain, "color:a", 1.0, 0.25)
 	await fade_in.finished
-	# Centra la resoluci?n base de la partida para que el tablero, el HUD y
-	# las zonas t?ctiles compartan el mismo espacio, con barras si sobra pantalla.
+	# Todo el juego usa el lienzo del editor, con márgenes si sobra pantalla.
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
+	var run_tutorial := level != null and level.level_id == "level_1" and not resuming
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.free()
@@ -116,8 +116,7 @@ func start_game() -> void:
 
 	var configs: Array = [
 		[GameManager.Side.FRONT, level.front_station if level != null and level.front_station != null else MAIN_STATION_SCENE],
-		[GameManager.Side.LEFT,  level.left_station if level != null and level.left_station != null else LEFT_STATION_SCENE],
-		[GameManager.Side.RIGHT, level.right_station if level != null and level.right_station != null else RIGHT_STATION_SCENE],
+		[GameManager.Side.LEFT, CUTTING_PLATING_SCENE],
 		[GameManager.Side.BACK,  level.back_station if level != null and level.back_station != null else BACK_STATION_SCENE],
 	]
 
@@ -139,8 +138,8 @@ func start_game() -> void:
 		stations[side] = node
 
 	GameManager.setup_stations(stations)
-	if level != null and level.level_id == "level_1":
-		var preparation := stations.get(GameManager.Side.RIGHT) as PreparationStation
+	if run_tutorial:
+		var preparation := GameManager.get_station(GameManager.Side.RIGHT) as PreparationStation
 		if preparation != null:
 			preparation.encebollado_preparado.connect(_on_tutorial_plate_prepared)
 			preparation.ingredient_added.connect(_on_tutorial_ingredient_added)
@@ -149,10 +148,10 @@ func start_game() -> void:
 			bell.dispatched.connect(_on_tutorial_dispatched)
 	# La Sección 2 (corte/desmenuce) alimenta el almacén que consume la
 	# Sección 3 (preparación).
-	var corte := stations.get(GameManager.Side.LEFT) as CorteDesmenuce
+	var corte := GameManager.get_station(GameManager.Side.LEFT) as CorteDesmenuce
 	if corte != null and GameManager.warehouse != null:
 		corte.item_preparado.connect(GameManager.warehouse.agregar)
-		if level != null and level.level_id == "level_1":
+		if run_tutorial:
 			_tutorial_cut = corte
 			corte.raw_selected.connect(_on_tutorial_raw_selected)
 			corte.item_preparado.connect(_on_tutorial_cut_finished)
@@ -164,7 +163,7 @@ func start_game() -> void:
 		spawner = main_station.get_node_or_null("CustomerSpawner") as CustomerSpawner
 	if spawner != null:
 		GameManager.configure_customers(spawner)
-		if level != null and level.level_id == "level_1" and not resuming and level.first_customer != null:
+		if run_tutorial and level.first_customer != null:
 			spawner.customer_spawned.connect(_on_tutorial_customer_spawned.bind(level.first_customer))
 		hud.call("register_spawner", spawner)
 	if is_instance_valid(_level_ui):
@@ -201,7 +200,7 @@ func start_game() -> void:
 	_starting_level = false
 	# Los diálogos de entrada de Milo se muestran antes de iniciar la jornada.
 	# Genera solo el pedido de Milo durante el tutorial, sin activar el spawner.
-	if level != null and level.level_id == "level_1" and not resuming and spawner != null \
+	if run_tutorial and spawner != null \
 	and spawner.first_customer != null and spawner.spawn_customer() != null:
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
 	elif level != null and level.level_id == "level_2":
@@ -381,6 +380,15 @@ func _process(_delta: float) -> void:
 		_refresh_spotlight()
 
 
+## Usa el área clickeable completa de cada caja o pila pendiente.
+func _focus_remaining_sources(source: FoodSpawner, selected_ids: Array[String], rects: Array[Rect2]) -> void:
+	for index in source.foods.size():
+		var item := source.foods[index]
+		var key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+		if key not in selected_ids:
+			rects.append(_shape_focus(source.slot_regions[index]))
+
+
 ## La máscara no intercepta clics; las estaciones validan el orden de acciones.
 func _refresh_spotlight() -> void:
 	if not is_instance_valid(_spotlight):
@@ -391,33 +399,20 @@ func _refresh_spotlight() -> void:
 		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
 			var arrow := mouse_interaction.get_node("left/Flecha" if direction < 0 else "right/Flecha") as Control
-			# Incluye el círculo de fondo de las flechas grandes de móvil.
 			var focus_size := Vector2.ONE * (float(arrow.get("tamano")) + 16.0)
 			rects.append(_focus_rect(arrow, Rect2((arrow.size - focus_size) * 0.5, focus_size)))
 		TutorialDialogueStep.SELECT_RAW:
-			for pair in [["Cebolla", "item_cebolla_colorada"], ["Pescado", "item_albacora"], ["Yuca", "item_yuca"]]:
-				if not pair[1] in _tutorial_cut.guided_selected_ids:
-					var focus := _sprite_focus(_tutorial_cut.get_node(pair[0]) as Sprite2D)
-					for child in _tutorial_cut.materia_prima_fuente.get_children():
-						if child is BaseItem and not child.is_queued_for_deletion():
-							var key: String = child.data.item_id if child.data.item_id != "" else child.data.resource_path.get_file().get_basename()
-							if key == pair[1]:
-								focus = focus.merge(_shape_focus(child.get_node("Area2D/CollisionShape2D") as CollisionShape2D))
-					rects.append(focus)
+			_focus_remaining_sources(_tutorial_cut.materia_prima_fuente, _tutorial_cut.guided_selected_ids, rects)
 		TutorialDialogueStep.CUT:
 			rects.append(_shape_focus(_tutorial_cut.drop_shape))
 		TutorialDialogueStep.PLATE_INGREDIENTS:
-			for child in _tutorial_prep.get_node("Ingredientes").get_children():
-				if child is BaseItem and not child.is_queued_for_deletion() and not child.data.item_id in _prepared_selected:
-					rects.append(_sprite_focus(child.sprite_2d))
+			var source := _tutorial_prep.get_node("Ingredientes") as FoodSpawner
+			_focus_remaining_sources(source, _prepared_selected, rects)
 		TutorialDialogueStep.PLATE_SOUP:
-			rects.append(_sprite_focus(_tutorial_prep.get_node("Olla/Sprite2D") as Sprite2D))
-			rects.append(_shape_focus(_tutorial_prep.get_node("AssemblyArea/CollisionShape2D") as CollisionShape2D))
+			var pot := _tutorial_prep.get_node("Olla") as SoupPot
+			rects.append(_shape_focus(pot.liquid_hitbox))
 		TutorialDialogueStep.DISPATCH:
-			rects.append(_sprite_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Campana") as Sprite2D))
-			for child in _tutorial_prep.get_children():
-				if child is BaseItem and child.data.item_id == "encebollado":
-					rects.append(_sprite_focus(child.sprite_2d))
+			rects.append(_shape_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
 		TutorialDialogueStep.WAIT_FOR_DELIVERY:
 			if is_instance_valid(_tutorial_milo):
 				rects.append(_sprite_focus(_tutorial_milo.get_node("Visual") as Sprite2D))

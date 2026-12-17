@@ -749,9 +749,16 @@ func setup_stations(stations: Dictionary) -> void:
 	_station_generation += 1
 	_is_animating = false
 	_stations = stations
+	# El inventario y los slots de la pila comparten el cupo configurado.
+	var combined := _stations.get(Side.LEFT) as CuttingPlatingStation
+	warehouse.max_por_item = clampi(combined.prepared_source.slots_per_item, 1, 9) if combined != null else AlmacenPreparados.MAX_POR_ITEM
+	warehouse.cupos_preparados.clear()
+	if combined != null:
+		for food in combined.prepared_source.foods:
+			warehouse.cupos_preparados[food.item_id] = combined.prepared_source.capacity_for(food)
 	var cut := get_station(Side.LEFT)
 	var prep := get_station(Side.RIGHT)
-	if is_instance_valid(cut) and is_instance_valid(prep):
+	if not _stations.get(Side.LEFT) is CuttingPlatingStation and is_instance_valid(cut) and is_instance_valid(prep):
 		cut.scale = Vector2.ONE * COMBINED_SCALE
 		prep.scale = Vector2.ONE * COMBINED_SCALE
 		# La imagen de fondo acompaña a las dos estaciones durante el deslizamiento.
@@ -781,6 +788,12 @@ func current_side() -> int:
 ## Devuelve la estación registrada para un `Side` (o null si no existe).
 ## Usado por nodos que operan entre secciones, p. ej. DispatchZone.
 func get_station(side: int) -> Station:
+	var combined := _stations.get(Side.LEFT) as CuttingPlatingStation
+	if is_instance_valid(combined):
+		if side == Side.LEFT:
+			return combined.cutting
+		if side == Side.RIGHT:
+			return combined.plating
 	return _stations.get(side, null)
 
 func show_side(side: int) -> void:
@@ -849,6 +862,8 @@ func _combined_side(side: int) -> int:
 
 
 func _station_origin(side: int) -> Vector2:
+	if _stations.get(Side.LEFT) is CuttingPlatingStation:
+		return Vector2.ZERO
 	match side:
 		Side.LEFT: return CUT_ORIGIN
 		Side.RIGHT: return PREP_ORIGIN

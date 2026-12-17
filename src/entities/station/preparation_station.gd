@@ -15,6 +15,10 @@ var guided_mode: int = -1:
 		guided_mode = value
 		_actualizar_boton_limpiar()
 @export var result_scene: PackedScene = preload("res://src/entities/item/base_item.tscn")
+## La referencia se ve en el editor y define la posición y tamaño del plato real.
+@export var result_reference: Sprite2D
+## Forma que hereda el plato listo para recogerse, independiente de su sprite.
+@export var result_hitbox: CollisionShape2D
 
 var _ingredientes: Array[ItemData] = []
 var _producto_actual: BaseItem = null
@@ -26,6 +30,18 @@ var _producto_actual: BaseItem = null
 func _ready() -> void:
 	clear_button.pressed.connect(_on_clear_button_pressed)
 	clear_button.disabled = true
+	var bell := get_node_or_null("ZonaDespacho/DispatchZone") as DispatchZone
+	if bell != null:
+		bell.use_click_dispatch(_ready_plates)
+	if result_reference != null:
+		result_reference.hide()
+
+
+func _ready_plates() -> Array[BaseItem]:
+	var items: Array[BaseItem] = []
+	if is_instance_valid(_producto_actual) and not _producto_actual.is_queued_for_deletion():
+		items.append(_producto_actual)
+	return items
 
 
 ## Descarta lo que quedó en la mesa, incluido el plato listo, sin devolver stock.
@@ -154,12 +170,22 @@ func _crear_encebollado() -> bool:
 		push_error("PreparationStation.result_scene debe heredar de BaseItem.")
 		return false
 	producto.data = recipe.final_product.duplicate() as ItemData
+	producto.drag_enabled = false
 	producto.data.preparation_ingredients = _prepared_on_table()
 	producto.data.preparation_key = OrderData.key_of_prepared(producto.data.preparation_ingredients)
 	producto.position = ingredientes_en_mesa.position
+	if result_reference != null:
+		producto.position = to_local(result_reference.global_position)
 	# Agranda solo el resultado de esta mesa, incluido su área para arrastrarlo.
 	producto.scale = Vector2.ONE * 2.0
 	add_child(producto)
+	if result_reference != null and producto.sprite_2d != null:
+		producto.sprite_2d.global_transform = result_reference.global_transform
+		# La fila solo baja en el plato de la mesa, que está a escala 2.
+		var badges := producto.get_node_or_null("PreparationBadges") as Node2D
+		if badges != null:
+			badges.position.y += 40.0 / producto.scale.y
+	producto.use_reference_hitbox(result_hitbox)
 	_producto_actual = producto
 	producto.tree_exited.connect(_on_producto_retirado, CONNECT_ONE_SHOT)
 	encebollado_preparado.emit()
