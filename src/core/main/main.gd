@@ -13,6 +13,7 @@ const GALLERY_SCENE = preload("res://src/ui/GalleryView.tscn")
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
+const LEVEL_ONE_CINEMATIC_SCENE = preload("res://src/ui/LevelOneCinematic.tscn")
 const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
 enum TutorialDialogueStep {
 	INACTIVE, WAIT_FOR_LEFT, SELECT_RAW, CUT, PLATE_INGREDIENTS, PLATE_SOUP,
@@ -36,6 +37,7 @@ var _pending_minigame_scene: PackedScene = null
 var _music_paused_for_minigame: bool = false
 var _tutorial_modal: TutorialSlides = null
 var _intro_dialogue: DialogueBox = null
+var _level_cinematic: LevelOneCinematic
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _tutorial_resume_game: bool = false
 var _spotlight: Node2D
@@ -101,6 +103,12 @@ func start_game() -> void:
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var run_tutorial := level != null and level.level_id == "level_1" and not resuming
+	if run_tutorial:
+		_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+		add_child(_level_cinematic)
+		await _level_cinematic.finished
+		_level_cinematic.queue_free()
+		_level_cinematic = null
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.free()
@@ -510,7 +518,7 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal)
+	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic)
 
 
 func _on_tutorial_finished() -> void:
