@@ -22,8 +22,10 @@
 [ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="26"]
 [ext_resource type="Resource" path="res://resources/customers/milo.tres" id="27_milo"]
 
+
 [resource]
 script = ExtResource("1")
+minigame_scenes = Array[PackedScene]([])
 level_id = "level_1"
 title_key = "LEVEL_1_NAME"
 money_goal = 23

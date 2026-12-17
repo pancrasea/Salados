@@ -199,11 +199,8 @@ foods = Array[ExtResource("7")]([ExtResource("prep_fish"), ExtResource("prep_yuc
 item_scene = ExtResource("8")
 show_name_labels = false
 item_visual_scale = 1.52
-slots_per_item = 4
+slots_per_item = 9
 fixed_stack_grid = true
-stack_capacity_overrides = Dictionary[String, int]({
-"yuca_desmenuzada": 9
-})
 horizontal_groups = true
 stock_source = 1
 click_to_station = true

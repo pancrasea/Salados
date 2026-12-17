@@ -16,12 +16,14 @@ class_name LevelConfig extends Resource
 @export_range(0.0, 1.0, 0.01) var minigame_chance_per_salinity_step: float = 0.05
 ## Compatibilidad con niveles anteriores; el HP agotado ya termina el nivel.
 @export_range(0.0, 1.0, 0.01) var minigame_chance_when_sanity_empty: float = 0.10
-## Escenas elegibles al activarse un minijuego; cada nivel puede cambiar su pool.
-@export var minigame_scenes: Array[PackedScene] = [
-	preload("res://src/ui/Minigame1.tscn"),
-	preload("res://src/ui/Minigame2.tscn"),
-	preload("res://src/ui/Minigame3.tscn"),
-]
+## Escenas del nivel en orden de aparición. Al terminar la lista vuelve al inicio.
+@export var minigame_scenes: Array[PackedScene] = []
+## Ajustes para los minijuegos que se reutilizan en varios niveles.
+@export_range(3, 15, 1) var minigame_coin_count: int = 6
+@export_range(1, 3, 1) var minigame_fly_variants: int = 3
+@export var minigame_middle_fuse_on: bool = false
+## Segundos de luz al ganar Cables durante un apagón.
+@export_range(0.0, 60.0, 1.0) var minigame_power_restore_seconds: float = 0.0
 @export var balance: RunBalance
 @export var front_station: PackedScene
 ## Textura opcional para Fondo de la estación de clientes; null conserva la escena.

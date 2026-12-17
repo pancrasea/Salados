@@ -4,7 +4,6 @@ extends Control
 @onready var mouse_interaction: CanvasLayer = $MouseInteraction
 @onready var hud: CanvasLayer = $HUD
 @onready var visual_effects: CanvasLayer = $VisualEffects
-@onready var debug_minigames: CanvasLayer = $DebugMinigames
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
@@ -12,21 +11,18 @@ const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 const GALLERY_SCENE = preload("res://src/ui/GalleryView.tscn")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
-const MINIGAME_FALLBACK_SCENE = preload("res://src/ui/Minigame1.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
+const LEVEL_ONE_CINEMATIC_SCENE = preload("res://src/ui/LevelOneCinematic.tscn")
 const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
-enum TutorialDialogueStep { INACTIVE, WAIT_FOR_LEFT, SELECT_RAW, CUT, PLATE_INGREDIENTS, PLATE_SOUP, DISPATCH, WAIT_FOR_FRONT, WAIT_FOR_DELIVERY }
+enum TutorialDialogueStep {
+	INACTIVE, WAIT_FOR_LEFT, SELECT_RAW, CUT, PLATE_INGREDIENTS, PLATE_SOUP,
+	DISPATCH, WAIT_FOR_FRONT, WAIT_FOR_DELIVERY, WAIT_FOR_JUICE_STATION,
+	SERVE_JUICES, DISPATCH_JUICES,
+}
 const SPOTLIGHT_SCRIPT = preload("res://src/ui/tutorial_spotlight.gd")
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
-const MINIGAME_SCENES = [
-	preload("res://src/ui/Minigame1.tscn"),
-	preload("res://src/ui/Minigame2.tscn"),
-	preload("res://src/ui/Minigame3.tscn"),
-	preload("res://src/ui/MinigameHelado.tscn"),
-	preload("res://src/ui/MinigameLimpieza.tscn"),
-	preload("res://src/ui/MinigameCables.tscn"),
-]
+const CABLES_MINIGAME_PATH := "res://src/ui/MinigameCables.tscn"
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -41,12 +37,16 @@ var _pending_minigame_scene: PackedScene = null
 var _music_paused_for_minigame: bool = false
 var _tutorial_modal: TutorialSlides = null
 var _intro_dialogue: DialogueBox = null
+var _level_cinematic: LevelOneCinematic
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _tutorial_resume_game: bool = false
 var _spotlight: Node2D
 var _tutorial_cut: CorteDesmenuce
 var _tutorial_prep: PreparationStation
 var _tutorial_milo: CustomerBase
+var _tutorial_back: BackStation
+var _juice_tutorial_milo: Sprite2D
+var _tutorial_juices_sent := 0
 var _prepared_selected: Array[String] = []
 
 func _ready() -> void:
@@ -90,7 +90,7 @@ func start_game() -> void:
 	if _starting_level:
 		return
 	_starting_level = true
-	_reset_guided_preparation()
+	_reset_guided_tutorial()
 	var transition := CanvasLayer.new()
 	transition.layer = 100
 	add_child(transition)
@@ -108,6 +108,12 @@ func start_game() -> void:
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var run_tutorial := level != null and level.level_id == "level_1" and not resuming
+	if run_tutorial:
+		_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+		add_child(_level_cinematic)
+		await _level_cinematic.finished
+		_level_cinematic.queue_free()
+		_level_cinematic = null
 	# Limpiar pantalla anterior
 	for child in scene_layer.get_children():
 		child.free()
@@ -185,7 +191,6 @@ func start_game() -> void:
 	mouse_interaction.show()
 	hud.show()
 	visual_effects.show()
-	debug_minigames.show()
 	# Banner de objetivo: onboarding mínimo. Al cerrarse arranca el día real.
 	var banner := hud.get_node_or_null("ObjectiveBanner") as Control
 	if banner != null:
@@ -203,10 +208,17 @@ func start_game() -> void:
 	if run_tutorial and spawner != null \
 	and spawner.first_customer != null and spawner.spawn_customer() != null:
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
-	elif level != null and level.level_id == "level_2":
-		var milo := _show_milo_in_queue(main_station)
-		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_TWO_DIALOGUE_JUICE",
-			_show_milo_intro_followup.bind(milo, "LEVEL_TWO_DIALOGUE_SALINITY"))
+	elif level != null and level.level_id == "level_2" and not resuming:
+		_tutorial_back = GameManager.get_station(GameManager.Side.BACK) as BackStation
+		if _tutorial_back != null and _tutorial_back.juice_enabled:
+			_juice_tutorial_milo = _show_milo_in_queue(main_station)
+			_tutorial_back.juice_tutorial_active = true
+			_tutorial_back.juice_served.connect(_on_tutorial_juice_served)
+			var bell := _tutorial_back.get_node("ZonaDespacho/DispatchZone") as DispatchZone
+			bell.dispatched.connect(_on_tutorial_juice_dispatched)
+			_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_TWO_DIALOGUE_JUICE", _begin_guided_juices)
+		else:
+			_on_objective_banner_closed()
 	elif level != null and level.level_id == "level_3":
 		var milo := _show_milo_in_queue(main_station)
 		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_THREE_DIALOGUE_INTRO",
@@ -246,6 +258,31 @@ func _begin_guided_preparation() -> void:
 	_tutorial_prep.guided_mode = 0
 	_set_guided_step(TutorialDialogueStep.WAIT_FOR_LEFT)
 	get_tree().paused = false
+
+
+func _begin_guided_juices() -> void:
+	_set_guided_step(TutorialDialogueStep.WAIT_FOR_JUICE_STATION)
+	get_tree().paused = false
+
+
+func _on_tutorial_juice_served(count_on_table: int) -> void:
+	if _tutorial_dialogue_step == TutorialDialogueStep.SERVE_JUICES and count_on_table >= BackStation.JUICE_TUTORIAL_COUNT:
+		_set_guided_step(TutorialDialogueStep.DISPATCH_JUICES)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_JUICE_BELL")
+
+
+func _on_tutorial_juice_dispatched(item: ItemData) -> void:
+	if _tutorial_dialogue_step != TutorialDialogueStep.DISPATCH_JUICES or item.item_id != "jugo_naranja":
+		return
+	_tutorial_juices_sent += 1
+	if _tutorial_juices_sent == BackStation.JUICE_TUTORIAL_COUNT:
+		_open_dialogue(DialogueBox.Speaker.MILO, "LEVEL_TWO_DIALOGUE_SALINITY", _finish_guided_juices)
+
+
+func _finish_guided_juices() -> void:
+	var milo := _juice_tutorial_milo
+	_reset_guided_tutorial()
+	_finish_milo_intro(milo)
 
 
 ## Milo usa el primer puesto como invitado visual, sin pedido ni temporizador.
@@ -296,7 +333,7 @@ func tutorial_allows_turn(direction: int) -> bool:
 	match _tutorial_dialogue_step:
 		TutorialDialogueStep.INACTIVE: return true
 		TutorialDialogueStep.WAIT_FOR_LEFT: return direction == -1
-		TutorialDialogueStep.WAIT_FOR_FRONT: return direction == 1
+		TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION: return direction == 1
 	return false
 
 
@@ -311,7 +348,10 @@ func tutorial_allows_plate_drop(target: Node) -> bool:
 
 
 func _on_tutorial_station_changed(side: int) -> void:
-	if side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT:
+	if side == GameManager.Side.BACK and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_JUICE_STATION:
+		_set_guided_step(TutorialDialogueStep.SERVE_JUICES)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_SERVE_JUICES")
+	elif side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT:
 		_set_guided_step(TutorialDialogueStep.SELECT_RAW)
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_PREP")
 	elif side == GameManager.Side.FRONT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_FRONT:
@@ -353,8 +393,13 @@ func _on_tutorial_dispatched(item: ItemData) -> void:
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FRONT")
 
 
-func _reset_guided_preparation() -> void:
+func _reset_guided_tutorial() -> void:
 	_set_guided_step(TutorialDialogueStep.INACTIVE)
+	if is_instance_valid(_tutorial_back):
+		_tutorial_back.juice_tutorial_active = false
+	_tutorial_back = null
+	_juice_tutorial_milo = null
+	_tutorial_juices_sent = 0
 	_tutorial_cut = null
 	_tutorial_prep = null
 	_tutorial_milo = null
@@ -396,7 +441,7 @@ func _refresh_spotlight() -> void:
 	var rects: Array[Rect2] = []
 	var direction := 0
 	match _tutorial_dialogue_step:
-		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT:
+		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
 			var arrow := mouse_interaction.get_node("left/Flecha" if direction < 0 else "right/Flecha") as Control
 			var focus_size := Vector2.ONE * (float(arrow.get("tamano")) + 16.0)
@@ -413,6 +458,15 @@ func _refresh_spotlight() -> void:
 			rects.append(_shape_focus(pot.liquid_hitbox))
 		TutorialDialogueStep.DISPATCH:
 			rects.append(_shape_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
+		TutorialDialogueStep.SERVE_JUICES:
+			var spawner := _tutorial_back.get_node("VasoSpawner") as SpawnerIngredients
+			var cup := spawner.current_item
+			if is_instance_valid(cup) and cup.is_inside_tree():
+				rects.append(_sprite_focus(cup.sprite_2d))
+			var jar := _tutorial_back.exprimidor
+			rects.append(_sprite_focus(jar.jar_full if jar.jar_full.visible else jar.jar_step1))
+		TutorialDialogueStep.DISPATCH_JUICES:
+			rects.append(_shape_focus(_tutorial_back.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
 		TutorialDialogueStep.WAIT_FOR_DELIVERY:
 			if is_instance_valid(_tutorial_milo):
 				rects.append(_sprite_focus(_tutorial_milo.get_node("Visual") as Sprite2D))
@@ -451,7 +505,7 @@ func _show_milo_pause_tip() -> void:
 
 ## Inicia el reloj y las llegadas normales tras la última línea de Milo.
 func _finish_guided_preparation() -> void:
-	_reset_guided_preparation()
+	_reset_guided_tutorial()
 	get_tree().paused = false
 	_on_objective_banner_closed()
 
@@ -469,7 +523,7 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal)
+	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic)
 
 
 func _on_tutorial_finished() -> void:
@@ -481,7 +535,7 @@ func _on_tutorial_finished() -> void:
 
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
-	_reset_guided_preparation()
+	_reset_guided_tutorial()
 	GameManager.stop_day()
 	if is_instance_valid(_minigame_intro):
 		_minigame_intro.queue_free()
@@ -514,7 +568,6 @@ func return_to_menu() -> void:
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()
-	debug_minigames.hide()
 	change_screen(MAIN_MENU_SCENE)
 
 
@@ -538,7 +591,6 @@ func _on_day_ended() -> void:
 	mouse_interaction.hide()
 	hud.hide()
 	visual_effects.hide()
-	debug_minigames.hide()
 	get_tree().paused = true
 	if bool(settlement.get("monkey_unpaid", false)):
 		var dispatch_station := GameManager.get_station(GameManager.Side.FRONT)
@@ -556,11 +608,11 @@ func _on_day_ended() -> void:
 func _on_minigame_requested() -> void:
 	if is_instance_valid(_minigame_modal) or is_instance_valid(_minigame_intro):
 		return
-	var minigame_scene: PackedScene = MINIGAME_FALLBACK_SCENE
-	var level: LevelConfig = GameManager.selected_level
-	if level != null and not level.minigame_scenes.is_empty():
-		minigame_scene = level.minigame_scenes.pick_random()
-	_open_minigame(minigame_scene)
+	var scene := GameManager.next_minigame_scene()
+	if scene == null:
+		GameManager.minigame_active = false
+		return
+	_open_minigame(scene)
 
 
 ## Pausa la jornada y muestra el aviso antes de iniciar el timer del minijuego.
@@ -583,45 +635,16 @@ func _on_minigame_intro_finished() -> void:
 	_minigame_intro = null
 	_minigame_modal = _pending_minigame_scene.instantiate() as MinigameDemo
 	_pending_minigame_scene = null
+	_minigame_modal.level_config = GameManager.selected_level
 	add_child(_minigame_modal)
 	_minigame_modal.finished.connect(_on_minigame_finished)
-
-
-## Pruebas manuales: cada botón abre su escena con el flujo normal de pausa.
-func _on_debug_coins_pressed() -> void:
-	_open_debug_minigame(0)
-
-
-func _on_debug_flies_pressed() -> void:
-	_open_debug_minigame(1)
-
-
-func _on_debug_fuses_pressed() -> void:
-	_open_debug_minigame(2)
-
-
-func _on_debug_ice_cream_pressed() -> void:
-	_open_debug_minigame(3)
-
-
-func _on_debug_cleaning_pressed() -> void:
-	_open_debug_minigame(4)
-
-
-func _on_debug_wires_pressed() -> void:
-	_open_debug_minigame(5)
-
-
-func _open_debug_minigame(index: int) -> void:
-	if GameManager.day_running and not GameManager.minigame_active:
-		_open_minigame(MINIGAME_SCENES[index])
 
 
 ## Ganar o perder solo cierra el modal y reanuda la jornada congelada.
 func _on_minigame_finished(won: bool) -> void:
 	if won:
 		AudioManager.play_sound(AudioManager.SFX.MINIGAME_WIN)
-	GameManager.finish_minigame(won)
+	GameManager.finish_minigame(won, _minigame_modal.scene_file_path == CABLES_MINIGAME_PATH)
 	_minigame_modal.hide()
 	_minigame_modal.queue_free()
 	_minigame_modal = null

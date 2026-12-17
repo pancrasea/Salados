@@ -9,6 +9,8 @@ extends Control
 const LANGUAGE_CODES = ["es", "en", "pt_BR"]
 const LANGUAGE_SETTINGS_PATH: String = "user://settings.cfg"
 const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
+const SELECT_OPTION_FONT_SIZE := 52
+const SELECT_OPTION_SPACING := 16
 
 func _ready() -> void:
 	var resume_level := GameManager.get_resume_level()
@@ -17,10 +19,10 @@ func _ready() -> void:
 	language_select.add_item("English")
 	language_select.add_item("Português (BR)")
 	# El desplegable usa fuentes propias, independientes del botón.
-	var language_popup := language_select.get_popup()
-	language_popup.add_theme_font_size_override("font_size", language_popup.get_theme_font_size("font_size") * 2)
-	var difficulty_popup := difficulty_select.get_popup()
-	difficulty_popup.add_theme_font_size_override("font_size", language_popup.get_theme_font_size("font_size"))
+	for selector: OptionButton in [language_select, difficulty_select]:
+		var popup := selector.get_popup()
+		popup.add_theme_font_size_override("font_size", SELECT_OPTION_FONT_SIZE)
+		popup.add_theme_constant_override("v_separation", SELECT_OPTION_SPACING)
 	var settings := ConfigFile.new()
 	var locale := "es"
 	if settings.load(LANGUAGE_SETTINGS_PATH) == OK:
@@ -30,7 +32,8 @@ func _ready() -> void:
 	TranslationServer.set_locale(locale)
 	language_select.select(LANGUAGE_CODES.find(locale))
 	language_select.item_selected.connect(_on_language_selected)
-	GameManager.easy_mode = bool(settings.get_value("gameplay", "easy_mode", false))
+	# Conserva la mecánica elegida en partidas anteriores aunque cambie el nombre.
+	GameManager.easy_mode = bool(settings.get_value("gameplay", "easy_mode", true))
 	_refresh_difficulty_options()
 	difficulty_select.item_selected.connect(_on_difficulty_selected)
 	for button: Button in [%PlayButton, %ContinueButton, %GalleryButton, %ExitButton]:
@@ -60,8 +63,8 @@ func _on_language_selected(index: int) -> void:
 ## Actualiza los nombres traducidos y refleja la preferencia guardada.
 func _refresh_difficulty_options() -> void:
 	difficulty_select.clear()
-	difficulty_select.add_item(tr("MENU_DIFFICULTY_EASY"))
 	difficulty_select.add_item(tr("MENU_DIFFICULTY_NORMAL"))
+	difficulty_select.add_item(tr("MENU_DIFFICULTY_HARD"))
 	difficulty_select.select(0 if GameManager.easy_mode else 1)
 
 

@@ -50,16 +50,13 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		$VBox.add_theme_constant_override("separation", 3)
 
 	_customer = customer
-	_rebuild_prepared(customer.order.prepared_ingredients if customer.order != null else [])
+	var base := customer.pending_order_base()
+	_rebuild_prepared(customer.order.prepared_ingredients if customer.order != null and base != null else [])
 
 	# ── Icono base ──────────────────────────────────────────────────────────
-	var base: ItemData = null
-	if customer.order != null:
-		base = customer.order.base
-	elif customer.customer_data != null:
-		base = customer.customer_data.requested_item
 	# Un pedido de jugo solo también debe comenzar por el jugo.
 	$VBox.move_child(_order_row, 0 if base != null and base.item_id == "jugo_naranja" else 2)
+	_order_row.visible = base != null or customer.order == null
 
 	if base != null and base.icon != null:
 		_order_icon.texture = base.icon
@@ -71,7 +68,7 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		_order_placeholder.show()
 
 	# ── Extras ──────────────────────────────────────────────────────────────
-	_rebuild_extras(customer.order.extras if customer.order != null else [])
+	_rebuild_extras(customer.pending_order_extras())
 
 	# ── Precio ──────────────────────────────────────────────────────────────
 	if customer.customer_data != null and _world_card:
@@ -88,6 +85,11 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 	# Conectar señal de paciencia para actualizar la barra en tiempo real.
 	if not customer.patience_changed.is_connected(_on_patience_changed):
 		customer.patience_changed.connect(_on_patience_changed)
+	customer.order_progress_changed.connect(_on_order_progress_changed)
+
+
+func _on_order_progress_changed() -> void:
+	setup(_customer, 0, _world_card)
 
 
 ## Desconecta las señales del cliente anterior para evitar callbacks huérfanos.
@@ -96,6 +98,8 @@ func _disconnect_previous() -> void:
 		return
 	if _customer.patience_changed.is_connected(_on_patience_changed):
 		_customer.patience_changed.disconnect(_on_patience_changed)
+	if _customer.order_progress_changed.is_connected(_on_order_progress_changed):
+		_customer.order_progress_changed.disconnect(_on_order_progress_changed)
 
 
 ## Fila superior del encebollado: muestra las tres unidades, incluso repetidas.
