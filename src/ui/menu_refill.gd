@@ -27,31 +27,14 @@ func _on_station_changed(_side: int) -> void:
 	hide()
 	
 func _on_onion_button_pressed() -> void:
-	if _begin_refill() == null:
-		return
-	GameEvents.call_refill_item.emit()
-	_refill_ingredient(CEBOLLA)
-	hide()
+	_begin_refill(CEBOLLA)
 func _on_yuca_button_pressed() -> void:
-	if _begin_refill() == null:
-		return
-	GameEvents.call_refill_item.emit()
-	_refill_ingredient(YUCA)
-	hide()
+	_begin_refill(YUCA)
 	
 func _on_fish_button_pressed() -> void:
-	if _begin_refill() == null:
-		return
-	GameEvents.call_refill_item.emit()
-	_refill_ingredient(ALBACORA)
-	hide()
+	_begin_refill(ALBACORA)
 func _on_orange_button_pressed() -> void:
-	var estacion := _begin_refill()
-	if estacion == null:
-		return
-	GameEvents.call_refill_item.emit()
-	estacion.refill_jugos()
-	hide()
+	_begin_refill()
 	
 func _on_close_button_pressed() -> void:
 	hide()
@@ -73,12 +56,11 @@ func _refresh_stock(_item: ItemData = null, _quantity: int = 0) -> void:
 		label.modulate = Color("#ff5c5c") if quantity == 0 else Color.WHITE
 
 
-func _refill_ingredient(item: ItemData) -> void:
-	GameManager.refill_ing(item, _ingredient_limit(item))
-
-## Comparte el mismo cooldown entre ingredientes y jarra; null si aún espera.
-func _begin_refill() -> BackStation:
-	var estacion := GameManager.get_station(GameManager.Side.BACK) as BackStation
-	if estacion == null or not estacion.try_start_refill():
-		return null
-	return estacion
+## Cierra el menú al iniciar la reposición. Los relojes viven en las estaciones.
+func _begin_refill(item: ItemData = null) -> void:
+	var station := GameManager.get_station(GameManager.Side.BACK) as BackStation
+	var quantity := _ingredient_limit(item) if item != null else 0
+	if station == null or not station.try_start_refill(item, quantity):
+		return
+	GameEvents.call_refill_item.emit()
+	hide()

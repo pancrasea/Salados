@@ -37,6 +37,7 @@ minigame_coin_count = 9
 minigame_fly_variants = 3
 minigame_middle_fuse_on = true
 level_id = "level_5"
+minigame_chance = 0.50
 title_key = "LEVEL_5_NAME"
 money_goal = 39
 encebollado_price = 6

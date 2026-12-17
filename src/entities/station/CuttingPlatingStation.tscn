@@ -177,6 +177,7 @@ result_reference = NodePath("EncebolladoReferencia")
 result_hitbox = NodePath("PlatoListo/CollisionShape2D")
 
 [node name="PilasPreparados" type="Area2D" parent="Emplatado" unique_id=889792562]
+position = Vector2(10, 10)
 collision_layer = 0
 collision_mask = 0
 input_pickable = false

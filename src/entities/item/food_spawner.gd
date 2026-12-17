@@ -344,6 +344,20 @@ func _add_name_label(item: BaseItem, food: ItemData) -> void:
 	item.add_child(label)
 
 
+## Usa la misma región que el clic. Las materias primas sin item_id se distinguen por ruta.
+func stock_region_for(item: ItemData) -> CollisionShape2D:
+	for index in foods.size():
+		var food := foods[index]
+		var matches := food == item
+		if not matches and item.item_id != "":
+			matches = food.item_id == item.item_id
+		elif not matches and item.resource_path != "":
+			matches = food.resource_path == item.resource_path
+		if matches:
+			return _slot_region(index * _per_item())
+	return null
+
+
 ## Fija el contador sobre la fuente, centrado respecto al collider si existe.
 func _add_stock_label(flat_index: int, food: ItemData) -> void:
 	var label := _stock_labels[flat_index]

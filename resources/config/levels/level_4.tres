@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="12"]
 [ext_resource type="Resource" uid="uid://bpb7mdaexy70q" path="res://resources/items/chifle.tres" id="13"]
 [ext_resource type="Texture2D" uid="uid://cqc7y2hfseusr" path="res://assets/sprites/ui/fondos/level4.png" id="13_4r8mv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/fondos/EstadioSinLuz.jpg" id="stadium_blackout"]
 [ext_resource type="Resource" uid="uid://d0k2wagtesou5" path="res://resources/items/limon.tres" id="14"]
 [ext_resource type="Resource" uid="uid://b0oknv14q3n6q" path="res://resources/items/maiz_tostado.tres" id="15"]
 [ext_resource type="Resource" uid="uid://d38cwj0qh00k" path="res://resources/items/jugo_naranja.tres" id="16"]
@@ -41,12 +42,14 @@ minigame_fly_variants = 2
 minigame_middle_fuse_on = true
 minigame_power_restore_seconds = 30.0
 level_id = "level_4"
+minigame_chance = 0.40
 title_key = "LEVEL_4_NAME"
 money_goal = 34
 encebollado_price = 5
 balance = ExtResource("2")
 front_station = ExtResource("3")
 front_background = ExtResource("13_4r8mv")
+blackout_front_background = ExtResource("stadium_blackout")
 left_station = ExtResource("4")
 right_station = ExtResource("5")
 back_station = ExtResource("6")
