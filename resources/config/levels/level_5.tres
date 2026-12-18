@@ -6,7 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://b3x1hu4bropgr" path="res://src/entities/station/corte_desmenuce/CorteDesmenuce.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://cprepstation1" path="res://src/entities/station/PreparationStation.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://6h1tgsfrar2a" path="res://src/entities/station/BackStation.tscn" id="6"]
-[ext_resource type="AudioStream" uid="uid://wyhhija0fihy" path="res://assets/audio/music/GAME_TRACK.mp3" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/nivel_5_musica_oficial.mp3" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/GUSANITO_SONG_PLACEHOLDER.mp3" id="7_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/segunda_fase_bosss.mp3" id="7_boss_phase"]
 [ext_resource type="Resource" uid="uid://b3uogef8kxvhy" path="res://resources/items/encebollado.tres" id="12"]
 [ext_resource type="Resource" uid="uid://bpb7mdaexy70q" path="res://resources/items/chifle.tres" id="13"]
 [ext_resource type="Resource" uid="uid://d0k2wagtesou5" path="res://resources/items/limon.tres" id="14"]
@@ -25,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/Minigame2.tscn" id="minigame_1"]
 [ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="minigame_2"]
 [ext_resource type="PackedScene" path="res://src/ui/MinigameLimpieza.tscn" id="minigame_3"]
+[ext_resource type="PackedScene" path="res://src/ui/MinigameCables.tscn" id="minigame_4"]
 
 [ext_resource type="Resource" path="res://resources/customers/n5_emo/n5_emo.tres" id="n5_emo"]
 [ext_resource type="Resource" path="res://resources/customers/n5_girlie/n5_girlie.tres" id="n5_girlie"]
@@ -34,17 +37,20 @@
 
 [resource]
 script = ExtResource("1")
-minigame_scenes = Array[PackedScene]([ExtResource("minigame_3"), ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2")])
+minigame_scenes = Array[PackedScene]([ExtResource("minigame_3"), ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2"), ExtResource("minigame_4")])
 minigame_coin_count = 9
 minigame_fly_variants = 3
 minigame_black_fly_speed = 2.0
 minigame_red_fly_speed = 2.0
 minigame_red_fly_path = 2.0
 minigame_middle_fuse_on = true
+minigame_fuse_count = 5
+minigame_wire_count = 4
 level_id = "level_5"
 minigame_chance = 0.50
 title_key = "LEVEL_5_NAME"
-money_goal = 39
+money_goal = 20
+goal_ends_day = true
 encebollado_price = 6
 balance = ExtResource("2")
 front_station = ExtResource("3")
@@ -53,6 +59,11 @@ left_station = ExtResource("4")
 right_station = ExtResource("5")
 back_station = ExtResource("6")
 music = ExtResource("7")
+music_volume_db = -8.365
+boss_music = ExtResource("7_boss")
+boss_music_volume_db = -19.765
+boss_phase_music = ExtResource("7_boss_phase")
+boss_phase_music_volume_db = -7.965
 initial_salinity = 40.0
 salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
 customer_pool = Array[ExtResource("20")]([ExtResource("n5_emo"), ExtResource("n5_girlie"), ExtResource("n5_lambona"), ExtResource("n5_otaku"), ExtResource("n5_redoblante")])

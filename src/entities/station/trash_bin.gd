@@ -1,5 +1,8 @@
 class_name TrashBin extends Node2D
 
+## Notifica un descarte aceptado antes de que el ítem salga del árbol.
+signal discarded(item: BaseItem)
+
 ## Tacho de basura: punto de descarte para pedidos preparados que salieron
 ## mal. Se detecta en BaseItem._verify_target_and_drop() por el Area2D hijo,
 ## igual que los clientes y los contenedores.
@@ -38,4 +41,5 @@ func discard(item: BaseItem) -> bool:
 		item.reset_container()
 	else:
 		item.queue_free()
+	discarded.emit(item)
 	return true

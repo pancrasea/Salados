@@ -79,6 +79,7 @@ text = "MINIGAME_2_TITLE"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=237767643]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "MINIGAME_2_BODY"

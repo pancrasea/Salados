@@ -4,6 +4,7 @@
 [ext_resource type="VideoStream" path="res://assets/sprites/ui/anim_credit.ogv" id="2"]
 [ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="3_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/logos/Logo_Negro.png" id="4_logo"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/creditos.mp3" id="5_music"]
 
 [sub_resource type="FontVariation" id="BoldFont"]
 base_font = ExtResource("3_font")
@@ -33,6 +34,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+
+[node name="CreditsMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_music")
+bus = &"MUSIC"
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -424,9 +429,9 @@ layout_mode = 0
 offset_left = 100.0
 offset_top = 2827.0
 offset_right = 950.0
-offset_bottom = 2871.0
+offset_bottom = 2915.0
 mouse_filter = 2
-text = "Bolivar Vintimilla"
+text = "Bolivar Vintimilla\nJohan Garnica"
 label_settings = SubResource("Body")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -484,12 +489,37 @@ layout_mode = 0
 offset_left = 255.0
 offset_top = 2938.0
 offset_right = 795.0
-offset_bottom = 3098.0
+offset_bottom = 3068.0
 mouse_filter = 2
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Thanks" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 3070.0
+offset_right = 950.0
+offset_bottom = 3120.0
+mouse_filter = 2
+text = "CREDITS_THANKS"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpeedHint" type="Label" parent="CameraFrame"]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 20.0
+offset_right = 1720.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "CREDITS_SPEED_HINT"
+horizontal_alignment = 1
 
 [node name="Back" type="Button" parent="CameraFrame"]
 layout_mode = 1
@@ -504,5 +534,6 @@ offset_right = -24.0
 offset_bottom = -20.0
 grow_horizontal = 0
 grow_vertical = 0
+focus_mode = 0
 theme_override_font_sizes/font_size = 34
 text = "GALLERY_BACK"

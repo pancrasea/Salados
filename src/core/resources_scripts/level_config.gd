@@ -7,6 +7,8 @@ class_name LevelConfig extends Resource
 @export var level_id: String = ""
 @export var title_key: String = ""
 @export var money_goal: int = 50
+## Permite cerrar la jornada inmediatamente al alcanzar la meta.
+@export var goal_ends_day: bool = false
 ## Precio base del encebollado en este nivel. -1 usa el precio del recurso.
 @export_range(-1, 100000, 1) var encebollado_price: int = -1
 ## Errores que agotan el HP y terminan el nivel como derrota.
@@ -26,6 +28,9 @@ class_name LevelConfig extends Resource
 @export_range(0.1, 8.0, 0.1) var minigame_red_fly_speed: float = 1.0
 @export_range(0.1, 8.0, 0.1) var minigame_red_fly_path: float = 1.0
 @export var minigame_middle_fuse_on: bool = false
+## Cantidades de elementos interactivos para fusibles y cables por nivel.
+@export_range(3, 5, 1) var minigame_fuse_count: int = 3
+@export_range(2, 4, 1) var minigame_wire_count: int = 4
 ## Segundos de luz al ganar Cables durante un apagón.
 @export_range(0.0, 60.0, 1.0) var minigame_power_restore_seconds: float = 0.0
 @export var balance: RunBalance
@@ -41,6 +46,12 @@ class_name LevelConfig extends Resource
 @export var music: AudioStream
 ## Ganancia base de la pista del nivel, antes del slider global de música.
 @export_range(-40.0, 20.0, 0.001) var music_volume_db: float = -10.215
+## Tema del gusanito, compartido entre su aparición en la historia y el combate.
+@export var boss_music: AudioStream
+@export_range(-40.0, 20.0, 0.001) var boss_music_volume_db: float = -10.215
+## Música de la estación durante la segunda fase, entre encuentros con el jefe.
+@export var boss_phase_music: AudioStream
+@export_range(-40.0, 20.0, 0.001) var boss_phase_music_volume_db: float = -10.215
 
 ## Salinidad en puntos porcentuales. Al alcanzar el umbral se elige un efecto
 ## de la pool una sola vez por intento y permanece hasta terminar el día.
@@ -52,7 +63,9 @@ class_name LevelConfig extends Resource
 @export var salinity_effects: Array[LevelEffect] = []
 ## Precio del mono y puntos de saladez que quita cada pago.
 @export_range(0, 100000, 1) var monkey_cost: int = 4
-@export_range(0.0, 100.0, 1.0) var monkey_salinity_reduction: float = 40.0
+@export_range(0.0, 100.0, 1.0) var monkey_salinity_reduction: float = 100.0
+## Tiempo sin minijuegos tras pagar al mono, medido en segundos de jornada activa.
+@export_range(0.0, 60.0, 1.0) var monkey_minigame_protection_seconds: float = 15.0
 
 ## Clientes y pedidos disponibles durante este nivel.
 @export var customer_pool: Array[CustomerData] = []

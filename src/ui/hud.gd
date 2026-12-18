@@ -34,7 +34,8 @@ const HP_WARNING_ENTRY_DURATION := 0.35
 @onready var salinity_bar: TextureProgressBar = %SalinityBar
 @onready var salinity_value: Label = %SalinityValue
 @onready var salinity_effect: Label = %SalinityEffect
-@onready var patience_bar: ProgressBar = %PatienceBar
+const HEALTH_BAR_SCRIPT := preload("res://src/ui/hud_health_bar.gd")
+@onready var patience_bar: HEALTH_BAR_SCRIPT = %PatienceBar
 @onready var _hp_warning_layer: CanvasLayer = $HpWarningLayer
 @onready var _hp_warning: TextureRect = $HpWarningLayer/HpWarningAnchor/HpWarning
 @onready var _hp_warning_echoes: Node2D = $HpWarningLayer/HpWarningAnchor/Echoes
@@ -42,6 +43,7 @@ const HP_WARNING_ENTRY_DURATION := 0.35
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var hint_label: Label = $HintLabel
 @onready var objective_banner: PanelContainer = $ObjectiveBanner
+@onready var _debug_goal: Button = $DebugGoal
 
 ## Contenedor de tarjetas de pedido (añadido en hud.tscn).
 @onready var orders_panel: HBoxContainer = $OrdersPanel
@@ -52,6 +54,7 @@ signal objective_banner_closed
 var _banner_timer: SceneTreeTimer = null
 var _hp_warning_trigger_hp: int = 0
 var _hp_warning_tween: Tween
+var _pause_only := false
 
 ## Autoload GameManager. Se resuelve por ruta en vez del identificador global
 ## para poder cargar el HUD en arranques headless con `--script`.
@@ -59,13 +62,13 @@ var _game_manager: Node = null
 
 
 func _ready() -> void:
-	$PatiencePanel/Title.minimum_size_changed.connect(_fit_stats_background)
 	# La capa del aviso es independiente y debe ocultarse junto con el HUD.
 	visibility_changed.connect(_sync_hp_warning_layer)
 	_sync_hp_warning_layer()
 	_game_manager = get_node_or_null("/root/GameManager")
 	if _game_manager == null:
 		return
+	_debug_goal.pressed.connect(_on_debug_goal_pressed)
 	var money_signal: Signal = _game_manager.get("money_changed")
 	money_signal.connect(_on_money_changed)
 	var day_signal: Signal = _game_manager.get("day_tick")
@@ -103,11 +106,27 @@ func _on_money_changed(new_amount: int) -> void:
 	_update_goal()
 
 
+## La segunda fase conserva la pausa y la vida, sin los datos de la jornada liquidada.
+func set_pause_only(enabled: bool) -> void:
+	_pause_only = enabled
+	$PatiencePanel.show()
+	$PatiencePanel/DayProgress.visible = not enabled
+	if enabled:
+		info_panel.hide()
+		objective_banner.hide()
+		hint_label.hide()
+	_on_salinity_changed(float(_game_manager.get("salinity")))
+	_update_goal()
+	_update_orders_panel_visibility(int(_game_manager.call("current_side")))
+	_sync_hp_warning_layer()
+
+
 ## La meta usa el saldo disponible; los gastos, como el mono, bajan el progreso.
 func _update_goal() -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	goal_label.visible = level != null
 	day_label.visible = level != null
+	_debug_goal.visible = not _pause_only and OS.is_debug_build() and level != null and level.goal_ends_day
 	if level != null:
 		var earned := int(_game_manager.get("money"))
 		day_label.text = tr("HUD_DAY").format({"number": level.level_id.trim_prefix("level_").to_int()})
@@ -122,41 +141,33 @@ func _update_goal() -> void:
 		money_label.add_theme_color_override("font_color", amount_color)
 
 
-## El fondo del HP se ajusta al texto, centrado sobre el tablero del día.
-func _fit_stats_background() -> void:
-	var title := $PatiencePanel/Title as Label
-	var background := $PatiencePanel/StatsBackground as ColorRect
-	var content_width := ceilf(title.get_minimum_size().x) + 24.0
-	background.offset_left = (title.size.x - content_width) * 0.5
-	background.offset_right = background.offset_left + content_width
+func _on_debug_goal_pressed() -> void:
+	_game_manager.call("debug_set_money_below_goal")
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.
 func _on_salinity_changed(value: float) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
-	$SalinityPanel.visible = level == null or level.salinity_enabled
+	$SalinityPanel.visible = not _pause_only and (level == null or level.salinity_enabled)
 	$SalinityPanel/Title.text = tr("HUD_SALINITY")
 	salinity_bar.value = value
 	salinity_value.text = "%d%%" % roundi(value)
 
 
-## El título muestra HP restante; atender clientes recupera una unidad.
+## La barra muestra HP restante; atender clientes recupera una unidad.
 func _on_sanity_changed(damage: int) -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	var limit := level.max_mistakes if level != null else 10
 	var hp := maxi(limit - damage, 0)
 	$PatiencePanel.show()
-	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": hp})
-	_fit_stats_background()
-	patience_bar.max_value = maxi(limit, 1)
-	patience_bar.value = hp
+	patience_bar.set_health(hp, limit)
 	if _hp_warning_trigger_hp > 0 and (hp == 0 or hp > _hp_warning_trigger_hp):
 		_clear_hp_warning()
 
 
 func _sync_hp_warning_layer() -> void:
-	_hp_warning_layer.visible = visible
-	if not visible:
+	_hp_warning_layer.visible = visible and not _pause_only
+	if not visible or _pause_only:
 		_clear_hp_warning()
 
 
@@ -267,7 +278,7 @@ func _update_orders_panel_visibility(side: int) -> void:
 	var on_front := (side == SIDE_FRONT)
 	# En FRONT: tarjetas del mundo visibles, panel del HUD oculto.
 	# En otras: tarjetas del mundo ocultas (la estación no se ve), panel del HUD visible.
-	orders_panel.visible = (not on_front) and orders_panel.get_child_count() > 0
+	orders_panel.visible = not _pause_only and (not on_front) and orders_panel.get_child_count() > 0
 
 
 ## Solo la vista de preparación separada muestra una indicación fija.
@@ -275,7 +286,7 @@ func _update_hint(side: int) -> void:
 	if hint_label == null:
 		return
 	hint_label.text = tr("HUD_HINT_RIGHT") if side == SIDE_RIGHT else ""
-	hint_label.visible = hint_label.text != ""
+	hint_label.visible = not _pause_only and hint_label.text != ""
 
 
 ## Muestra el banner de objetivo al empezar la partida y lo cierra solo.

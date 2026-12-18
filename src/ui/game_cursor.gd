@@ -13,6 +13,7 @@ var _cut_tween: Tween = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hand.hide()
 	knife.hide()
 	# El PNG tiene margen transparente: (398, 434) es la esquina visible del mango.
@@ -23,7 +24,8 @@ func _process(_delta: float) -> void:
 	var active := navigation.visible and not get_tree().paused
 	if active != _custom_cursor_active:
 		_custom_cursor_active = active
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if active else Input.MOUSE_MODE_VISIBLE
+		# El cursor del sistema permanece visible al probar la rama mobile en PC.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var on_board := active and _mouse_over_cutting_board()
 	if on_board != _knife_active:
 		_knife_active = on_board

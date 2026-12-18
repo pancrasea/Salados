@@ -363,6 +363,11 @@ func receive_item(item: ItemData) -> bool:
 			return false
 		_received_order_items.append_array(delivered)
 		if _received_order_items.size() < order.key().split(",", false).size():
+			# Cada entrega parcial amplía el tiempo máximo y recupera paciencia del mismo cliente.
+			var previous_max := patience_max
+			patience_max += previous_max * 0.4
+			patience_bar.max_value = maxf(patience_max, 0.1)
+			restore_patience_fraction(previous_max * 0.5 / maxf(patience_max, 0.1))
 			item_received.emit(self, item)
 			order_progress_changed.emit()
 			return true

@@ -244,6 +244,9 @@ func _cell_offset(flat_index: int, region: CollisionShape2D) -> Vector2:
 	var grid := _region_grid()
 	var index := flat_index % _per_item()
 	var cell := Vector2(index % grid.x, floori(float(index) / grid.x))
+	# Las pilas de preparados se construyen desde la base del plato hacia arriba.
+	if fixed_stack_grid:
+		cell.y = grid.y - 1 - cell.y
 	var dimensions := (region.shape as RectangleShape2D).size / Vector2(grid)
 	return dimensions * (cell - Vector2(grid - Vector2i.ONE) * 0.5)
 
@@ -293,6 +296,9 @@ func _spawn(food: ItemData, flat_index: int) -> void:
 		item.click_receiver = get_parent()
 	item.scale = item_scale
 	item.position = _slot_position(flat_index)
+	if fixed_stack_grid:
+		# Las filas inferiores quedan delante de las superiores cuando se solapan.
+		item.z_index = _region_grid().y - 1 - floori(float(flat_index % _per_item()) / _region_grid().x)
 	add_child(item)
 	var region := _slot_region(flat_index)
 	if region != null:

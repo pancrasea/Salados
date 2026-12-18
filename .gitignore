@@ -16,3 +16,8 @@ data_*/
 mono_crash.*.json
 
 /android/build/libs/**/*.aar
+
+# Pistas locales reemplazadas y copia duplicada del tema del gusanito.
+/assets/audio/music/GUSANITO_SONG.mp3*
+/assets/audio/music/cancion_minijuego_bossfinal.mp3*
+/assets/sprites/GUSANITO_SONG_PLACEHOLDER.mp3*

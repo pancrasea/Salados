@@ -17,6 +17,7 @@ var _patience_bar: ProgressBar = null
 var _price_label: Label = null
 var _patience_style: StyleBoxFlat = null
 var _world_card: bool = false
+var _world_card_width := 220.0
 
 
 ## Vincula esta tarjeta a un cliente; `world_card` distingue la tarjeta del
@@ -76,6 +77,8 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 		_price_label.show()
 	else:
 		_price_label.hide()
+	if _world_card:
+		_fit_world_card.call_deferred()
 
 	# ── Paciencia ────────────────────────────────────────────────────────────
 	_patience_bar.max_value = maxf(customer.patience_max, 0.1)
@@ -90,6 +93,14 @@ func setup(customer: CustomerBase, _index: int, world_card: bool = false) -> voi
 
 func _on_order_progress_changed() -> void:
 	setup(_customer, 0, _world_card)
+
+
+## Conserva el ancho de mobile incluso cuando solo queda el jugo del pedido.
+func _fit_world_card() -> void:
+	custom_minimum_size = Vector2(_world_card_width, 265.0 if _extras_row.visible else 0.0)
+	reset_size()
+	_world_card_width = maxf(_world_card_width, size.x)
+	position.x = -size.x * 0.5
 
 
 ## Desconecta las señales del cliente anterior para evitar callbacks huérfanos.
@@ -156,6 +167,7 @@ func _rebuild_extras(extras: Array) -> void:
 func _on_patience_changed(_customer_ref: CustomerBase, remaining: float) -> void:
 	if _patience_bar == null:
 		return
+	_patience_bar.max_value = maxf(_customer_ref.patience_max, 0.1)
 	_patience_bar.value = remaining
 	_update_patience_color(remaining / maxf(_patience_bar.max_value, 0.1))
 

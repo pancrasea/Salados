@@ -8,6 +8,7 @@ LEVEL_RESTART,Reiniciar nivel,Restart level,Reiniciar fase
 TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
 TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda.","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left.","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda."
 TUTORIAL_DIALOGUE_PREP,"Escoge una yuca, una cebolla y un pescado. ¡Uno de cada uno!","Select one cassava, one onion and one fish. One of each!","Escolha uma mandioca, uma cebola e um peixe. Um de cada!"
+TUTORIAL_GUIDE_DISCARD,"Uy, para comenzar botemos eso. Arrastra ese encebollado al basurero.","Oops, let's start by throwing that away. Drag that encebollado into the trash.","Ops, para começar vamos jogar isso fora. Arraste esse encebollado para a lixeira."
 TUTORIAL_GUIDE_FISH_MISSING,"¡Oh, no! No hay pescado… Tranqui, mi bro. Ve a la derecha para reponerlo. ¡Yo te ayudo!","Oh, no! We're out of fish… Relax, bro. Go right to restock. I'll help you!","Ah, não! Estamos sem peixe… Relaxa, mano. Vá para a direita para repor. Eu te ajudo!"
 TUTORIAL_GUIDE_FISH_REFILL,"Haz clic en mí y elige el pescado. ¡Enseguida te lo traigo!","Click on me and choose the fish. I'll bring it right away!","Clique em mim e escolha o peixe. Já trago para você!"
 TUTORIAL_GUIDE_FISH_READY,"¡Ya tenemos pescado! Pulsa la flecha de la derecha para ir a la estación de corte.","We've got fish! Press the right arrow to go to the cutting station.","Já temos peixe! Aperte a seta da direita para ir à estação de corte."
@@ -19,9 +20,9 @@ TUTORIAL_DIALOGUE_READY,¡Estoy listo!,I'm ready!,Estou pronto!
 LEVEL_TWO_DIALOGUE_JUICE,"Ñaño, ya conseguí una jarrita para los jugos. Vamos a la estación de la derecha.","Bro, I got us a little pitcher for the juice. Let's go to the station on the right.","Mano, já consegui uma jarrinha para os sucos. Vamos para a estação da direita."
 TUTORIAL_GUIDE_SERVE_JUICES,Arrastra el vaso hasta la jarra y mantenlo ahí hasta que se llene. Sirve tres jugos.,Drag the cup to the pitcher and hold it there until it fills. Serve three juices.,Arraste o copo até a jarra e segure até encher. Sirva três sucos.
 TUTORIAL_GUIDE_JUICE_BELL,"¡Listo! Haz clic en la campana para enviar los tres jugos a la estación de entrega.","All set! Click the bell to send all three juices to the serving station.","Pronto! Clique no sino para enviar os três sucos à estação de entrega."
-LEVEL_TWO_DIALOGUE_SALINITY,"¡Oh! Y parece que va a llover. Eso hará que los clientes se impacienten más rápido :(","Oh! And it looks like it's going to rain. That'll make customers lose patience faster :(","Ah! E parece que vai chover. Isso vai fazer os clientes perderem a paciência mais rápido :("
-LEVEL_THREE_DIALOGUE_INTRO,"¡Cheverísimo, ñaño! ¡Sigamos así! Aunque mi sentido arácnido me dice que hoy pasarán cosas raras... Tengo miedo. :S","Awesome, bro! Let's keep it up! Though my spider-sense tells me weird things are going to happen today... I'm scared. :S","Show, mano! Vamos continuar assim! Mas meu sentido aranha diz que coisas estranhas vão acontecer hoje... Estou com medo. :S"
-LEVEL_THREE_DIALOGUE_TOPPINGS,"¡Mi ñaño, ya tenemos toppings! ¡A los clientes les encantarán! :D","Bro, we've got toppings now! The customers are going to love them! :D","Meu mano, agora temos acompanhamentos! Os clientes vão adorar! :D"
+LEVEL_TWO_DIALOGUE_SALINITY,"¡Oh! Y parece que va a llover. Eso hará que los clientes se impacienten más rápido...","Oh! And it looks like it's going to rain. That'll make customers lose patience faster...","Ah! E parece que vai chover. Isso vai fazer os clientes perderem a paciência mais rápido..."
+LEVEL_THREE_DIALOGUE_INTRO,"¡Cheverísimo, ñaño! ¡Sigamos así! Aunque mi sentido arácnido me dice que hoy pasarán cosas raras... Tengo miedo...","Awesome, bro! Let's keep it up! Though my spider-sense tells me weird things are going to happen today... I'm scared...","Show, mano! Vamos continuar assim! Mas meu sentido aranha diz que coisas estranhas vão acontecer hoje... Estou com medo..."
+LEVEL_THREE_DIALOGUE_TOPPINGS,"¡Mi ñaño, ya tenemos toppings! ¡A los clientes les encantarán!","Bro, we've got toppings now! The customers are going to love them!","Meu mano, agora temos acompanhamentos! Os clientes vão adorar!"
 LEVEL_FOUR_DIALOGUE_INTRO,"¡Muy bien, ñaño! A este ritmo podremos vencer al demonio muy pronto.","Great job, bro! At this rate, we'll be able to defeat the demon very soon.","Muito bem, mano! Nesse ritmo, vamos conseguir derrotar o demônio logo, logo."
 TUTORIAL_DIALOGUE_PAUSE_TIP,"¡Ah! Casi me olvido: te dejé el tutorial en el menú de pausa por si necesitas ayuda. Ji, ji.","Oh! I almost forgot. I left the tutorial in the pause menu in case you need help. Hehe.","Ah! Quase esqueci: deixei o tutorial no menu de pausa caso você precise de ajuda. Hehe."
 LEVEL_SELECT_TITLE,Selecciona un nivel,Select a level,Escolha um nível
@@ -64,7 +65,16 @@ MINIGAME_DEBUG_WIRES,Probar cables,Test wires,Testar cabos
 MINIGAME_2_TITLE,Minijuego #2,Minigame #2,Minijogo #2
 MINIGAME_2_BODY,Haz clic en las tres moscas antes de que acabe el tiempo.,Click all three flies before time runs out.,Clique nas três moscas antes que o tempo acabe.
 MINIGAME_3_TITLE,Minijuego #3: Fusibles,Minigame #3: Fuses,Minijogo #3: Fusíveis
-MINIGAME_3_BODY,Activa los tres fusibles.,Turn on all three fuses.,Ative os três fusíveis.
+MINIGAME_3_BODY,Activa todos los fusibles.,Turn on all the fuses.,Ative todos os fusíveis.
+MINIGAME_COINS_CUSTOMER,Cliente,Customer,Cliente
+MINIGAME_COINS_DIALOGUE,"¡UY, DISCULPE! ¡SOLO TENÍA MONEDITAS! Ordénelas por tamaño. Chau.","OH, SORRY! I ONLY HAD COINS! Sort them by size. Bye.","OPA, DESCULPE! SÓ TINHA MOEDINHAS! Separe por tamanho. Tchau."
+MINIGAME_FLIES_DIALOGUE,"¡LUCHO, QUÉ SALADOS! ¡TENEMOS MOSCAAAS! ¡Aplástalas!","LUCHO, JUST OUR LUCK! WE HAVE FLIES! Squash them!","LUCHO, QUE AZAR! TEMOS MOSCAS! Esmague todas!"
+MINIGAME_FUSES_DIALOGUE,"¡Ñaño, enciende todos los fusibles antes de que se acabe el tiempo!","Bro, switch on every fuse before time runs out!","Mano, ligue todos os fusíveis antes que o tempo acabe!"
+MINIGAME_ICE_CREAM_DIALOGUE,"¡Qué calor! Cómete ese helado a clics antes de que se derrita.","It's so hot! Click to eat that ice cream before it melts.","Que calor! Clique para comer esse sorvete antes que derreta."
+MINIGAME_CLEANING_DIALOGUE,"¡Uy, qué reguero! Arrastra el trapo y frota tres veces cada mancha.","What a mess! Drag the cloth and rub each stain three times.","Que bagunça! Arraste o pano e esfregue cada mancha três vezes."
+MINIGAME_WIRES_DIALOGUE,"¡Pilas! Conecta cada cable con su salida del mismo color y símbolo.","Heads up! Connect each wire to its matching color and symbol.","Atenção! Conecte cada cabo à saída da mesma cor e símbolo."
+CINEMATIC_HIDE_DIALOGUE,Ocultar,Hide,Ocultar
+CINEMATIC_SHOW_DIALOGUE,Mostrar,Show,Mostrar
 MINIGAME_1_BODY,Ordena las seis monedas por tamaño.,Sort the six coins by size.,Organize as seis moedas por tamanho.
 MINIGAME_SMALL,Pequeñas,Small,Pequenas
 MINIGAME_MEDIUM,Medianas,Medium,Médias
@@ -119,11 +129,14 @@ CREDITS_ASSET_DESIGN,Diseño de recursos del juego,Game Asset Design,Design de r
 CREDITS_UI_DESIGN,Diseño de interfaz,UI Design,Design de interface
 CREDITS_ANIMATION,Animación,Animation,Animação
 CREDITS_SOUND_DESIGN,Diseño de sonido,Sound Design,Design de som
+CREDITS_THANKS,¡Gracias por jugar nuestro jueguito!,Thanks for playing our little game!,Obrigado por jogar nosso joguinho!
+CREDITS_SPEED_HINT,Mantén pulsada la pantalla para acelerar,Hold the screen to speed up,Mantenha a tela pressionada para acelerar
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
 MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets/sprites/ui/buttons/botones_hd_en.png,res://assets/sprites/ui/buttons/botones_hd_br.png
 MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
 END_TITLE,DÍA TERMINADO,DAY OVER,DIA ENCERRADO
 END_RETURN,Volver al menú,Back to menu,Voltar ao menu
+END_SUPPORT_DEMO,"¡Apoya la demo, por favor!",Please support the demo!,"Apoie a demo, por favor!"
 END_NEXT_LEVEL,Siguiente nivel,Next level,Próximo nível
 END_EARNINGS,Ganado Hoy: ${earnings},Earned Today: ${earnings},Ganho Hoje: ${earnings}
 END_HP_EXCESS,HP: {hp}    Excedente: ${excess},HP: {hp}    Surplus: ${excess},HP: {hp}    Excedente: ${excess}
@@ -308,7 +321,7 @@ L1_EPILOGUE_17,Lucho y Milo van a la última página y firman sin leer nada.,Luc
 L1_EPILOGUE_18,Trato hecho.,Deal sealed.,Trato feito.
 L1_EPILOGUE_19,"¡Jamás deshecho! ¡Ja, ja, ja!",Never to be undone! Ha ha ha!,Jamais desfeito! Ha ha ha!
 L1_EPILOGUE_20,Lucho y Milo se ríen sin entender qué pasa.,Lucho and Milo laugh without realizing what's happening.,Lucho e Milo riem sem entender o que está acontecendo.
-L1_EPILOGUE_21,Al Pelado le salen cuernos entre el pelo. De su espalda brotan unas enormes alas negras que revelan su verdadera forma. El Diablo.,Horns sprout from the stranger's hair. Enormous black wings unfurl from his back and reveal his true form. The Devil.,Chifres brotam entre os cabelos do rapaz. Enormes asas negras se abrem nas suas costas e revelam sua verdadeira forma. O Diabo.
+L1_EPILOGUE_21,Al Pelado le salen cuernos entre el pelo. De su espalda brotan unas enormes alas rojas que revelan su verdadera forma. El Diablo.,Horns sprout from the stranger's hair. Enormous red wings unfurl from his back and reveal his true form. The Devil.,Chifres brotam entre os cabelos do rapaz. Enormes asas vermelhas se abrem nas suas costas e revelam sua verdadeira forma. O Diabo.
 L1_EPILOGUE_22,"¡Ahora ustedes estarán salados para siempre! ¡Ja, ja, ja!",Now you're cursed with bad luck forever! Ha ha ha!,Agora vocês vão ter azar para sempre! Ha ha ha!
 L1_EPILOGUE_23,"¡En qué me metiste, Milo!","What have you gotten me into, Milo?!","No que você me meteu, Milo?!"
 L1_EPILOGUE_24,"No sé, mi pana, pero te aseguro que saldremos de esta.","I don't know, buddy, but I promise we'll get out of this.","Não sei, meu chapa, mas eu garanto que a gente vai sair dessa."
@@ -363,7 +376,7 @@ L1_DEVIL,Diablo,Devil,Diabo
 "L5_B_37","Milo… No sé qué idea está rondando por tu cabeza, pero espero que sea buena.","Milo… I don't know what idea's running through your head, but I hope it's a good one.","Milo… Não sei que ideia está passando pela sua cabeça, mas espero que seja boa."
 "L5_B_38","¡SI ME QUEDO SIN CLIENTES, LO OBLIGARÉ A ÉL A SERLO! ¡LUCHO! ¡HAZ LOS ENCEBOLLADOS MÁS CALIENTES QUE TENGAS! ¡TENGO UN PLAN! ¡ESTA VEZ YO LOS SIRVO!","IF I'M LEFT WITHOUT CUSTOMERS, I'LL MAKE HIM ONE! LUCHO! MAKE THE HOTTEST ENCEBOLLADOS YOU CAN! I'VE GOT A PLAN! THIS TIME I'LL SERVE THEM!","SE FICAR SEM CLIENTES, VOU OBRIGAR ELE A SER UM! LUCHO! FAÇA OS ENCEBOLLADOS MAIS QUENTES QUE PUDER! TENHO UM PLANO! DESTA VEZ EU SIRVO!"
 "L5_B_39","¡ESA ESSSS!","THAT'S IIIIT!","É ISSOOO!"
-"L5_B_40","¡Lucho, tú cocinas! Esperaré tus pedidos y les pondré bastante ají al encebollado. ¡Cuando lleguen esos gusanos cizañosos se los meto en la boca!","Lucho, you cook! I'll wait for your orders and add plenty of chili to the encebollado. When those troublemaking worms arrive, I'll shove it into their mouths!","Lucho, você cozinha! Vou esperar seus pedidos e colocar bastante pimenta no encebollado. Quando aqueles vermes encrenqueiros chegarem, enfio na boca deles!"
+"L5_B_40","¡Lucho, tú cocinas! Esperaré tus pedidos y les pondré bastante ají al encebollado. ¡Cuando lleguen esos gusanos cizañosos se los encajo en la trompa!","Lucho, you cook! I'll wait for your orders and add plenty of chili to the encebollado. When those troublemaking worms arrive, I'll shove it right down their gullets!","Lucho, você cozinha! Vou esperar seus pedidos e colocar bastante pimenta no encebollado. Quando aqueles vermes encrenqueiros chegarem, enfio na goela deles!"
 "L5_B_41","¡Ok, yo te sigo! ¡JA, JA, JA! ¡AHÍ VIENE!","Okay, I'm with you! HA, HA, HA! HERE IT COMES!","Tá, eu te sigo! HA, HA, HA! LÁ VEM ELE!"
 "L5_BOSS_HIT_00","¡El recorrido de la discordia!","The ride of discord!","O passeio da discórdia!"
 "L5_BOSS_HIT_01","¡EY, PELADO! ¡UN ALMUERCITO!","HEY, BLONDIE! A LITTLE LUNCH!","EI, RAPAZ! UM ALMOCINHO!"
@@ -377,10 +390,10 @@ L1_DEVIL,Diablo,Devil,Diabo
 "L5_BOSS_HIT_09","Lucho y Milo siguen lanzando encebollados hasta derrotar al gusanito.","Lucho and Milo keep throwing encebollados until they defeat the little worm train.","Lucho e Milo continuam lançando encebollados até derrotar o trenzinho."
 "L5_BOSS_MISS_01","¡EY, PELADO! ¡UN ALMUERCITO!","HEY, BLONDIE! A LITTLE LUNCH!","EI, RAPAZ! UM ALMOCINHO!"
 "L5_BOSS_MISS_02","¡Rico! Me encanta. ¡Sigue haciendo dinero para mí! ¡NOS VAMOS!","Delicious! I love it. Keep making money for me! WE'RE OFF!","Delicioso! Adorei. Continue ganhando dinheiro pra mim! VAMOS EMBORA!"
-"L5_BOSS_MISS_03","Yo quiero chifle :(","I want chifle :(","Eu quero chifle :("
+"L5_BOSS_MISS_03","Yo quiero chifle...","I want chifle...","Eu quero chifle..."
 "L5_BOSS_MISS_04","¡NO, por traidor!","NO, you traitor!","NÃO, seu traidor!"
 "L5_BOSS_MISS_05","¡Encontraremos una forma de derrotarlo!","We'll find a way to defeat him!","Vamos encontrar um jeito de derrotá-lo!"
-"L5_C_01","El Pelado tose y se guacarea. El gusanito se ha desinflado hasta parecer una serpiente infernal.","The stranger coughs and throws up. The little worm train has deflated into something resembling a hellish serpent.","O rapaz tosse e vomita. O trenzinho murchou a ponto de parecer uma serpente infernal."
+"L5_C_01","El Pelado tose y se vomita. El gusanito se ha desinflado hasta parecer una serpiente infernal.","The stranger coughs and throws up. The little worm train has deflated into something resembling a hellish serpent.","O rapaz tosse e vomita. O trenzinho murchou a ponto de parecer uma serpente infernal."
 "L5_C_02","¡NOOOO, LEWIS!","NOOOO, LEWIS!","NÃOOO, LEWIS!"
 "L5_C_03","¡JEFECITO, TIENE QUE REVIVIRLA! ¡ES LA MASCOTA DEL SEÑOR LEVYAN!","BOSS, YOU HAVE TO REVIVE IT! IT'S LORD LEVYAN'S PET!","CHEFINHO, VOCÊ PRECISA REVIVÊ-LA! É O BICHINHO DO SENHOR LEVYAN!"
 "L5_C_04","¿La mascota de quién?","Whose pet?","O bichinho de quem?"
@@ -392,7 +405,7 @@ L1_DEVIL,Diablo,Devil,Diabo
 "L5_C_10","Pues verán… Acaban de «matar» a la mascota del señor Levyan. Si no salimos de aquí lo más pronto posible, probablemente vendrá un representante suyo a…","Well, you see… You just 'killed' Lord Levyan's pet. If we don't leave as soon as possible, one of his representatives is probably going to come to…","Bem, vejam… Vocês acabaram de «matar» o bichinho do senhor Levyan. Se não sairmos daqui logo, provavelmente virá um representante dele para…"
 "L5_C_11","¿Lucho y Milo, vendedores de encebollados de Carvelio?","Lucho and Milo, Carvelio's encebollado vendors?","Lucho e Milo, vendedores de encebollado do Carvelio?"
 "L5_C_12","¿¡EEHH?!","HUH?!","QUÊ?!"
-"L5_C_13","Quedan baneados de vender encebollado por daño y perjuicio directo a la mascota real del señor Levyan, rey del círculo de la envidia. Su jefe será informado y… ¡Oigan! ¿Adónde van? ¡EY!","You're banned from selling encebollado for directly harming the royal pet of Lord Levyan, king of the circle of envy. Your boss will be informed and… Hey! Where are you going? HEY!","Vocês ficam banidos de vender encebollado por dano e prejuízo direto ao bichinho real do senhor Levyan, rei do círculo da inveja. Seu chefe será informado e… Ei! Aonde vocês vão? EI!"
+"L5_C_13","Quedan baneados de vender encebollado por daño y perjuicio directo a la mascota real del Señor Levyan, Rey del Círculo de la Envidia. Su jefe será informado y… ¡Oigan! ¿Adónde van? ¡EY!","You're banned from selling encebollado for directly harming the royal pet of Lord Levyan, King of the Circle of Envy. Your boss will be informed and… Hey! Where are you going? HEY!","Vocês ficam banidos de vender encebollado por dano e prejuízo direto ao bichinho real do Senhor Levyan, Rei do Círculo da Inveja. Seu chefe será informado e… Ei! Aonde vocês vão? EI!"
 "L5_C_14","¡CÓRRELE, MILO! ¡LOS ROBABURROS!","RUN, MILO! THE COPS!","CORRE, MILO! OS TIRAS!"
 "L5_C_15","¡ESPÉRAME!","WAIT FOR ME!","ME ESPERA!"
 "L5_C_16","¡GRACIAS POR SALVARNOS!","THANK YOU FOR SAVING US!","OBRIGADA POR NOS SALVAR!"

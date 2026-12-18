@@ -65,13 +65,19 @@ func _ready() -> void:
 
 ## Baraja las salidas en la columna derecha y conserva la pareja de cada entrada.
 func _spawn_wires() -> void:
-	var socket_rows: Array[int] = [0, 1, 2, 3]
+	var count := level_config.minigame_wire_count if level_config != null else WIRE_ART.size()
+	var selected_art := WIRE_ART.duplicate()
+	selected_art.shuffle()
+	var socket_rows: Array[int] = []
+	for index in count:
+		socket_rows.append(index)
 	socket_rows.shuffle()
 	var highlight_material := ShaderMaterial.new()
 	highlight_material.shader = HOVER_SHADER
-	for index in WIRE_ART.size():
-		var art: Array = WIRE_ART[index]
-		var row_y := ROW_Y + index * ROW_SPACING
+	var first_row := ROW_Y + (WIRE_ART.size() - count) * ROW_SPACING * 0.5
+	for index in count:
+		var art: Array = selected_art[index]
+		var row_y := first_row + index * ROW_SPACING
 		var wire := Wire.new()
 		wire.home = Vector2(PLUG_X, row_y)
 		wire.anchor = Vector2(LEFT_EDGE, row_y)
@@ -79,7 +85,7 @@ func _spawn_wires() -> void:
 		wire.socket = _make_sprite(art[2], art[3], 1)
 		wire.plug_highlight = _add_highlight(wire.plug, highlight_material)
 		wire.socket_highlight = _add_highlight(wire.socket, highlight_material)
-		wire.socket.position = Vector2(SOCKET_X, ROW_Y + socket_rows[index] * ROW_SPACING)
+		wire.socket.position = Vector2(SOCKET_X, first_row + socket_rows[index] * ROW_SPACING)
 		wire.body = _make_sprite(art[4], art[5], 0)
 		wire.body.centered = false
 		wire.body.offset.y = -art[5].size.y * 0.5

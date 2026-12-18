@@ -8,6 +8,7 @@ const AUDIO_SETTINGS_PATH: String = "user://audio_settings.cfg"
 var sfx_volume_scale: float = DEFAULT_SFX_VOLUME
 var music_volume_scale: float = DEFAULT_MUSIC_VOLUME
 var _music_base_db: float = -10.0
+var _boss_music_base_db: float = -10.0
 ## Igualación respecto a GAME_TRACK (-15.95 LUFS); se aplica antes del slider.
 const MINIGAME_BASE_DB: float = -16.385
 var _music_muffle_bus: int = -1
@@ -15,6 +16,7 @@ var _music_muffle_effect: int = -1
 
 @onready var music_player: AudioStreamPlayer = $MusicStreamPlayer
 @onready var minigame_player: AudioStreamPlayer = $MinigameMusicPlayer
+@onready var boss_music_player: AudioStreamPlayer = $BossMusicPlayer
 @onready var rain_player: AudioStreamPlayer = $RainPlayer
 @onready var effects_pool: Node = $EffectsPool
 
@@ -197,6 +199,7 @@ func play_stream(stream: AudioStream, volume_db: float = -10.0) -> void:
 	rain_player.volume_db = music_player.volume_db
 	music_player.bus = "MUSIC"
 	music_player.play()
+	music_player.stream_paused = false
 
 
 ## Aplica el volumen de música al instante y lo conserva entre sesiones.
@@ -204,6 +207,7 @@ func set_music_volume(value: float) -> void:
 	music_volume_scale = clampf(value, 0.0, 1.0)
 	music_player.volume_db = _scaled_volume_db(_music_base_db, music_volume_scale)
 	minigame_player.volume_db = _scaled_volume_db(MINIGAME_BASE_DB, music_volume_scale)
+	boss_music_player.volume_db = _scaled_volume_db(_boss_music_base_db, music_volume_scale)
 	rain_player.volume_db = music_player.volume_db
 	_save_audio_settings()
 
@@ -252,6 +256,40 @@ func pause_music() -> bool:
 func resume_music() -> void:
 	if music_player.stream_paused:
 		music_player.stream_paused = false
+
+
+## Inicia o reanuda el tema del gusanito sin perder su posición entre cinemática y combate.
+## Devuelve si la música normal se pausó para que el llamador pueda restaurarla.
+func play_boss_music(stream: AudioStream, volume_db: float) -> bool:
+	if stream == null:
+		return false
+	var resume_level := pause_music()
+	if boss_music_player.stream != stream:
+		boss_music_player.stop()
+		boss_music_player.stream = stream
+	var mp3 := stream as AudioStreamMP3
+	if mp3 != null:
+		mp3.loop = true
+	_boss_music_base_db = volume_db
+	boss_music_player.volume_db = _scaled_volume_db(volume_db, music_volume_scale)
+	if boss_music_player.stream_paused:
+		boss_music_player.stream_paused = false
+	elif not boss_music_player.playing:
+		boss_music_player.play()
+	return resume_level
+
+
+## Pausa el tema especial conservando el segundo exacto de reproducción.
+func pause_boss_music() -> void:
+	if boss_music_player.playing:
+		boss_music_player.stream_paused = true
+
+
+## Libera la pista al finalizar el encuentro o salir del nivel.
+func stop_boss_music() -> void:
+	boss_music_player.stop()
+	boss_music_player.stream_paused = false
+	boss_music_player.stream = null
 
 
 ## Pausa la pista del nivel y continúa la pista compartida de minijuegos.
