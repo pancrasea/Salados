@@ -57,6 +57,8 @@ func _ready() -> void:
 			inventory.inventario_actualizado.connect(_on_raw_stock_changed)
 		var station_signal: Signal = game_manager.get("station_changed")
 		station_signal.connect(_on_station_changed)
+	# Al ocultar la estación, apaga el aviso aunque no haya variado el stock.
+	visibility_changed.connect(_refresh_raw_stock_visuals)
 	_refresh_raw_stock_visuals()
 
 
@@ -69,7 +71,7 @@ func _on_station_changed(_side: int) -> void:
 
 
 ## Los sprites fijos permanecen visibles en rojo al agotarse su stock; la
-## flecha derecha avisa mientras falta al menos un crudo en esta estación.
+## flecha izquierda avisa mientras falta al menos un crudo en esta estación.
 func _refresh_raw_stock_visuals() -> void:
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager == null:
@@ -91,13 +93,13 @@ func _refresh_raw_stock_visuals() -> void:
 	if navigation != null:
 		var on_cutting_station := is_visible_in_tree() \
 			and int(game_manager.call("current_side")) == SIDE_LEFT
-		navigation.call("set_arrow_warning", SIDE_RIGHT, any_empty and on_cutting_station)
+		navigation.call("set_arrow_warning", SIDE_LEFT, any_empty and on_cutting_station)
 
 
 func _exit_tree() -> void:
 	var navigation := get_node_or_null("/root/Main/MouseInteraction")
 	if navigation != null:
-		navigation.call("set_arrow_warning", SIDE_RIGHT, false)
+		navigation.call("set_arrow_warning", SIDE_LEFT, false)
 
 
 ## Enciende el contorno del sprite fijo correspondiente al crudo bajo el cursor.

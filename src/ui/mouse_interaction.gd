@@ -64,6 +64,9 @@ func _on_right_gui_input(event: InputEvent) -> void:
 ## Parpadeo continuo de una flecha mientras una estación necesita atención.
 ## Desactivarlo restaura de inmediato el color normal.
 func set_arrow_warning(side: int, enabled: bool) -> void:
+	# Los avisos de reposición pertenecen únicamente a corte y emplatado.
+	if enabled and (_game_manager == null or int(_game_manager.call("current_side")) != SIDE_LEFT):
+		enabled = false
 	var arrow := _arrow_for_side(side)
 	if arrow == null:
 		return
@@ -84,6 +87,8 @@ func set_arrow_warning(side: int, enabled: bool) -> void:
 
 ## Aviso corto tras un clic rechazado por falta de espacio.
 func flash_arrow(side: int) -> void:
+	if _game_manager == null or int(_game_manager.call("current_side")) != SIDE_LEFT:
+		return
 	var arrow := _arrow_for_side(side)
 	if arrow == null:
 		return
@@ -108,6 +113,15 @@ func _arrow_for_side(side: int) -> Control:
 
 
 func _on_station_changed(side: int) -> void:
+	if side != SIDE_LEFT:
+		for warning_side in _warning_tweens.keys():
+			set_arrow_warning(warning_side, false)
+		for flash_side in _flash_tweens.keys():
+			var flash := _flash_tweens[flash_side] as Tween
+			if flash != null:
+				flash.kill()
+			_arrow_for_side(flash_side).modulate = Color.WHITE
+		_flash_tweens.clear()
 	seccion_actual.text = tr("NAV_SECTION").format({"section": _side_name(side)})
 	left.show()
 	right.show()
