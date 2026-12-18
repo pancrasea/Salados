@@ -15,16 +15,22 @@ const CREDITS_SCENE = preload("res://src/ui/CreditsView.tscn")
 const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
+const FINAL_SCREEN_SCENE = preload("res://src/ui/FinalScreen.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
 const LEVEL_ONE_CINEMATIC_SCENE = preload("res://src/ui/LevelOneCinematic.tscn")
+const BOSS_PLACEHOLDER_SCENE = preload("res://src/ui/BossPlaceholder.tscn")
+const BOSS_PHASE_SCRIPT = preload("res://src/ui/boss_placeholder.gd")
 const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
 const RAW_FISH: ItemData = preload("res://resources/items/item_albacora.tres")
+const PREPARED_FISH: ItemData = preload("res://resources/items/pescado_desmenuzado.tres")
+const ENCEBOLLADO: ItemData = preload("res://resources/items/encebollado.tres")
 enum TutorialDialogueStep {
 	INACTIVE, WAIT_FOR_LEFT, SELECT_RAW, CUT, PLATE_INGREDIENTS, PLATE_SOUP,
 	DISPATCH, WAIT_FOR_FRONT, WAIT_FOR_DELIVERY, WAIT_FOR_JUICE_STATION,
 	SERVE_JUICES, DISPATCH_JUICES,
 	WAIT_FOR_FISH_STATION, WAIT_FOR_FISH_REFILL, RETURN_TO_CUT,
+	DISCARD_STARTER,
 }
 const SPOTLIGHT_SCRIPT = preload("res://src/ui/tutorial_spotlight.gd")
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
@@ -45,6 +51,7 @@ var _tutorial_modal: TutorialSlides = null
 var _intro_dialogue: DialogueBox = null
 var _level_cinematic: LevelOneCinematic
 var _victory_credits: Control
+var _boss_phase: Node2D
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _guided_tutorial_active := false
 var _tutorial_resume_game: bool = false
@@ -104,6 +111,8 @@ func start_game() -> void:
 	if _starting_level:
 		return
 	_starting_level = true
+	_cancel_boss_phase()
+	AudioManager.stop_boss_music()
 	_reset_guided_tutorial()
 	var transition := CanvasLayer.new()
 	transition.layer = 100
@@ -224,7 +233,7 @@ func start_game() -> void:
 		_sync_tutorial_skip()
 		_tutorial_back = GameManager.get_station(GameManager.Side.BACK) as BackStation
 		_tutorial_back.refill_finished.connect(_on_tutorial_fish_refilled)
-		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_MISSING", _begin_guided_preparation)
+		_begin_guided_discard(main_station)
 	elif level != null and level.level_id == "level_2" and not resuming:
 		_tutorial_back = GameManager.get_station(GameManager.Side.BACK) as BackStation
 		if _tutorial_back != null and _tutorial_back.juice_enabled:
@@ -277,6 +286,27 @@ func _begin_guided_preparation() -> void:
 	_tutorial_prep.guided_mode = 0
 	_set_guided_step(TutorialDialogueStep.WAIT_FOR_FISH_STATION)
 	get_tree().paused = false
+
+
+## Un plato de muestra enseña el descarte sin consumir materia prima ni almacén.
+func _begin_guided_discard(front: Node) -> void:
+	var plate := ENCEBOLLADO.duplicate() as ItemData
+	plate.preparation_ingredients = [PREPARED_FISH, PREPARED_FISH, PREPARED_FISH]
+	var zone := front.get_node("DraggableZone") as DraggableZone
+	if not zone.receive(plate):
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_MISSING", _begin_guided_preparation)
+		return
+	var trash := front.get_node("TrashBin") as TrashBin
+	trash.discarded.connect(_on_tutorial_starter_discarded)
+	_set_guided_step(TutorialDialogueStep.DISCARD_STARTER)
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_DISCARD")
+
+
+func _on_tutorial_starter_discarded(item: BaseItem) -> void:
+	if _tutorial_dialogue_step != TutorialDialogueStep.DISCARD_STARTER or item.data.item_id != "encebollado":
+		return
+	_set_guided_step(TutorialDialogueStep.WAIT_FOR_FISH_STATION)
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_MISSING", _begin_guided_preparation)
 
 
 ## Permite volver a corte únicamente después de recibir el pescado de Milo.
@@ -380,6 +410,7 @@ func tutorial_allows_turn(direction: int) -> bool:
 func tutorial_allows_plate_drop(target: Node) -> bool:
 	match _tutorial_dialogue_step:
 		TutorialDialogueStep.INACTIVE: return true
+		TutorialDialogueStep.DISCARD_STARTER: return target is TrashBin
 		TutorialDialogueStep.DISPATCH: return target is DispatchZone
 		TutorialDialogueStep.WAIT_FOR_DELIVERY: return target == _tutorial_milo
 	return false
@@ -512,6 +543,14 @@ func _refresh_spotlight() -> void:
 	var rects: Array[Rect2] = []
 	var direction := 0
 	match _tutorial_dialogue_step:
+		TutorialDialogueStep.DISCARD_STARTER:
+			var front := GameManager.get_station(GameManager.Side.FRONT)
+			if is_instance_valid(front):
+				var trash := front.get_node("TrashBin") as TrashBin
+				rects.append(_shape_focus(trash.get_node("Area2D/CollisionShape2D") as CollisionShape2D))
+				for child in front.get_node("DraggableZone").get_children():
+					if child is BaseItem and not child.is_queued_for_deletion():
+						rects.append(_sprite_focus(child.sprite_2d))
 		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION, \
 		TutorialDialogueStep.WAIT_FOR_FISH_STATION, TutorialDialogueStep.RETURN_TO_CUT:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
@@ -598,7 +637,8 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic) or is_instance_valid(_victory_credits)
+	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic) or is_instance_valid(_victory_credits) \
+		or (is_instance_valid(_boss_phase) and bool(_boss_phase.call("is_minigame_active")))
 
 
 func _on_tutorial_finished() -> void:
@@ -610,6 +650,8 @@ func _on_tutorial_finished() -> void:
 
 # Llamado al volver al menú (oculta la UI de navegación)
 func return_to_menu() -> void:
+	_cancel_boss_phase()
+	AudioManager.stop_boss_music()
 	_reset_guided_tutorial()
 	GameManager.stop_day()
 	if is_instance_valid(_minigame_intro):
@@ -648,12 +690,16 @@ func return_to_menu() -> void:
 
 # Llamado desde menu_pause cuando se pausa el juego
 func on_game_paused() -> void:
+	if is_instance_valid(_boss_phase):
+		return
 	GameManager.stop_day()
 	GameManager.save_checkpoint()
 
 
 # Llamado desde menu_pause cuando se reanuda el juego
 func on_game_resumed() -> void:
+	if is_instance_valid(_boss_phase):
+		return
 	# Reanuda el timer con el tiempo que ya transcurrió (stop_day no resetea _day_elapsed)
 	if _tutorial_dialogue_step == TutorialDialogueStep.INACTIVE:
 		GameManager.resume_day()
@@ -661,6 +707,7 @@ func on_game_resumed() -> void:
 
 # Lógica al terminar el día. Liquida la renta y muestra el resumen.
 func _on_day_ended() -> void:
+	GameEvents.close_refill_menu.emit()
 	var settlement := GameManager.end_day()
 	AudioManager.stop_rain()
 	mouse_interaction.hide()
@@ -677,15 +724,26 @@ func _on_day_ended() -> void:
 	var level := GameManager.selected_level
 	if level != null and level.level_id in ["level_1", "level_5"] and bool(settlement.get("won", false)):
 		if level.level_id == "level_5":
-			await _play_level_five_final_story()
-			# El epílogo final lleva a los créditos y luego al resumen del nivel.
-			_victory_credits = CREDITS_SCENE.instantiate() as Control
-			_victory_credits.set("after_victory", true)
-			_victory_credits.process_mode = Node.PROCESS_MODE_ALWAYS
-			scene_layer.add_child(_victory_credits)
-			await Signal(_victory_credits, "finished")
-			_victory_credits.queue_free()
-			_victory_credits = null
+			var outcome := await _play_level_five_final_story()
+			if outcome == BOSS_PHASE_SCRIPT.Outcome.CANCELLED:
+				return
+			if outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY:
+				# El epílogo final lleva a los créditos y a la ilustración de despedida.
+				scene_layer.hide()
+				var credits_layer := CanvasLayer.new()
+				credits_layer.layer = 105
+				add_child(credits_layer)
+				_victory_credits = CREDITS_SCENE.instantiate() as Control
+				_victory_credits.set("after_victory", true)
+				_victory_credits.process_mode = Node.PROCESS_MODE_ALWAYS
+				credits_layer.add_child(_victory_credits)
+				await Signal(_victory_credits, "finished")
+				credits_layer.hide()
+				credits_layer.queue_free()
+				scene_layer.show()
+				_victory_credits = null
+				add_child(FINAL_SCREEN_SCENE.instantiate())
+				return
 		else:
 			_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
 			_level_cinematic.epilogue = true
@@ -698,14 +756,52 @@ func _on_day_ended() -> void:
 	add_child(panel)
 
 
-## Punto de integración del jefe: por ahora se adelanta la rama de victoria para revisar el guion.
-func _play_level_five_final_story() -> void:
-	if await _play_level_five_part("B"):
-		return
-	# La mecánica del gusanito llamará BOSS_HIT o BOSS_MISS según su resultado.
+## La historia final continúa únicamente después de superar la fase provisional del jefe.
+func _play_level_five_final_story() -> int:
+	AudioManager.stop_boss_music()
+	await _play_level_five_part("B")
+	AudioManager.pause_boss_music()
+	var outcome := await _play_boss_placeholder()
+	AudioManager.stop_boss_music()
+	GameManager.complete_boss_phase(outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY)
+	if outcome != BOSS_PHASE_SCRIPT.Outcome.VICTORY:
+		return outcome
 	if await _play_level_five_part("BOSS_HIT"):
-		return
+		return outcome
 	await _play_level_five_part("C")
+	return outcome
+
+
+## Separa el combate provisional de la jornada ya liquidada y sus colliders.
+func _play_boss_placeholder() -> int:
+	GameManager.teardown_stations()
+	for child in scene_layer.get_children():
+		child.queue_free()
+	await get_tree().process_frame
+	_boss_phase = BOSS_PLACEHOLDER_SCENE.instantiate() as Node2D
+	var level := GameManager.selected_level
+	_boss_phase.set("level_config", level)
+	scene_layer.add_child(_boss_phase)
+	hud.call("set_pause_only", true)
+	hud.show()
+	get_tree().paused = false
+	if level.boss_phase_music != null:
+		AudioManager.play_stream(level.boss_phase_music, level.boss_phase_music_volume_db)
+	var outcome: int = await Signal(_boss_phase, "finished")
+	if outcome != BOSS_PHASE_SCRIPT.Outcome.CANCELLED:
+		get_tree().paused = true
+	hud.hide()
+	hud.call("set_pause_only", false)
+	_boss_phase.hide()
+	_boss_phase.queue_free()
+	_boss_phase = null
+	return outcome
+
+
+## Cancela la secuencia pendiente antes de que pausa cambie al menú o reinicie el nivel.
+func _cancel_boss_phase() -> void:
+	if is_instance_valid(_boss_phase):
+		_boss_phase.call("cancel")
 
 
 func _play_level_five_part(part: String) -> bool:

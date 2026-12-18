@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/minigame_boss.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/Fondo jefe.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/jefe_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/jefe_2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/jefe_4.png" id="5"]
+[ext_resource type="Script" path="res://src/ui/minigame_pie_timer.gd" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/Vida jefe_1.png" id="7_life1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/Vida jefe_2.png" id="8_life2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/Vida jefe_3.png" id="9_life3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Jefe oruga/Vida jefe_4.png" id="10_life4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/assets_entrega.png" id="11_dish"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/topings.png" id="12_chili"]
+[ext_resource type="Script" path="res://src/ui/boss_aim_guide.gd" id="13_aim"]
+[ext_resource type="Script" path="res://src/ui/boss_target_outline.gd" id="14_target"]
+
+[sub_resource type="CircleShape2D" id="ClockShape"]
+radius = 59.0
+
+[sub_resource type="RectangleShape2D" id="HeadTargetShape"]
+size = Vector2(180, 180)
+
+[node name="MinigameBoss" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1")
+time_limit_seconds = 2.5
+
+[node name="TimeLimit" type="Timer" parent="."]
+process_mode = 3
+one_shot = true
+
+[node name="Overlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Playfield" type="Node2D" parent="Overlay"]
+
+[node name="Wagon3" type="Sprite2D" parent="Overlay/Playfield"]
+position = Vector2(990, 180)
+scale = Vector2(0.12, 0.12)
+texture = ExtResource("4")
+
+[node name="Wagon2" type="Sprite2D" parent="Overlay/Playfield"]
+position = Vector2(990, 300)
+scale = Vector2(0.21, 0.21)
+texture = ExtResource("5")
+
+[node name="Wagon1" type="Sprite2D" parent="Overlay/Playfield"]
+position = Vector2(990, 440)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("4")
+
+[node name="Head" type="Sprite2D" parent="Overlay/Playfield"]
+position = Vector2(990, 610)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("3")
+
+[node name="FaceCenter" type="Marker2D" parent="Overlay/Playfield/Head"]
+position = Vector2(0, -250)
+
+[node name="HeadTarget" type="Area2D" parent="Overlay/Playfield"]
+position = Vector2(990, 497.5)
+z_index = 12
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+input_pickable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overlay/Playfield/HeadTarget"]
+shape = SubResource("HeadTargetShape")
+script = ExtResource("14_target")
+
+[node name="BossLives" type="Node2D" parent="Overlay/Playfield"]
+z_index = 10
+
+[node name="HeadLife" type="Sprite2D" parent="Overlay/Playfield/BossLives"]
+position = Vector2(1346, 276)
+texture = ExtResource("7_life1")
+
+[node name="Wagon1Life" type="Sprite2D" parent="Overlay/Playfield/BossLives"]
+position = Vector2(1445, 279)
+texture = ExtResource("8_life2")
+
+[node name="Wagon2Life" type="Sprite2D" parent="Overlay/Playfield/BossLives"]
+position = Vector2(1543, 279)
+texture = ExtResource("9_life3")
+
+[node name="Wagon3Life" type="Sprite2D" parent="Overlay/Playfield/BossLives"]
+position = Vector2(1641, 279)
+texture = ExtResource("10_life4")
+
+[node name="Launcher" type="Node2D" parent="Overlay/Playfield"]
+position = Vector2(960, 915)
+z_index = 11
+
+[node name="AimGuide" type="Node2D" parent="Overlay/Playfield/Launcher"]
+script = ExtResource("13_aim")
+
+[node name="Projectile" type="Node2D" parent="Overlay/Playfield/Launcher"]
+
+[node name="Encebollado" type="Sprite2D" parent="Overlay/Playfield/Launcher/Projectile"]
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("11_dish")
+region_enabled = true
+region_rect = Rect2(1456, 529, 378, 309)
+
+[node name="Aji" type="Sprite2D" parent="Overlay/Playfield/Launcher/Projectile"]
+position = Vector2(0, -57)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("12_chili")
+region_enabled = true
+region_rect = Rect2(1235, 105, 370, 211)
+
+[node name="PieTimer" type="Area2D" parent="."]
+position = Vector2(327, 220)
+z_index = 100
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+script = ExtResource("6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PieTimer"]
+shape = SubResource("ClockShape")

@@ -179,6 +179,10 @@ MUSIC_DIC = Dictionary[int, ExtResource("2_u4njw")]({
 stream = ExtResource("24_minigame_music")
 bus = &"MUSIC"
 
+[node name="BossMusicPlayer" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+bus = &"MUSIC"
+
 [node name="RainPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("21_rain")
 bus = &"MUSIC"

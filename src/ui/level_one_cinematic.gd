@@ -70,7 +70,7 @@ const LEVEL_FIVE_BOSS_MISS_SHOTS := [
 ]
 const LEVEL_FIVE_EPILOGUE_SHOTS := [
 	["07.jpg", 1, "NPKTPM"],
-	["8a.jpg", 7, "PN"],
+	["8a.jpg", 7, "P"],
 	["8b.jpg", 9, "LKSRSLMC"],
 	["09.jpg", 17, "N"],
 ]
@@ -87,6 +87,7 @@ var skipped := false
 @onready var _page: TextureRect = $Screen/Slide
 @onready var _fade: ColorRect = $Screen/Fade
 @onready var _skip: Button = $SkipLayer/Screen/Skip
+@onready var _toggle_dialogue: Button = $SkipLayer/Screen/ToggleDialogue
 @onready var _car_horn: AudioStreamPlayer = $CarHorn
 
 var _dialogue: DialogueBox
@@ -95,6 +96,7 @@ var _line_index := 0
 var _transition: Tween
 var _closing := false
 var _shots: Array
+var _dialogue_visible := true
 
 
 func _ready() -> void:
@@ -109,7 +111,9 @@ func _ready() -> void:
 			"BOSS_MISS": _shots = LEVEL_FIVE_BOSS_MISS_SHOTS
 			"C": _shots = LEVEL_FIVE_EPILOGUE_SHOTS
 	BUTTON_STYLE.apply(_skip)
+	BUTTON_STYLE.apply(_toggle_dialogue)
 	_skip.pressed.connect(_skip_all)
+	_toggle_dialogue.pressed.connect(_toggle_dialogue_panel)
 	_show_slide()
 
 
@@ -119,6 +123,11 @@ func _show_slide() -> void:
 	var slides_dir := LEVEL_FIVE_SLIDES_DIR if level_id == "level_5" else SLIDES_DIR
 	var file := str(shot[0])
 	_page.texture = load(file if file.begins_with("res://") else slides_dir + file) as Texture2D
+	# La primera aparición del Pelado sobre el gusanito inicia su tema musical.
+	if level_id == "level_5" and level_five_part == "B" and int(shot[1]) == 10:
+		var level := GameManager.selected_level
+		if level != null and level.boss_music != null:
+			AudioManager.play_boss_music(level.boss_music, level.boss_music_volume_db)
 	_page.modulate = Color(0.52, 0.52, 0.57) if shot.size() > 3 and shot[3] else Color.WHITE
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
@@ -154,6 +163,14 @@ func _show_dialogue() -> void:
 		"R": _dialogue.show_plain_line(tr("L5_SPEAKER_BOTH"), line)
 		_: _dialogue.show_plain_line("", line)
 	_dialogue.dismissed.connect(_advance, CONNECT_ONE_SHOT)
+	_dialogue.set_panel_visible(_dialogue_visible)
+
+
+func _toggle_dialogue_panel() -> void:
+	_dialogue_visible = not _dialogue_visible
+	_toggle_dialogue.text = "CINEMATIC_HIDE_DIALOGUE" if _dialogue_visible else "CINEMATIC_SHOW_DIALOGUE"
+	if is_instance_valid(_dialogue):
+		_dialogue.set_panel_visible(_dialogue_visible)
 
 
 func _advance() -> void:
@@ -187,6 +204,7 @@ func _close() -> void:
 		return
 	_closing = true
 	_skip.disabled = true
+	_toggle_dialogue.disabled = true
 	if is_instance_valid(_dialogue):
 		_dialogue.hide()
 		_dialogue.queue_free()

@@ -21,10 +21,14 @@ var bank_money: int = 0
 var completed_levels: Dictionary = {}
 var best_earnings: Dictionary = {}
 var best_stars: Dictionary = {} ## level_id -> int (0-3)
+## Minijuegos cuyo diálogo explicativo ya se leyó en este perfil.
+var _seen_minigame_intros: Dictionary = {}
 ## Único intento pendiente; incluye level_id para retomarlo desde Play.
 var _active_checkpoint: Dictionary = {}
 var _attempt_active: bool = false
 var _day_result_pending: bool = false
+## Victoria de la jornada del nivel 5 pendiente de resolver el combate final.
+var _boss_settlement_pending := false
 var _autosave_elapsed: float = 0.0
 ## True mientras el modal de minijuego mantiene la jornada en pausa.
 var minigame_active: bool = false
@@ -33,6 +37,10 @@ signal minigame_requested()
 ## Resultado del modal de prueba, disponible para futuros minijuegos.
 signal minigame_finished(won: bool)
 var _minigame_cursor := 0
+## Segundos de jornada protegidos contra minijuegos después de pagar al mono.
+var _minigame_protection_remaining := 0.0
+## Aciertos acumulados hacia la próxima curación en dificultad difícil.
+var _healing_hits := 0
 ## Entregas rechazadas y clientes perdidos durante el intento activo.
 var mistakes: int = 0
 ## Emitida al cambiar el contador de errores de la jornada.
@@ -177,6 +185,7 @@ func _save_progress() -> void:
 	file.set_value("progress", "completed_levels", completed_levels)
 	file.set_value("progress", "best_earnings", best_earnings)
 	file.set_value("progress", "best_stars", best_stars)
+	file.set_value("progress", "seen_minigame_intros", _seen_minigame_intros)
 	file.set_value("progress", "active_checkpoint", _active_checkpoint)
 	if file.save(PROGRESS_PATH) != OK:
 		push_warning("No se pudo guardar el progreso de niveles.")
@@ -190,6 +199,7 @@ func _load_progress() -> void:
 	completed_levels = file.get_value("progress", "completed_levels", {})
 	best_earnings = file.get_value("progress", "best_earnings", {})
 	best_stars = file.get_value("progress", "best_stars", {})
+	_seen_minigame_intros = file.get_value("progress", "seen_minigame_intros", {})
 	_active_checkpoint = file.get_value("progress", "active_checkpoint", {})
 	# Migración de partidas creadas con el guardado anterior por nivel.
 	if _active_checkpoint.is_empty():
@@ -240,6 +250,8 @@ func save_checkpoint() -> void:
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 		"power_restore_remaining": _power_restore_remaining,
 		"minigame_cursor": _minigame_cursor,
+		"minigame_protection_remaining": _minigame_protection_remaining,
+		"healing_hits": _healing_hits,
 	}
 	_save_progress()
 
@@ -266,6 +278,8 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
 	_power_restore_remaining = maxf(float(checkpoint.get("power_restore_remaining", 0.0)), 0.0)
 	_minigame_cursor = maxi(int(checkpoint.get("minigame_cursor", 0)), 0)
+	_minigame_protection_remaining = maxf(float(checkpoint.get("minigame_protection_remaining", 0.0)), 0.0)
+	_healing_hits = clampi(int(checkpoint.get("healing_hits", 0)), 0, 1)
 	active_salinity_effect = _find_salinity_effect(saved_effect_id)
 	# Si cambió el efecto del nivel, retoma con el nuevo sin reactivar uno ya pagado.
 	if active_salinity_effect == null and saved_effect_id != "" and selected_level != null:
@@ -322,6 +336,28 @@ func add_money(amount: int) -> void:
 	money += amount
 	day_earnings += amount
 	money_changed.emit(money)
+	if _early_goal_reached():
+		# Espera a que la entrega termine de registrar el cliente y su recompensa.
+		_finish_at_goal.call_deferred()
+
+
+func _early_goal_reached() -> bool:
+	return _attempt_active and day_running and not _day_result_pending and not _sanity_defeat \
+		and selected_level != null and selected_level.goal_ends_day and money >= selected_level.money_goal
+
+
+func _finish_at_goal() -> void:
+	if _early_goal_reached():
+		_on_day_timer_timeout()
+
+
+## Botón temporal de depuración: ajusta el saldo a un dólar de la meta activa.
+func debug_set_money_below_goal() -> void:
+	if not OS.is_debug_build() or not _attempt_active or not day_running or selected_level == null \
+		or not selected_level.goal_ends_day:
+		return
+	add_money(maxi(selected_level.money_goal - 1, 0) - money)
+	save_checkpoint()
 
 ## Resta dinero del saldo. Devuelve true si había fondos suficientes.
 func spend_money(amount: int) -> bool:
@@ -388,15 +424,20 @@ func get_patience_time_multiplier() -> float:
 	return salinity_multiplier * (1.2 if easy_mode else 1.0)
 
 
-## Cada entrega recupera una unidad de cordura y, si está habilitada,
+## Las entregas recuperan cordura según la dificultad y, si está habilitada,
 ## sube la saladez y puede activar un efecto al cruzar el umbral.
 func record_customer_served() -> void:
 	if not _attempt_active or selected_level == null:
 		return
 	customers_served += 1
 	if sanity_damage > 0:
-		sanity_damage -= 1
-		sanity_changed.emit(sanity_damage)
+		_healing_hits += 1
+		if _healing_hits >= (1 if easy_mode else 2):
+			_healing_hits = 0
+			sanity_damage -= 1
+			sanity_changed.emit(sanity_damage)
+	else:
+		_healing_hits = 0
 	if selected_level.salinity_enabled:
 		_raise_salinity(selected_level.salinity_per_customer)
 	save_checkpoint()
@@ -451,10 +492,13 @@ func pay_monkey() -> bool:
 	_monkey_paid_this_day = true
 	var previous_salinity := salinity
 	salinity = maxf(salinity - selected_level.monkey_salinity_reduction, 0.0)
+	_minigame_protection_remaining = selected_level.monkey_minigame_protection_seconds
 	salinity_changed.emit(salinity)
 	var hp_restored := floori((previous_salinity - salinity + 0.0001) / 10.0)
 	if hp_restored > 0 and sanity_damage > 0:
 		sanity_damage = maxi(sanity_damage - hp_restored, 0)
+		if sanity_damage == 0:
+			_healing_hits = 0
 		# HUD y viñeta recalculan el HP y la intensidad del shader.
 		sanity_changed.emit(sanity_damage)
 	# El pago apaga el efecto actual; shader, audio y HUD escuchan esta señal.
@@ -498,6 +542,8 @@ func start_day(deferred: bool = false) -> void:
 	_sanity_defeat = false
 	minigame_active = false
 	_minigame_cursor = 0
+	_minigame_protection_remaining = 0.0
+	_healing_hits = 0
 	mistakes = 0
 	sanity_damage = 0
 	mistakes_changed.emit(mistakes)
@@ -571,10 +617,35 @@ func next_minigame_scene() -> PackedScene:
 	_minigame_cursor = (index + 1) % scenes.size()
 	return scenes[index]
 
+
+## El aviso explicativo pertenece al perfil y se conserva al repetir niveles.
+func has_seen_minigame_intro(intro_key: String) -> bool:
+	return bool(_seen_minigame_intros.get(intro_key, false))
+
+
+## El diálogo corresponde exclusivamente al primer nivel que incluye esta escena.
+## Se consulta el catálogo en orden para respetar los cambios futuros de pools.
+func should_show_minigame_intro(scene: PackedScene, intro_key: String) -> bool:
+	if scene == null or selected_level == null or has_seen_minigame_intro(intro_key):
+		return false
+	for level in get_levels():
+		if level == null:
+			continue
+		for candidate in level.minigame_scenes:
+			if candidate != null and candidate.resource_path == scene.resource_path:
+				return level.level_id == selected_level.level_id
+	return false
+
+
+## Se registra después de cerrar la explicación, no al comenzar a mostrarla.
+func mark_minigame_intro_seen(intro_key: String) -> void:
+	_seen_minigame_intros[intro_key] = true
+	_save_progress()
+
 ## Sortea una vez por pedido completado, con la probabilidad fija del nivel.
 func roll_minigame_after_customer_departure() -> void:
 	if not _attempt_active or not day_running or minigame_active or selected_level == null \
-	or selected_level.minigame_scenes.is_empty():
+	or selected_level.minigame_scenes.is_empty() or _minigame_protection_remaining > 0.0 or _early_goal_reached():
 		return
 	if randf() < selected_level.minigame_chance:
 		minigame_active = true
@@ -605,6 +676,7 @@ func _calculate_stars(won: bool, current_sanity_damage: int, goal_money: int) ->
 func end_day() -> Dictionary:
 	stop_day()
 	_attempt_active = false
+	_boss_settlement_pending = false
 	var rent := _rent_cost()
 	# La meta se evalúa con el mismo saldo que mostró el HUD durante el día.
 	var goal_money := money
@@ -631,9 +703,11 @@ func end_day() -> Dictionary:
 		var level_id := selected_level.level_id
 		var won := not _sanity_defeat and goal_money >= selected_level.money_goal
 		var stars := _calculate_stars(won, sanity_damage, goal_money)
+		_boss_settlement_pending = won and level_id == "level_5"
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
-		best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
-		if won:
+		if not _boss_settlement_pending:
+			best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
+		if won and not _boss_settlement_pending:
 			completed_levels[level_id] = true
 			# El banco recibe solo ganancias netas de niveles superados.
 			bank_money += maxi(net_earnings, 0)
@@ -648,6 +722,35 @@ func end_day() -> Dictionary:
 	day_settled.emit(day_earnings, rent, money)
 	return last_settlement
 
+
+## El jefe usa el mismo HP de la jornada, aunque su temporizador ya haya terminado.
+func record_boss_damage(amount: int) -> void:
+	if not _boss_settlement_pending or selected_level == null:
+		return
+	sanity_damage = mini(sanity_damage + maxi(amount, 0), selected_level.max_mistakes)
+	_sanity_defeat = sanity_damage >= selected_level.max_mistakes
+	sanity_changed.emit(sanity_damage)
+
+
+## Registra la victoria y acredita el banco solo cuando se supera la fase final.
+func complete_boss_phase(won: bool) -> void:
+	if not _boss_settlement_pending or selected_level == null:
+		return
+	_boss_settlement_pending = false
+	var level_id := selected_level.level_id
+	var goal_progress := int(last_settlement.get("goal_progress", 0))
+	var stars := _calculate_stars(won, sanity_damage, goal_progress)
+	best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
+	if won:
+		completed_levels[level_id] = true
+		bank_money += maxi(int(last_settlement.get("net_earnings", 0)), 0)
+	last_settlement["won"] = won
+	last_settlement["sanity_damage"] = sanity_damage
+	last_settlement["sanity_defeat"] = _sanity_defeat
+	last_settlement["stars"] = stars
+	last_settlement["bank"] = bank_money
+	_save_progress()
+
 ## Reanuda el temporizador desde donde quedó (usado al salir de pausa).
 ## No resetea dinero ni _day_elapsed.
 func resume_day() -> void:
@@ -661,11 +764,14 @@ func resume_day() -> void:
 		return
 	day_running = true
 	_day_timer.start(remaining)
+	if _early_goal_reached():
+		_finish_at_goal.call_deferred()
 
 func _process(delta: float) -> void:
 	if not day_running:
 		return
 	_day_elapsed += delta
+	_minigame_protection_remaining = maxf(_minigame_protection_remaining - delta, 0.0)
 	if _power_restore_remaining > 0.0:
 		_power_restore_remaining = maxf(_power_restore_remaining - delta, 0.0)
 		if _power_restore_remaining == 0.0:

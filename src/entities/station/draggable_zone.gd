@@ -4,6 +4,10 @@ class_name DraggableZone extends Area2D
 ## Cada plato se instancia como BaseItem para combinarlo y entregarlo al cliente.
 ## La escena asignada debe tener BaseItem como raíz.
 @export var item_scene: PackedScene
+## Posiciones opcionales para mesas con distribución fija; usa la cuadrícula original si está vacío.
+@export var custom_slot_positions: Array[Vector2] = []
+## Notifica que un espacio ha quedado libre, por ejemplo para reponer platos del jefe.
+signal slot_released(slot: int)
 
 ## La forma de MainStation.tscn admite ocho platos por fila y dos filas.
 const COLUMNS: int = 8
@@ -50,11 +54,11 @@ func _draw() -> void:
 
 ## Coloca un producto final en el primer espacio libre. Devuelve false si
 ## el área está llena, para que el despacho conserve el plato de origen.
-func receive(item_data: ItemData) -> bool:
+func receive(item_data: ItemData, extras: Array[ItemData] = [], preferred_slot: int = -1) -> bool:
 	if item_data == null or not item_data.is_final_product:
 		return false
-	var slot := _first_free_slot()
-	if slot < 0:
+	var slot := preferred_slot if preferred_slot >= 0 else _first_free_slot()
+	if slot < 0 or slot >= _slot_count() or _occupied.has(slot):
 		return false
 	if item_scene == null:
 		return false
@@ -68,13 +72,18 @@ func receive(item_data: ItemData) -> bool:
 		item.data.preparation_ingredients = item_data.preparation_ingredients.duplicate()
 		item.data.preparation_key = OrderData.key_of_prepared(item.data.preparation_ingredients)
 		var contents: Array[ItemData] = [item_data]
+		contents.append_array(extras)
 		item.data.recipe_key = OrderData.key_of_contents(contents)
+		if not extras.is_empty():
+			item.bundled_ingredients = contents
 	# El jugo de naranja usa un icono más grande que los demás productos.
 	if item_data.item_id == "jugo_naranja":
 		item.scale = Vector2.ONE * 0.5
 	item.position = _slot_position(slot)
 	_occupied[slot] = item
 	add_child(item)
+	if not item.bundled_ingredients.is_empty():
+		_update_combo_visual(item)
 	queue_redraw()
 	item.tree_exited.connect(_release_slot.bind(slot))
 	# Las estaciones ocultas desactivan sus áreas en GameManager; este ítem
@@ -182,13 +191,19 @@ func _update_combo_visual(item: BaseItem) -> void:
 
 
 func _first_free_slot() -> int:
-	for slot in COLUMNS * ROWS:
+	for slot in _slot_count():
 		if not _occupied.has(slot):
 			return slot
 	return -1
 
 
+func _slot_count() -> int:
+	return custom_slot_positions.size() if not custom_slot_positions.is_empty() else COLUMNS * ROWS
+
+
 func _slot_position(slot: int) -> Vector2:
+	if not custom_slot_positions.is_empty():
+		return custom_slot_positions[slot]
 	var column := slot % COLUMNS
 	var row := int(slot / COLUMNS)
 	var center := ($CollisionShape2D as CollisionShape2D).position
@@ -207,3 +222,4 @@ func _release_slot(slot: int) -> void:
 	if _hovered_slot == slot:
 		_hovered_slot = -1
 	queue_redraw()
+	slot_released.emit(slot)

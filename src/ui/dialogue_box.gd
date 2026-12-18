@@ -57,8 +57,15 @@ func _reveal_text(body: String) -> void:
 		_reveal_tween.tween_property(_body, "visible_ratio", 1.0, body.length() / CHARACTERS_PER_SECOND)
 
 
+## Permite observar la ilustración sin avanzar el diálogo por accidente.
+func set_panel_visible(shown: bool) -> void:
+	_panel.visible = shown
+	_mouse_pressed = false
+	_touch_index = -1
+
+
 func _on_screen_gui_input(event: InputEvent) -> void:
-	if _dismissed:
+	if _dismissed or not _panel.visible:
 		return
 	var click := event as InputEventMouseButton
 	var touch := event as InputEventScreenTouch

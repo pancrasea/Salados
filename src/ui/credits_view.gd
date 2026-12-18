@@ -10,15 +10,27 @@ var _closing := false
 const CAMERA_SIZE := Vector2(1920.0, 1080.0)
 const VIDEO_NATIVE_SIZE := Vector2(1842.0, 3000.0)
 const SCROLL_DURATION := 120.0
+const FAST_SCROLL_MULTIPLIER := 3.0
+const HINT_DURATION := 5.0
+## Ganancia igualada a la música de nivel antes del volumen elegido por el jugador.
+const MUSIC_BASE_DB := -14.765
 const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 
 @onready var _camera_frame: Control = $CameraFrame
 @onready var _scroll_content: Control = $CameraFrame/ScrollContent
 @onready var _video: VideoStreamPlayer = $CameraFrame/ScrollContent/CreditsVideo
 @onready var _back: Button = $CameraFrame/Back
+@onready var _speed_hint: Label = $CameraFrame/SpeedHint
+@onready var _credits_music: AudioStreamPlayer = $CreditsMusic
+var _scroll: Tween
+var _hint_elapsed := 0.0
+var _resume_previous_music := false
 
 
 func _ready() -> void:
+	_resume_previous_music = AudioManager.pause_music()
+	_credits_music.volume_db = MUSIC_BASE_DB + linear_to_db(AudioManager.music_volume_scale) if AudioManager.music_volume_scale > 0.0 else -80.0
+	_credits_music.play()
 	BUTTON_STYLE.apply(_back)
 	if after_victory:
 		_back.text = "MENU_CONTINUE"
@@ -32,10 +44,20 @@ func _ready() -> void:
 	_scroll_content.position = Vector2.ZERO
 	_video.play()
 	var travel := maxf(_video.size.y - CAMERA_SIZE.y, 0.0)
-	var scroll := create_tween().set_trans(Tween.TRANS_LINEAR)
-	scroll.tween_property(_scroll_content, "position:y", -travel, SCROLL_DURATION)
+	_scroll = create_tween().set_trans(Tween.TRANS_LINEAR)
+	_scroll.tween_property(_scroll_content, "position:y", -travel, SCROLL_DURATION)
 	if after_victory:
-		scroll.finished.connect(_go_back)
+		_scroll.finished.connect(_go_back)
+
+
+## Mantener pulsado acelera solo el desplazamiento, sin saltar los créditos.
+func _process(delta: float) -> void:
+	_hint_elapsed += delta
+	_speed_hint.visible = _hint_elapsed < HINT_DURATION
+	_speed_hint.modulate.a = 0.35 + 0.65 * absf(sin(_hint_elapsed * TAU))
+	if _scroll != null and _scroll.is_running():
+		var fast := Input.is_key_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		_scroll.set_speed_scale(FAST_SCROLL_MULTIPLIER if fast else 1.0)
 
 
 func _fit_camera() -> void:
@@ -48,10 +70,17 @@ func _go_back() -> void:
 	if _closing:
 		return
 	_closing = true
+	_credits_music.stop()
 	if after_victory:
 		finished.emit()
 	else:
 		GameManager.go_to_menu()
+
+
+## El menú o el resumen recuperan el control del audio al salir de la vista.
+func _exit_tree() -> void:
+	if _resume_previous_music:
+		AudioManager.resume_music()
 
 
 func _unhandled_input(event: InputEvent) -> void:

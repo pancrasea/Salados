@@ -8,6 +8,9 @@ const MONO_PIDIENDO := preload("res://assets/sprites/environment/mono_sprite_pid
 const MONO_COBRADO := preload("res://assets/sprites/environment/mono_cobrado.png")
 const MONO_INCOBRADO := preload("res://assets/sprites/environment/mono_incobrado.png")
 
+## En la fase del jefe la estación sirve platos ya preparados, sin abrir toppings ni mono.
+@export var boss_phase_mode := false
+
 var _active_toppings: Dictionary = {}
 var _hovered_pile: String = ""
 var _monkey_hovered: bool = false
@@ -24,6 +27,13 @@ var _monkey_entry: Tween
 
 
 func _ready() -> void:
+	if boss_phase_mode:
+		$Agregados.hide()
+		for area in [$AjiPileArea, $LimonPileArea, $ChiflePileArea, $MonoArea]:
+			area.input_pickable = false
+			area.monitoring = false
+			area.monitorable = false
+		return
 	_bind_pile($AjiPileArea, "maiz_tostado")
 	_bind_pile($LimonPileArea, "limon")
 	_bind_pile($ChiflePileArea, "chifle")

@@ -3,6 +3,7 @@ class_name MinigameIntro extends CanvasLayer
 ## Entrada común. finished se emite después del aviso para que Main
 ## instancie el minijuego y arranque su temporizador.
 signal finished()
+const DIALOGUE_SCENE := preload("res://src/ui/DialogueBox.tscn")
 
 const BACKGROUNDS = [
 	preload("res://assets/sprites/minigames/backgrounds/minijuego_monedas.png"),
@@ -16,15 +17,21 @@ const WORD_KEYS = [
 	"MINIGAME_INTRO_COINS", "MINIGAME_INTRO_FLIES", "MINIGAME_INTRO_FUSES",
 	"MINIGAME_INTRO_ICE_CREAM", "MINIGAME_INTRO_CLEANING", "MINIGAME_INTRO_WIRES",
 ]
+const EXPLANATION_KEYS = [
+	"MINIGAME_COINS_DIALOGUE", "MINIGAME_FLIES_DIALOGUE", "MINIGAME_FUSES_DIALOGUE",
+	"MINIGAME_ICE_CREAM_DIALOGUE", "MINIGAME_CLEANING_DIALOGUE", "MINIGAME_WIRES_DIALOGUE",
+]
 
 @onready var background: TextureRect = $Screen/Background
 @onready var warning: TextureRect = $Screen/Warning
 @onready var word: Label = $Screen/Word
 var _kind: int = 0
+var _scene: PackedScene
 
 
 ## La escena que Main abrirá determina el fondo y la orden de entrada.
 func configure(scene: PackedScene) -> void:
+	_scene = scene
 	match scene.resource_path.get_file().get_basename():
 		"Minigame2": _kind = 1
 		"Minigame3": _kind = 2
@@ -42,6 +49,19 @@ func _ready() -> void:
 
 
 func _play_sequence() -> void:
+	# Cada actividad se explica una sola vez, antes de iniciar su temporizador.
+	var intro_key: String = EXPLANATION_KEYS[_kind]
+	if GameManager.should_show_minigame_intro(_scene, intro_key):
+		warning.hide()
+		var dialogue := DIALOGUE_SCENE.instantiate() as DialogueBox
+		add_child(dialogue)
+		if _kind == 1:
+			dialogue.show_line(DialogueBox.Speaker.MILO, tr(intro_key))
+		else:
+			dialogue.show_plain_line(tr("MINIGAME_COINS_CUSTOMER"), tr(intro_key))
+		await dialogue.dismissed
+		dialogue.queue_free()
+		GameManager.mark_minigame_intro_seen(intro_key)
 	# Cinco destellos y tres golpes ocupan 0.85 segundos en total.
 	for flash in 5:
 		if flash % 2 == 0:
