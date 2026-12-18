@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://blvuhga7r5jmv" path="res://assets/sprites/ui/BARRA_SALADEZ.png" id="3_salinity_frame"]
 [ext_resource type="Texture2D" uid="uid://ckfmye3unykbw" path="res://assets/sprites/ui/BARRA_SAL_RELLENO.png" id="4_salinity_fill"]
 [ext_resource type="Texture2D" uid="uid://bbhmarqgoofxj" path="res://assets/sprites/ui/day_progress/progresion del dia_sin texto_02.png" id="5_day_board"]
-[ext_resource type="Script" path="res://src/ui/hud_health_bar.gd" id="6_health_bar"]
+[ext_resource type="Script" uid="uid://bjab4vc1ml0aj" path="res://src/ui/hud_health_bar.gd" id="6_health_bar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_snmo6"]
 atlas = ExtResource("2_4rn03")
@@ -56,25 +56,6 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_salinity_bg"]
-bg_color = Color(0.06, 0.09, 0.1, 0.85)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.89, 0.78, 0.53, 0.75)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_salinity_fill"]
-bg_color = Color(0.35, 0.75, 0.58, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [node name="HUD" type="CanvasLayer" unique_id=1811155935]
 layer = 10
@@ -230,9 +211,10 @@ horizontal_alignment = 1
 [node name="SalinityBar" type="TextureProgressBar" parent="SalinityPanel" unique_id=806739221]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 34.0
-offset_right = 140.0
-offset_bottom = 396.0
+offset_left = -6.6668024
+offset_top = -121.11113
+offset_right = 133.33319
+offset_bottom = 240.88887
 mouse_filter = 2
 fill_mode = 3
 nine_patch_stretch = true
@@ -270,11 +252,10 @@ offset_top = -225.0
 offset_right = 429.0
 offset_bottom = 235.0
 grow_vertical = 2
-scale = Vector2(1.25, 1.25)
 mouse_filter = 2
 
-[node name="DayProgress" type="Control" parent="PatiencePanel"]
-layout_mode = 0
+[node name="DayProgress" type="Control" parent="PatiencePanel" unique_id=1989819914]
+anchors_preset = 0
 offset_left = 5.34
 offset_top = -12.4
 offset_right = 260.34
@@ -284,10 +265,10 @@ mouse_filter = 2
 
 [node name="DayBoard" type="TextureRect" parent="PatiencePanel/DayProgress" unique_id=1662386618]
 layout_mode = 0
-offset_left = -100.8
-offset_top = -61.999996
-offset_right = 154.2
-offset_bottom = 260.0
+offset_left = -148.55002
+offset_top = -69.5
+offset_right = 106.44998
+offset_bottom = 252.5
 mouse_filter = 2
 texture = SubResource("DayBoard")
 expand_mode = 1
@@ -296,10 +277,10 @@ stretch_mode = 5
 [node name="DayLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=2016738615]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -84.8
-offset_top = -51.999996
-offset_right = 138.2
-offset_bottom = 4.000004
+offset_left = -132.55002
+offset_top = -59.5
+offset_right = 90.44998
+offset_bottom = -3.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 36
 text = "Día 1"
@@ -309,10 +290,10 @@ vertical_alignment = 1
 [node name="TimerLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=1929435829]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -84.8
-offset_top = 28.000004
-offset_right = 138.2
-offset_bottom = 84.0
+offset_left = -132.55002
+offset_top = 20.5
+offset_right = 90.44998
+offset_bottom = 76.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 36
 text = "05:00"
@@ -322,10 +303,10 @@ vertical_alignment = 1
 [node name="GoalLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=539327509]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -84.8
-offset_top = 108.0
-offset_right = 138.2
-offset_bottom = 164.0
+offset_left = -132.55002
+offset_top = 100.5
+offset_right = 90.44998
+offset_bottom = 156.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 34
 text = "Meta: $33"
@@ -335,10 +316,10 @@ vertical_alignment = 1
 [node name="DayMoneyProgress" type="ProgressBar" parent="PatiencePanel/DayProgress" unique_id=2081118213]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -86.8
-offset_top = 216.0
-offset_right = 140.2
-offset_bottom = 247.0
+offset_left = -134.55002
+offset_top = 208.5
+offset_right = 92.44998
+offset_bottom = 239.5
 mouse_filter = 2
 theme_override_styles/background = SubResource("DayMoneyBackground")
 theme_override_styles/fill = SubResource("DayMoneyFill")
@@ -347,10 +328,10 @@ show_percentage = false
 [node name="MoneyLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=1541481918]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -86.8
-offset_top = 213.0
-offset_right = 133.2
-offset_bottom = 250.99998
+offset_left = -134.55002
+offset_top = 205.5
+offset_right = 85.44998
+offset_bottom = 243.49998
 theme_override_colors/font_color = Color(0.55, 0.04, 0.02, 1)
 theme_override_font_sizes/font_size = 32
 text = "$0"
@@ -359,11 +340,11 @@ vertical_alignment = 1
 
 [node name="PatienceBar" type="Control" parent="PatiencePanel" unique_id=68969118]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = -100.8
-offset_top = -132.0
-offset_right = 154.2
-offset_bottom = -75.8
+anchors_preset = 0
+offset_left = -139.0
+offset_top = -138.0
+offset_right = 116.0
+offset_bottom = -81.8
 mouse_filter = 2
 script = ExtResource("6_health_bar")
 
