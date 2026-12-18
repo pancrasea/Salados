@@ -13,7 +13,7 @@ const SCROLL_DURATION := 120.0
 const FAST_SCROLL_MULTIPLIER := 3.0
 const HINT_DURATION := 5.0
 ## Ganancia igualada a la música de nivel antes del volumen elegido por el jugador.
-const MUSIC_BASE_DB := -14.765
+const MUSIC_BASE_DB := -16.665
 const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 
 @onready var _camera_frame: Control = $CameraFrame

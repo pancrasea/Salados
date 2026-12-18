@@ -21,3 +21,5 @@ mono_crash.*.json
 /assets/audio/music/GUSANITO_SONG.mp3*
 /assets/audio/music/cancion_minijuego_bossfinal.mp3*
 /assets/sprites/GUSANITO_SONG_PLACEHOLDER.mp3*
+/assets/audio/music/creditos.mp3*
+/assets/audio/music/creditos_placeholder.mp3*
