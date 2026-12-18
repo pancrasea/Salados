@@ -34,7 +34,7 @@ const SHOTS := [
 	["Fondo calle reciclaje/dere f.jpg", 65, "ML"],
 ]
 const FADE_SECONDS := 0.25
-const SPEAKER_SCALE := 1.15
+const SPEAKER_SCALE := 1.05
 const SPEAKER_FOCUS_SECONDS := 0.2
 const INACTIVE_SPEAKER_TINT := Color(0.8, 0.8, 0.8, 1.0)
 ## El epílogo usa sus propias claves del CSV y empieza después de una victoria.
