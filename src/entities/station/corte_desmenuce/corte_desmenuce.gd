@@ -64,6 +64,8 @@ func _ready() -> void:
 			inventory.inventario_actualizado.connect(_on_raw_stock_changed)
 		var station_signal: Signal = game_manager.get("station_changed")
 		station_signal.connect(_on_station_changed)
+	# Al ocultar la estación, apaga el aviso aunque no haya variado el stock.
+	visibility_changed.connect(_refresh_raw_stock_visuals)
 	_refresh_raw_stock_visuals()
 
 
