@@ -42,7 +42,7 @@ const HEALTH_BAR_SCRIPT := preload("res://src/ui/hud_health_bar.gd")
 @onready var info_panel: PanelContainer = $InfoPanel
 @onready var info_list: VBoxContainer = $InfoPanel/InfoList
 @onready var objective_banner: PanelContainer = $ObjectiveBanner
-@onready var _debug_goal: Button = $DebugGoal
+@onready var _debug_phase: Button = $DebugPhase
 
 ## Contenedor de tarjetas de pedido (añadido en hud.tscn).
 @onready var orders_panel: HBoxContainer = $OrdersPanel
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_game_manager = get_node_or_null("/root/GameManager")
 	if _game_manager == null:
 		return
-	_debug_goal.pressed.connect(_on_debug_goal_pressed)
+	_debug_phase.pressed.connect(_on_debug_phase_pressed)
 	var money_signal: Signal = _game_manager.get("money_changed")
 	money_signal.connect(_on_money_changed)
 	var day_signal: Signal = _game_manager.get("day_tick")
@@ -123,7 +123,7 @@ func _update_goal() -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	goal_label.visible = level != null
 	day_label.visible = level != null
-	_debug_goal.visible = not _pause_only and OS.is_debug_build() and level != null and level.goal_ends_day
+	_debug_phase.visible = OS.is_debug_build() and not _pause_only and level != null and level.level_id == "level_5"
 	if level != null:
 		var earned := int(_game_manager.get("money"))
 		day_label.text = tr("HUD_DAY").format({"number": level.level_id.trim_prefix("level_").to_int()})
@@ -138,8 +138,8 @@ func _update_goal() -> void:
 		money_label.add_theme_color_override("font_color", amount_color)
 
 
-func _on_debug_goal_pressed() -> void:
-	_game_manager.call("debug_set_money_below_goal")
+func _on_debug_phase_pressed() -> void:
+	_game_manager.call("debug_advance_boss_phase")
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.

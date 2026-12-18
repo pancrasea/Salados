@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://batqqqmaqsmyt" path="res://assets/sprites/ui/fondos/fondo_frontal.jpg" id="17_vh7rw"]
 [ext_resource type="Texture2D" uid="uid://b44dv176h8ilo" path="res://assets/sprites/items/topings.png" id="18_66wod"]
 [ext_resource type="Script" uid="uid://ndgco5b3lwgn" path="res://src/entities/station/draggable_zone.gd" id="18_draggable"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/mono_sprite_pidiendo_plata.png" id="19_mono_ask"]
+[ext_resource type="Texture2D" uid="uid://iju5xukbp5xu" path="res://assets/sprites/environment/mono_sprite_pidiendo_plata.png" id="19_mono_ask"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_as38o"]
 size = Vector2(1383, 264)
@@ -157,7 +157,7 @@ shape = SubResource("RectangleShape2D_chifle_pile")
 [node name="MonoArea" type="Area2D" parent="." unique_id=629031601]
 visible = false
 z_index = 5
-position = Vector2(460, 918)
+position = Vector2(460, 973)
 input_pickable = false
 
 [node name="MonoSprite" type="Sprite2D" parent="MonoArea" unique_id=1575013887]
@@ -174,7 +174,6 @@ offset_left = -100.0
 offset_top = -254.0
 offset_right = 100.0
 offset_bottom = -166.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 0.81, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_constants/outline_size = 10

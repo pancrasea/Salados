@@ -11,25 +11,27 @@ const LEVEL_FIVE_BACKGROUND := "res://assets/sprites/ui/fondos/level5.png"
 ## Cada entrada contiene la ilustración, la primera clave del CSV y sus hablantes.
 ## N = narrador, L = Lucho, M = Milo, T = pensamiento, P = Pelado, - = plano sin texto.
 const SHOTS := [
-	["00.png", 1, "NLMLLMM"],
+	["00.png", 1, "NLML"],
 	["01.png", 8, "-"],
 	["02.png", 9, "N"],
 	["03.png", 10, "N"],
 	["00.png", 11, "MMLLMMLMLMM"],
 	["00.png", 67, "N"],
-	["04.jpg", 22, "N"],
+	["04.jpg", 22, "-"],
 	["05.png", 23, "T"],
-	["04.jpg", 24, "T"],
+	["04.jpg", 24, "-"],
 	["06.png", 25, "T"],
-	["07.png", 26, "N"],
+	["07.png", 26, "-"],
 	["08.png", 27, "T"],
 	["09.jpg", 28, "L"],
 	["00.png", 29, "MNPMPLPNPPPMLMML"],
 	["10.jpg", 45, "M"],
 	["00.png", 46, "MPPPMPPLPMP"],
-	["Fondo calle reciclaje/izqui f.jpg", 57, "NLN"],
+	["Fondo calle reciclaje/izqui f.jpg", 57, "N"],
+	["Fondo calle reciclaje/frontal f.jpg", 58, "LN"],
 	["11.jpg", 60, "P"],
-	["Fondo calle reciclaje/izqui f.jpg", 61, "LPPNML"],
+	["Fondo calle reciclaje/dere f.jpg", 61, "LPP"],
+	["Fondo calle reciclaje/dere f.jpg", 65, "ML"],
 ]
 const FADE_SECONDS := 0.25
 ## El epílogo usa sus propias claves del CSV y empieza después de una victoria.
@@ -37,11 +39,11 @@ const EPILOGUE_SHOTS := [
 	["Fondo calle reciclaje/izqui f.jpg", 1, "LMN"],
 	["12.jpg", 4, "LMN"],
 	["13.jpg", 7, "LN"],
-	["Fondo calle reciclaje/izqui f.jpg", 9, "PMPLP", true],
-	["14.jpg", 14, "PLM"],
+	["Fondo calle reciclaje/izqui f.jpg", 9, "PMPLPP", true],
+	["14.jpg", 15, "LM"],
 	["15.jpg", 17, "N"],
 	["16.jpg", 18, "P"],
-	["17a.jpg", 19, "PN"],
+	["17a.jpg", 19, "P"],
 	["17b.jpg", 21, "NDLMN"],
 ]
 
@@ -88,6 +90,7 @@ var skipped := false
 @onready var _fade: ColorRect = $Screen/Fade
 @onready var _skip: Button = $SkipLayer/Screen/Skip
 @onready var _toggle_dialogue: Button = $SkipLayer/Screen/ToggleDialogue
+@onready var _previous_dialogue: Button = $SkipLayer/Screen/PreviousDialogue
 @onready var _car_horn: AudioStreamPlayer = $CarHorn
 
 var _dialogue: DialogueBox
@@ -112,8 +115,10 @@ func _ready() -> void:
 			"C": _shots = LEVEL_FIVE_EPILOGUE_SHOTS
 	BUTTON_STYLE.apply(_skip)
 	BUTTON_STYLE.apply(_toggle_dialogue)
+	BUTTON_STYLE.apply(_previous_dialogue)
 	_skip.pressed.connect(_skip_all)
 	_toggle_dialogue.pressed.connect(_toggle_dialogue_panel)
+	_previous_dialogue.pressed.connect(_rewind_dialogue)
 	_show_slide()
 
 
@@ -164,6 +169,7 @@ func _show_dialogue() -> void:
 		_: _dialogue.show_plain_line("", line)
 	_dialogue.dismissed.connect(_advance, CONNECT_ONE_SHOT)
 	_dialogue.set_panel_visible(_dialogue_visible)
+	_previous_dialogue.disabled = _slide_index == 0 and _line_index == 0
 
 
 func _toggle_dialogue_panel() -> void:
@@ -186,9 +192,34 @@ func _advance() -> void:
 	if _slide_index == _shots.size():
 		_close()
 		return
-	if not epilogue and _shots[_slide_index][0] == _shots[_slide_index - 1][0]:
+	_change_shot(_slide_index - 1)
+
+
+## Retrocede una línea y recupera su ilustración; permite atravesar los planos sin texto.
+func _rewind_dialogue() -> void:
+	if _closing or _previous_dialogue.disabled or not is_instance_valid(_dialogue):
+		return
+	var previous_slide := _slide_index
+	_dialogue.hide()
+	_dialogue.queue_free()
+	_dialogue = null
+	if _line_index > 0:
+		_line_index -= 1
 		_show_dialogue()
 		return
+	_slide_index -= 1
+	while _slide_index > 0 and _shots[_slide_index][2] == "-":
+		_slide_index -= 1
+	_line_index = String(_shots[_slide_index][2]).length() - 1
+	_change_shot(previous_slide)
+
+
+## Comparte la transición hacia cualquier ilustración, en ambos sentidos.
+func _change_shot(previous_slide: int) -> void:
+	if not epilogue and _shots[_slide_index][0] == _shots[previous_slide][0]:
+		_show_dialogue()
+		return
+	_previous_dialogue.disabled = true
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 1.0, FADE_SECONDS)
 	_transition.tween_callback(_show_slide)
@@ -205,6 +236,7 @@ func _close() -> void:
 	_closing = true
 	_skip.disabled = true
 	_toggle_dialogue.disabled = true
+	_previous_dialogue.disabled = true
 	if is_instance_valid(_dialogue):
 		_dialogue.hide()
 		_dialogue.queue_free()

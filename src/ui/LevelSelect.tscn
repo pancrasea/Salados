@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://r80kma3dp41g"]
 
 [ext_resource type="Script" uid="uid://be53vtmvruacr" path="res://src/ui/level_select.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://cckedchlc0qlv" path="res://assets/sprites/ui/fondos/level_selector.png" id="2_background"]
+[ext_resource type="Texture2D" uid="uid://buq6ljq082pid" path="res://assets/sprites/ui/fondos/fondo_niveles.jpg" id="2_background"]
 [ext_resource type="Script" uid="uid://bdrsbcqs4ayym" path="res://src/ui/level_circle.gd" id="3_circle"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xwhvi"]
@@ -341,16 +341,6 @@ texture = ExtResource("2_background")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="OverlayOscuro" type="ColorRect" parent="." unique_id=1275502826]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.02, 0.03, 0.04, 0.66)
-
 [node name="Heading" type="VBoxContainer" parent="." unique_id=906689966]
 layout_mode = 0
 anchor_left = 0.5
@@ -381,10 +371,10 @@ mouse_filter = 2
 
 [node name="Level1" type="Button" parent="Circles" unique_id=1165770543]
 layout_mode = 0
-offset_left = -634.0
-offset_top = 103.0
-offset_right = -568.0
-offset_bottom = 153.0
+offset_left = -675.0
+offset_top = 24.0
+offset_right = -609.0
+offset_bottom = 74.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_xwhvi")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_heghk")
 theme_override_styles/hover = SubResource("StyleBoxFlat_582dr")
@@ -394,10 +384,10 @@ script = ExtResource("3_circle")
 
 [node name="Level2" type="Button" parent="Circles" unique_id=557191988]
 layout_mode = 0
-offset_left = -250.0
-offset_top = 61.0
-offset_right = -185.0
-offset_bottom = 111.0
+offset_left = -238.0
+offset_top = 46.0
+offset_right = -173.0
+offset_bottom = 96.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_m0abc")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_dll6x")
 theme_override_styles/hover = SubResource("StyleBoxFlat_m5on0")
@@ -407,9 +397,9 @@ script = ExtResource("3_circle")
 
 [node name="Level3" type="Button" parent="Circles" unique_id=2042357353]
 layout_mode = 0
-offset_left = 91.0
+offset_left = 195.0
 offset_top = 22.0
-offset_right = 160.0
+offset_right = 264.0
 offset_bottom = 74.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_lmchi")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_7pxqd")
@@ -420,10 +410,10 @@ script = ExtResource("3_circle")
 
 [node name="Level4" type="Button" parent="Circles" unique_id=1610988459]
 layout_mode = 0
-offset_left = 459.0
-offset_top = 14.0
-offset_right = 540.0
-offset_bottom = 70.0
+offset_left = 532.0
+offset_top = -65.0
+offset_right = 613.0
+offset_bottom = -9.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_rtcsq")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ibbai")
 theme_override_styles/hover = SubResource("StyleBoxFlat_bwh1w")
@@ -433,10 +423,10 @@ script = ExtResource("3_circle")
 
 [node name="Level5" type="Button" parent="Circles" unique_id=554593317]
 layout_mode = 0
-offset_left = 753.0
-offset_top = -101.0
-offset_right = 817.0
-offset_bottom = -56.0
+offset_left = 842.0
+offset_top = -93.0
+offset_right = 906.0
+offset_bottom = -48.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_fc8es")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_xgfge")
 theme_override_styles/hover = SubResource("StyleBoxFlat_vrh3i")

@@ -724,26 +724,8 @@ func _on_day_ended() -> void:
 	var level := GameManager.selected_level
 	if level != null and level.level_id in ["level_1", "level_5"] and bool(settlement.get("won", false)):
 		if level.level_id == "level_5":
-			var outcome := await _play_level_five_final_story()
-			if outcome == BOSS_PHASE_SCRIPT.Outcome.CANCELLED:
-				return
-			if outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY:
-				# El epílogo final lleva a los créditos y a la ilustración de despedida.
-				scene_layer.hide()
-				var credits_layer := CanvasLayer.new()
-				credits_layer.layer = 105
-				add_child(credits_layer)
-				_victory_credits = CREDITS_SCENE.instantiate() as Control
-				_victory_credits.set("after_victory", true)
-				_victory_credits.process_mode = Node.PROCESS_MODE_ALWAYS
-				credits_layer.add_child(_victory_credits)
-				await Signal(_victory_credits, "finished")
-				credits_layer.hide()
-				credits_layer.queue_free()
-				scene_layer.show()
-				_victory_credits = null
-				add_child(FINAL_SCREEN_SCENE.instantiate())
-				return
+			await _finish_level_five(false)
+			return
 		else:
 			_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
 			_level_cinematic.epilogue = true
@@ -751,16 +733,51 @@ func _on_day_ended() -> void:
 			await _level_cinematic.finished
 			_level_cinematic.queue_free()
 			_level_cinematic = null
+	_show_end_of_day()
+
+
+func _show_end_of_day() -> void:
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
 
 
+## Reinicia el combate tras una derrota sin repetir la jornada ni la cinemática B.
+func restart_boss_phase() -> void:
+	await _finish_level_five(true)
+
+
+## Comparte la salida del jefe entre el primer intento y sus reintentos.
+func _finish_level_five(retry: bool) -> void:
+	var outcome := await _play_level_five_final_story(retry)
+	if outcome == BOSS_PHASE_SCRIPT.Outcome.CANCELLED:
+		return
+	if outcome == BOSS_PHASE_SCRIPT.Outcome.DEFEAT:
+		_show_end_of_day()
+		return
+	# El epílogo final lleva a los créditos y a la ilustración de despedida.
+	scene_layer.hide()
+	var credits_layer := CanvasLayer.new()
+	credits_layer.layer = 105
+	add_child(credits_layer)
+	_victory_credits = CREDITS_SCENE.instantiate() as Control
+	_victory_credits.set("after_victory", true)
+	_victory_credits.process_mode = Node.PROCESS_MODE_ALWAYS
+	credits_layer.add_child(_victory_credits)
+	await Signal(_victory_credits, "finished")
+	credits_layer.hide()
+	credits_layer.queue_free()
+	scene_layer.show()
+	_victory_credits = null
+	add_child(FINAL_SCREEN_SCENE.instantiate())
+
+
 ## La historia final continúa únicamente después de superar la fase provisional del jefe.
-func _play_level_five_final_story() -> int:
+func _play_level_five_final_story(retry: bool = false) -> int:
 	AudioManager.stop_boss_music()
-	await _play_level_five_part("B")
-	AudioManager.pause_boss_music()
+	if not retry:
+		await _play_level_five_part("B")
+		AudioManager.pause_boss_music()
 	var outcome := await _play_boss_placeholder()
 	AudioManager.stop_boss_music()
 	GameManager.complete_boss_phase(outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY)
@@ -781,6 +798,8 @@ func _play_boss_placeholder() -> int:
 	_boss_phase = BOSS_PLACEHOLDER_SCENE.instantiate() as Node2D
 	var level := GameManager.selected_level
 	_boss_phase.set("level_config", level)
+	# Solo la primera aparición del mono en esta fase abre el diálogo de Milo.
+	_boss_phase.connect("monkey_revealed", _open_dialogue.bind(DialogueBox.Speaker.MILO, "BOSS_MONKEY_REVEAL"), CONNECT_ONE_SHOT)
 	scene_layer.add_child(_boss_phase)
 	hud.call("set_pause_only", true)
 	hud.show()
