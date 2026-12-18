@@ -4,7 +4,7 @@
 [ext_resource type="VideoStream" path="res://assets/sprites/ui/anim_credit.ogv" id="2"]
 [ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="3_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/logos/Logo_Negro.png" id="4_logo"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/creditos.mp3" id="5_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/creditos_placeholder.ogg" id="5_music"]
 
 [sub_resource type="FontVariation" id="BoldFont"]
 base_font = ExtResource("3_font")
