@@ -63,6 +63,14 @@ size = Vector2(218, 156)
 resource_local_to_scene = true
 size = Vector2(172, 136)
 
+[sub_resource type="RectangleShape2D" id="EnsamblajeSegundo"]
+resource_local_to_scene = true
+size = Vector2(218, 156)
+
+[sub_resource type="RectangleShape2D" id="PlatoListoSegundo"]
+resource_local_to_scene = true
+size = Vector2(172, 136)
+
 [sub_resource type="AtlasTexture" id="PlatoArte"]
 atlas = ExtResource("12")
 region = Rect2(1456, 529, 378, 309)
@@ -171,10 +179,13 @@ visible = false
 unique_name_in_owner = true
 visible = false
 
-[node name="Emplatado" type="Node2D" parent="." unique_id=549651604 node_paths=PackedStringArray("result_reference", "result_hitbox")]
+[node name="Emplatado" type="Node2D" parent="." unique_id=549651604 node_paths=PackedStringArray("result_reference", "result_hitbox", "second_ingredient_table", "second_result_reference", "second_result_hitbox")]
 script = ExtResource("3")
 result_reference = NodePath("EncebolladoReferencia")
 result_hitbox = NodePath("PlatoListo/CollisionShape2D")
+second_ingredient_table = NodePath("IngredientesEnMesaSegundo")
+second_result_reference = NodePath("EncebolladoReferenciaSegundo")
+second_result_hitbox = NodePath("PlatoListoSegundo/CollisionShape2D")
 
 [node name="PilasPreparados" type="Area2D" parent="Emplatado" unique_id=889792562]
 position = Vector2(10, 10)
@@ -209,6 +220,7 @@ slot_regions = [NodePath("../PilasPreparados/Pescado"), NodePath("../PilasPrepar
 
 [node name="Olla" parent="Emplatado" unique_id=41688345 node_paths=PackedStringArray("liquid_hitbox") instance=ExtResource("10")]
 position = Vector2(1199, 319)
+respawn_delay = 0.05
 click_to_station = true
 liquid_hitbox = NodePath("../FuenteCaldo/CollisionShape2D")
 use_fixed_source_art = true
@@ -249,6 +261,30 @@ scale = Vector2(0.56, 0.56)
 
 [node name="EncebolladoReferencia" type="Sprite2D" parent="Emplatado" unique_id=1450960359]
 position = Vector2(1409.49, 440.345)
+scale = Vector2(0.41, 0.41)
+texture = SubResource("PlatoArte")
+
+[node name="AssemblyAreaSegundo" type="Area2D" parent="Emplatado"]
+position = Vector2(1169.49, 440.345)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/AssemblyAreaSegundo"]
+shape = SubResource("EnsamblajeSegundo")
+
+[node name="PlatoListoSegundo" type="Area2D" parent="Emplatado"]
+position = Vector2(1169.49, 440.345)
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/PlatoListoSegundo"]
+shape = SubResource("PlatoListoSegundo")
+
+[node name="IngredientesEnMesaSegundo" type="Node2D" parent="Emplatado"]
+position = Vector2(1169.49, 440.345)
+scale = Vector2(0.56, 0.56)
+
+[node name="EncebolladoReferenciaSegundo" type="Sprite2D" parent="Emplatado"]
+position = Vector2(1169.49, 440.345)
 scale = Vector2(0.41, 0.41)
 texture = SubResource("PlatoArte")
 

@@ -10,10 +10,11 @@ var _closing := false
 const CAMERA_SIZE := Vector2(1920.0, 1080.0)
 const VIDEO_NATIVE_SIZE := Vector2(1842.0, 3000.0)
 const SCROLL_DURATION := 120.0
-const FAST_SCROLL_MULTIPLIER := 3.0
+## Mantener pulsado reduce los 120 segundos de recorrido a unos 13 segundos.
+const FAST_SCROLL_MULTIPLIER := 9.0
 const HINT_DURATION := 5.0
 ## Ganancia igualada a la música de nivel antes del volumen elegido por el jugador.
-const MUSIC_BASE_DB := -16.665
+const MUSIC_BASE_DB := -7.665
 const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 
 @onready var _camera_frame: Control = $CameraFrame
@@ -30,6 +31,9 @@ var _held_touch := -1
 
 func _ready() -> void:
 	_resume_previous_music = AudioManager.pause_music()
+	var track := _credits_music.stream as AudioStreamMP3
+	if track != null:
+		track.loop = true
 	_credits_music.volume_db = MUSIC_BASE_DB + linear_to_db(AudioManager.music_volume_scale) if AudioManager.music_volume_scale > 0.0 else -80.0
 	_credits_music.play()
 	BUTTON_STYLE.apply(_back)

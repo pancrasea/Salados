@@ -112,6 +112,7 @@ func select_level(level: LevelConfig, fresh_start: bool = false) -> void:
 		balance = load(BALANCE_PATH) as RunBalance
 	_apply_stock_limits()
 	if fresh_start:
+		last_settlement.erase("boss_retry_damage")
 		stop_day()
 		_attempt_active = false
 		warehouse.reset()
@@ -351,14 +352,6 @@ func _finish_at_goal() -> void:
 		_on_day_timer_timeout()
 
 
-## Botón temporal de depuración: ajusta el saldo a un dólar de la meta activa.
-func debug_set_money_below_goal() -> void:
-	if not OS.is_debug_build() or not _attempt_active or not day_running or selected_level == null \
-		or not selected_level.goal_ends_day:
-		return
-	add_money(maxi(selected_level.money_goal - 1, 0) - money)
-	save_checkpoint()
-
 ## Resta dinero del saldo. Devuelve true si había fondos suficientes.
 func spend_money(amount: int) -> bool:
 	if money < amount:
@@ -590,11 +583,12 @@ func finish_minigame(won: bool, repaired_power: bool = false) -> void:
 		return
 	minigame_active = false
 	if won:
-		if repaired_power and selected_level != null and selected_level.minigame_power_restore_seconds > 0.0 \
-		and active_salinity_effect != null and active_salinity_effect.effect_id == "blackout":
+		if repaired_power and selected_level != null and selected_level.minigame_power_restore_seconds > 0.0:
+			# Ganar cualquiera de las reparaciones protege temporalmente la luz.
 			_power_restore_remaining = selected_level.minigame_power_restore_seconds
-			active_salinity_effect = null
-			salinity_effect_changed.emit(null)
+			if active_salinity_effect != null and active_salinity_effect.effect_id == "blackout":
+				active_salinity_effect = null
+				salinity_effect_changed.emit(null)
 		var front := get_station(Side.FRONT)
 		var spawner: CustomerSpawner = null
 		if front != null:
@@ -704,6 +698,9 @@ func end_day() -> Dictionary:
 		var won := not _sanity_defeat and goal_money >= selected_level.money_goal
 		var stars := _calculate_stars(won, sanity_damage, goal_money)
 		_boss_settlement_pending = won and level_id == "level_5"
+		if _boss_settlement_pending:
+			# Conserva el HP con el que se entró al jefe para reiniciar únicamente esa fase.
+			last_settlement["boss_retry_damage"] = sanity_damage
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
 		if not _boss_settlement_pending:
 			best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
@@ -744,6 +741,7 @@ func complete_boss_phase(won: bool) -> void:
 	if won:
 		completed_levels[level_id] = true
 		bank_money += maxi(int(last_settlement.get("net_earnings", 0)), 0)
+		last_settlement.erase("boss_retry_damage")
 	last_settlement["won"] = won
 	last_settlement["sanity_damage"] = sanity_damage
 	last_settlement["sanity_defeat"] = _sanity_defeat
@@ -823,6 +821,14 @@ func go_to_next_level() -> void:
 ## Descarta el intento del nivel seleccionado y conserva el banco y los desbloqueos.
 func restart_level() -> void:
 	if not is_instance_valid(main) or selected_level == null or not is_level_unlocked(selected_level):
+		return
+	if selected_level.level_id == "level_5" and not _attempt_active and not _boss_settlement_pending \
+	and not bool(last_settlement.get("won", false)) and last_settlement.has("boss_retry_damage"):
+		sanity_damage = int(last_settlement["boss_retry_damage"])
+		_sanity_defeat = false
+		_boss_settlement_pending = true
+		sanity_changed.emit(sanity_damage)
+		main.restart_boss_phase()
 		return
 	select_level(selected_level, true)
 	main.start_game()
