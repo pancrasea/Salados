@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/Minigame3.tscn" id="minigame_2"]
 [ext_resource type="PackedScene" path="res://src/ui/MinigameHelado.tscn" id="minigame_3"]
 
+[ext_resource type="Resource" path="res://resources/customers/n3_girlie/n3_girlie.tres" id="n3_girlie"]
+
 [resource]
 script = ExtResource("1")
 minigame_scenes = Array[PackedScene]([ExtResource("minigame_3"), ExtResource("minigame_0"), ExtResource("minigame_1"), ExtResource("minigame_2")])
@@ -51,7 +53,7 @@ back_station = ExtResource("6")
 music = ExtResource("7")
 initial_salinity = 40.0
 salinity_effects = Array[ExtResource("23")]([ExtResource("22")])
-customer_pool = Array[ExtResource("20")]([ExtResource("8"), ExtResource("9"), ExtResource("10")])
+customer_pool = Array[ExtResource("20")]([ExtResource("n3_girlie"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 juice_preference_weight = 3.0
 customer_patience_multiplier = 1.2
 min_customer_spawn_interval = 5.0

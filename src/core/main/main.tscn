@@ -51,4 +51,30 @@ layer = 20
 
 [node name="MenuPause" parent="PauseLayer" unique_id=1100000002 instance=ExtResource("4_pause")]
 
+[node name="TutorialSkipLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 104
+visible = false
+
+[node name="Screen" type="Control" parent="TutorialSkipLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Skip" type="Button" parent="TutorialSkipLayer/Screen"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -104.0
+offset_right = 316.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 34
+text = "MENU_SKIP"
+
 [node name="GameCursor" parent="." unique_id=944279066 instance=ExtResource("7_cursor")]

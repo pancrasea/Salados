@@ -28,7 +28,9 @@ const HP_WARNING_ENTRY_DURATION := 0.35
 
 @onready var money_label: Label = %MoneyLabel
 @onready var timer_label: Label = %TimerLabel
-@onready var goal_label: RichTextLabel = %GoalLabel
+@onready var goal_label: Label = %GoalLabel
+@onready var day_label: Label = %DayLabel
+@onready var day_money_progress: ProgressBar = %DayMoneyProgress
 @onready var salinity_bar: TextureProgressBar = %SalinityBar
 @onready var salinity_value: Label = %SalinityValue
 @onready var salinity_effect: Label = %SalinityEffect
@@ -56,7 +58,6 @@ var _game_manager: Node = null
 
 
 func _ready() -> void:
-	timer_label.minimum_size_changed.connect(_fit_stats_background)
 	$PatiencePanel/Title.minimum_size_changed.connect(_fit_stats_background)
 	# La capa del aviso es independiente y debe ocultarse junto con el HUD.
 	visibility_changed.connect(_sync_hp_warning_layer)
@@ -104,27 +105,28 @@ func _on_money_changed(new_amount: int) -> void:
 func _update_goal() -> void:
 	var level: LevelConfig = _game_manager.get("selected_level") if _game_manager != null else null
 	goal_label.visible = level != null
+	day_label.visible = level != null
 	if level != null:
 		var earned := int(_game_manager.get("money"))
-		var amount_color := "#ff625b"
+		day_label.text = tr("HUD_DAY").format({"number": level.level_id.trim_prefix("level_").to_int()})
+		goal_label.text = tr("LEVEL_DETAIL_GOAL").format({"amount": level.money_goal})
+		day_money_progress.max_value = maxi(level.money_goal, 1)
+		day_money_progress.value = clampi(earned, 0, maxi(level.money_goal, 1))
+		var amount_color := Color("#8e1005")
 		if _game_manager.call("meets_surplus_star_threshold", earned):
-			amount_color = "#66e685"
+			amount_color = Color("#18713b")
 		elif earned >= level.money_goal:
-			amount_color = "#ffd650"
-		# Colorea solo el saldo, incluido su símbolo de moneda.
-		var template := tr("LEVEL_GOAL_PROGRESS").replace("${earned}", "[color=%s]${earned}[/color]" % amount_color)
-		goal_label.text = template.format({"earned": earned, "goal": level.money_goal})
-	_fit_stats_background()
+			amount_color = Color("#986000")
+		money_label.add_theme_color_override("font_color", amount_color)
 
 
-## El fondo sigue el texto visible más largo, con 12 px de margen por lado.
+## El fondo del HP se ajusta al texto, centrado sobre el tablero del día.
 func _fit_stats_background() -> void:
-	var content_width := maxf(timer_label.get_minimum_size().x, $PatiencePanel/Title.get_minimum_size().x)
-	if goal_label.visible:
-		var font := goal_label.get_theme_font("normal_font")
-		var font_size := goal_label.get_theme_font_size("normal_font_size")
-		content_width = maxf(content_width, font.get_string_size(goal_label.get_parsed_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
-	$PatiencePanel/StatsBackground.offset_right = ceilf(content_width) + 12.0
+	var title := $PatiencePanel/Title as Label
+	var background := $PatiencePanel/StatsBackground as ColorRect
+	var content_width := ceilf(title.get_minimum_size().x) + 24.0
+	background.offset_left = (title.size.x - content_width) * 0.5
+	background.offset_right = background.offset_left + content_width
 
 
 ## Refleja el porcentaje del intento activo en la barra vertical.
@@ -143,6 +145,7 @@ func _on_sanity_changed(damage: int) -> void:
 	var hp := maxi(limit - damage, 0)
 	$PatiencePanel.show()
 	$PatiencePanel/Title.text = tr("HUD_HP").format({"count": hp})
+	_fit_stats_background()
 	patience_bar.max_value = maxi(limit, 1)
 	patience_bar.value = hp
 	if _hp_warning_trigger_hp > 0 and (hp == 0 or hp > _hp_warning_trigger_hp):
@@ -185,7 +188,7 @@ func _show_hp_warning_for_mistake(hp: int) -> void:
 	match stage:
 		1: AudioManager.play_sound(AudioManager.SFX.ANGRY_WOMAN, -1.0, 0.75)
 		2: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_2)
-		3: AudioManager.play_sound(AudioManager.SFX.LUXXO_GROWL_3)
+		3: AudioManager.play_sound(AudioManager.SFX.HORN)
 	_hp_warning_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# El zoom usa el pivote sobre Lucho para simular profundidad en el mismo sitio.
 	_hp_warning_tween.tween_property(_hp_warning, "scale", Vector2.ONE, HP_WARNING_ENTRY_DURATION)
@@ -229,17 +232,17 @@ func _on_salinity_effect_changed(effect: LevelEffect) -> void:
 func _on_day_tick(seconds_remaining: float) -> void:
 	var mins: int = int(seconds_remaining) / 60
 	var secs: int = int(seconds_remaining) % 60
-	timer_label.text = "T: %02d:%02d" % [mins, secs]
+	timer_label.text = "%02d:%02d" % [mins, secs]
 	# Aviso de presión de tiempo: ámbar cerca del final y rojo (parpadeante) en
 	# los últimos 10 s, para que el jugador sienta la urgencia.
 	if seconds_remaining <= 10.0:
-		timer_label.add_theme_color_override("font_color", Color(0.96, 0.35, 0.3))
+		timer_label.add_theme_color_override("font_color", Color("#8e1005"))
 		timer_label.modulate.a = 0.45 + 0.55 * absf(sin(Time.get_ticks_msec() / 180.0))
 	elif seconds_remaining <= 30.0:
-		timer_label.add_theme_color_override("font_color", Color(0.96, 0.76, 0.36))
+		timer_label.add_theme_color_override("font_color", Color("#986000"))
 		timer_label.modulate.a = 1.0
 	else:
-		timer_label.remove_theme_color_override("font_color")
+		timer_label.add_theme_color_override("font_color", Color("#472700"))
 		timer_label.modulate.a = 1.0
 
 

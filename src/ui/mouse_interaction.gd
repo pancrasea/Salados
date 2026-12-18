@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-## Navegación horizontal con topes: A/← retrocede, D/→ avanza.
+## Navegación horizontal circular: A/← retrocede, D/→ avanza.
 ## Corte/emplatado queda a la izquierda, clientes al centro y jugos a la derecha.
 
 @onready var left: Control = $left
@@ -109,9 +109,8 @@ func _arrow_for_side(side: int) -> Control:
 
 func _on_station_changed(side: int) -> void:
 	seccion_actual.text = tr("NAV_SECTION").format({"section": _side_name(side)})
-	# Los botones desaparecen al llegar al extremo correspondiente.
-	left.visible = side != SIDE_LEFT
-	right.visible = side != SIDE_BACK
+	left.show()
+	right.show()
 
 
 ## Nombre visible de cada lado para la etiqueta de sección actual.

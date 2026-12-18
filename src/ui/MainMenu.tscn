@@ -84,7 +84,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="GameLogoContainer" type="Panel" parent="MainContainer/VBoxContainer2" unique_id=1887619152]
-custom_minimum_size = Vector2(800, 522)
+custom_minimum_size = Vector2(800, 450)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_5uh16")
 
@@ -103,31 +103,37 @@ expand_mode = 5
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="PlayButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1454486302]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 27
 text = "MENU_PLAY"
 
 [node name="ContinueButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1009685425]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 27
 text = "MENU_CONTINUE"
 
 [node name="GalleryButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1391169523]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 27
 text = "MENU_GALLERY"
+
+[node name="CreditsButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "MENU_CREDITS"
 
 [node name="ExitButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=638579480]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 27
 text = "MENU_EXIT"
 
 [node name="OptionButtonContainer" type="Panel" parent="." unique_id=1032711627]
@@ -159,24 +165,24 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -410.0
+offset_left = -315.0
 offset_top = 160.0
 offset_right = -30.0
-offset_bottom = 250.0
+offset_bottom = 227.5
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 30
 
 [node name="DifficultySelect" type="OptionButton" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -410.0
-offset_top = 262.0
+offset_left = -315.0
+offset_top = 239.5
 offset_right = -30.0
-offset_bottom = 352.0
+offset_bottom = 307.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 30
 
 [node name="StudioLogoContainer" type="Panel" parent="." unique_id=164652616]
 custom_minimum_size = Vector2(300, 100)
@@ -209,4 +215,5 @@ expand_mode = 3
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/GalleryButton" to="." method="_on_gallery_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="OptionButtonContainer/OptionButton" to="." method="_on_option_button_pressed"]
