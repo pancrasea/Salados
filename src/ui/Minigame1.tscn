@@ -4,6 +4,15 @@
 [ext_resource type="Texture2D" uid="uid://c7r1qidfa56ws" path="res://assets/sprites/minigames/backgrounds/minijuego_monedas.png" id="2_background"]
 [ext_resource type="Script" uid="uid://chn7d1rqgcdni" path="res://src/ui/minigame_pie_timer.gd" id="3_pie"]
 
+[sub_resource type="RectangleShape2D" id="SmallDropShape"]
+size = Vector2(571, 94)
+
+[sub_resource type="RectangleShape2D" id="MediumDropShape"]
+size = Vector2(571, 176)
+
+[sub_resource type="RectangleShape2D" id="LargeDropShape"]
+size = Vector2(571, 301)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_pie"]
 radius = 59.03389
 
@@ -38,6 +47,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Center" type="Control" parent="Overlay" unique_id=638169404]
+anchors_preset = 0
 layout_mode = 0
 offset_left = -131.0204
 offset_right = 1848.9796
@@ -74,15 +84,16 @@ mouse_filter = 2
 [node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1861139479]
 layout_mode = 0
 offset_left = 1108.0
-offset_top = 182.0
+offset_top = 162.0
 offset_right = 1508.0
-offset_bottom = 252.0
+offset_bottom = 232.0
 theme_override_colors/font_color = Color(0.89, 0.78, 0.53, 1)
 theme_override_font_sizes/font_size = 68
 text = "MINIGAME_1_TITLE"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Overlay/Center/Panel/Margin/Content" unique_id=1438828207]
+visible = false
 layout_mode = 0
 offset_left = 270.0
 offset_top = 300.0
@@ -109,12 +120,32 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="Hitboxes" type="Area2D" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=500948387]
+editor_description = "Mueve o ajusta cada CollisionShape2D para definir su zona de clasificación."
+collision_layer = 0
+collision_mask = 0
+input_pickable = false
+monitoring = false
+monitorable = false
+
+[node name="Small" type="CollisionShape2D" parent="Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes" unique_id=540556486]
+position = Vector2(1328.5, 806)
+shape = SubResource("SmallDropShape")
+
+[node name="Medium" type="CollisionShape2D" parent="Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes" unique_id=1758840313]
+position = Vector2(1328.5, 652)
+shape = SubResource("MediumDropShape")
+
+[node name="Large" type="CollisionShape2D" parent="Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes" unique_id=2001068792]
+position = Vector2(1328.5, 393.5)
+shape = SubResource("LargeDropShape")
+
 [node name="Small" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1103104413]
 layout_mode = 0
-offset_left = 1030.0
-offset_top = 830.0
-offset_right = 1648.0
-offset_bottom = 945.0
+offset_left = 1043.0
+offset_top = 759.0
+offset_right = 1614.0
+offset_bottom = 853.0
 
 [node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Small" unique_id=1424169147]
 layout_mode = 2
@@ -134,10 +165,10 @@ alignment = 1
 
 [node name="Medium" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1692628629]
 layout_mode = 0
-offset_left = 1030.0
-offset_top = 624.0
-offset_right = 1651.0
-offset_bottom = 815.0
+offset_left = 1043.0
+offset_top = 564.0
+offset_right = 1614.0
+offset_bottom = 740.0
 
 [node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Medium" unique_id=200057987]
 layout_mode = 2
@@ -157,10 +188,10 @@ alignment = 1
 
 [node name="Large" type="PanelContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones" unique_id=1106583757]
 layout_mode = 0
-offset_left = 1030.0
-offset_top = 270.0
-offset_right = 1656.0
-offset_bottom = 605.0
+offset_left = 1043.0
+offset_top = 243.0
+offset_right = 1614.0
+offset_bottom = 544.0
 
 [node name="Column" type="VBoxContainer" parent="Overlay/Center/Panel/Margin/Content/DropZones/Large" unique_id=1045304203]
 layout_mode = 2

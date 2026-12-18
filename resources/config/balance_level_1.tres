@@ -22,7 +22,7 @@ item = ExtResource("3_cebolla")
 script = ExtResource("2_stock")
 item = ExtResource("4_albacora")
 daily_limit = 8
-initial_quantity = 1
+initial_quantity = 0
 
 [sub_resource type="Resource" id="Stock_yuca"]
 script = ExtResource("2_stock")

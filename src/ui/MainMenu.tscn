@@ -70,9 +70,9 @@ text = "MENU_SKIP"
 custom_minimum_size = Vector2(800, 840)
 layout_mode = 1
 offset_left = 40.0
-offset_top = 89.0
+offset_top = 54.0
 offset_right = 840.0
-offset_bottom = 929.0
+offset_bottom = 894.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_icyp6")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="MainContainer" unique_id=2089318788]
@@ -84,7 +84,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="GameLogoContainer" type="Panel" parent="MainContainer/VBoxContainer2" unique_id=1887619152]
-custom_minimum_size = Vector2(800, 522)
+custom_minimum_size = Vector2(800, 365)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_5uh16")
 
@@ -103,7 +103,7 @@ expand_mode = 5
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="PlayButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=1454486302]
@@ -123,6 +123,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
 text = "MENU_GALLERY"
+
+[node name="CreditsButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "MENU_CREDITS"
 
 [node name="ExitButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=638579480]
 unique_name_in_owner = true
@@ -209,4 +215,5 @@ expand_mode = 3
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/GalleryButton" to="." method="_on_gallery_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="OptionButtonContainer/OptionButton" to="." method="_on_option_button_pressed"]

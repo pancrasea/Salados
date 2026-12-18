@@ -15,8 +15,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hand.hide()
 	knife.hide()
-	# La mano apunta al mouse; el cuchillo gira desde la esquina del mango.
-	hand.offset = hand.texture.get_size() / 2.0 - Vector2(225.0, 75.0)
 	# El PNG tiene margen transparente: (398, 434) es la esquina visible del mango.
 	knife.offset = knife.texture.get_size() / 2.0 - Vector2(398.0, 434.0)
 
@@ -32,10 +30,9 @@ func _process(_delta: float) -> void:
 		if _cut_tween != null:
 			_cut_tween.kill()
 		knife.rotation_degrees = 0.0
-	hand.visible = active and not on_board
+	# En móvil solo se dibuja el cuchillo al interactuar con la tabla.
 	knife.visible = on_board
 	var mouse_position := get_viewport().get_mouse_position()
-	hand.position = mouse_position
 	knife.position = mouse_position
 
 

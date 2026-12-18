@@ -6,8 +6,13 @@ PAUSE_AUDIO_CLOSE,Cerrar,Close,Fechar
 PAUSE_TUTORIAL,Tutorial,Tutorial,Tutorial
 LEVEL_RESTART,Reiniciar nivel,Restart level,Reiniciar fase
 TUTORIAL_CLICK_NEXT,CLICK PARA PASAR,CLICK TO CONTINUE,CLIQUE PARA AVANÇAR
-TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda. (Puedes usar A o D para moverte entre estaciones.)","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left. (You can use A or D to move between stations.)","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda. (Você pode usar A ou D para se mover entre as estações.)"
+TUTORIAL_DIALOGUE_INTRO,"Luchito, ¡NO HAY TIEMPO QUE PERDER! Vamos a la estación de la izquierda.","Luchito, THERE'S NO TIME TO LOSE! Let's go to the station on the left.","Luchito, NÃO HÁ TEMPO A PERDER! Vamos para a estação da esquerda."
 TUTORIAL_DIALOGUE_PREP,"Escoge una yuca, una cebolla y un pescado. ¡Uno de cada uno!","Select one cassava, one onion and one fish. One of each!","Escolha uma mandioca, uma cebola e um peixe. Um de cada!"
+TUTORIAL_GUIDE_FISH_MISSING,"¡Oh, no! No hay pescado… Tranqui, mi bro. Ve a la derecha para reponerlo. ¡Yo te ayudo!","Oh, no! We're out of fish… Relax, bro. Go right to restock. I'll help you!","Ah, não! Estamos sem peixe… Relaxa, mano. Vá para a direita para repor. Eu te ajudo!"
+TUTORIAL_GUIDE_FISH_REFILL,"Haz clic en mí y elige el pescado. ¡Enseguida te lo traigo!","Click on me and choose the fish. I'll bring it right away!","Clique em mim e escolha o peixe. Já trago para você!"
+TUTORIAL_GUIDE_FISH_READY,"¡Ya tenemos pescado! Pulsa la flecha de la derecha para ir a la estación de corte.","We've got fish! Press the right arrow to go to the cutting station.","Já temos peixe! Aperte a seta da direita para ir à estação de corte."
+MONKEY_INTRO_ALIVE,¡AY DIOSITO! ¡EL MONO COBRÓ VIDA!,OH MY GOD! THE MONKEY CAME TO LIFE!,MEU DEUS! O MACACO GANHOU VIDA!
+MONKEY_INTRO_OFFER,"Por la energía que emana de él… Siento que si le das plata todo sería menos difícil, pero… ¿Vale la pena?","Judging by the energy coming from him… I feel like giving him money would make everything easier, but… Is it worth it?","Pela energia que emana dele… Sinto que, se você der dinheiro a ele, tudo seria menos difícil, mas… Vale a pena?"
 TUTORIAL_DIALOGUE_REFILL,"¡Bacán! Cuando necesites repostar, encuéntrame en la estación de la derecha.","Nice! When you need to restock, find me at the station on the right.","Legal! Quando precisar reabastecer, me procure na estação da direita."
 TUTORIAL_DIALOGUE_DELIVER,"¡Chévere! Ahora solo entrégamelo y estamos listos, mi ñaño.","Great! Now just hand it over and we're all set, buddy.","Boa! Agora é só me entregar e estamos prontos, meu irmão."
 TUTORIAL_DIALOGUE_READY,¡Estoy listo!,I'm ready!,Estou pronto!
@@ -27,11 +32,11 @@ LEVEL_CARD,{name}  |  Meta: ${goal}  |  {seconds}s  |  {status},{name}  |  Goal:
 LEVEL_AVAILABLE,Disponible,Available,Disponível
 LEVEL_LOCKED,Bloqueado,Locked,Bloqueado
 LEVEL_BACK,Volver al menú,Back to menu,Voltar ao menu
-LEVEL_1_NAME,Nivel 1: Primer día,Level 1: First day,Nível 1: Primeiro dia
-LEVEL_2_NAME,Nivel 2: Hora pico,Level 2: Rush hour,Nível 2: Hora do rush
-LEVEL_3_NAME,Nivel 3: Primeros toppings,Level 3: First toppings,Nível 3: Primeiros acompanhamentos
-LEVEL_4_NAME,Nivel 4: Doble sazón,Level 4: Double seasoning,Nível 4: Tempero duplo
-LEVEL_5_NAME,Nivel 5: Gran jornada,Level 5: Big shift,Nível 5: Grande jornada
+LEVEL_1_NAME,Nivel 1,Level 1,Nível 1
+LEVEL_2_NAME,Nivel 2,Level 2,Nível 2
+LEVEL_3_NAME,Nivel 3,Level 3,Nível 3
+LEVEL_4_NAME,Nivel 4,Level 4,Nível 4
+LEVEL_5_NAME,Nivel 5,Level 5,Nível 5
 LEVEL_RESULT_WIN,¡Nivel superado!,Level complete!,Nível concluído!
 LEVEL_RESULT_LOSE,Meta no alcanzada,Goal not reached,Meta não alcançada
 LEVEL_RESULT_SANITY_LOSE,Te quedaste sin HP,You ran out of HP,Seu HP acabou
@@ -40,9 +45,10 @@ LEVEL_GOAL_PROGRESS,META: ${earned} / ${goal},GOAL: ${earned} / ${goal},META: ${
 HUD_SALINITY,Saladez,Saltiness,Salinidade
 HUD_PATIENCE,Cordura,Sanity,Sanidade
 HUD_HP,HP: {count},HP: {count},HP: {count}
+HUD_DAY,Día {number},Day {number},Dia {number}
 HUD_MISTAKES,Errores: {count},Mistakes: {count},Erros: {count}
 MINIGAME_DEMO_TITLE,Minijuego emergente,Pop-up minigame,Minijogo surpresa
-MINIGAME_1_TITLE,Minijuego #1,Minigame #1,Minijogo #1
+MINIGAME_1_TITLE,Moneditas,Little coins,Moedinhas
 MINIGAME_INTRO_COINS,¡ORDENA!,SORT THEM!,ORGANIZE!
 MINIGAME_INTRO_FLIES,¡APLÁSTALAS!,SWAT THEM!,ESMAGUE-AS!
 MINIGAME_INTRO_FUSES,¡ENCIÉNDELOS!,TURN THEM ON!,LIGUE-OS!
@@ -96,6 +102,23 @@ GALLERY_YANDRI_CAPTION,Yandri suele pedir encebollado con pescado más cebolla y
 GALLERY_ENCEBOLLADO_CAPTION,El encebollado es una sopa tradicional de la Costa ecuatoriana. Con albacora y yuca se disfruta desde el desayuno y forma parte de la identidad culinaria de Guayaquil.,Encebollado is a traditional soup from Ecuador's coast. Made with tuna and cassava it is enjoyed from breakfast onward and is part of Guayaquil's culinary identity.,O encebollado é uma sopa tradicional da Costa equatoriana. Feito com atum e mandioca é apreciado desde o café da manhã e faz parte da identidade culinária de Guayaquil.
 MENU_HELP,Ayuda,Help,Ajuda
 MENU_EXIT,Salir,Exit,Sair
+MENU_CREDITS,Créditos,Credits,Créditos
+CREDITS_PRODUCER,Scrum Master / Coach ágil y productor,Scrum Master / Agile Coach And Producer,Scrum Master / Coach ágil e produtor
+CREDITS_DIRECTOR,Director del juego / Responsable de producto,Game Director / Product Owner,Diretor do jogo / Responsável pelo produto
+CREDITS_LEAD_DEVELOPERS,Desarrolladores principales,Lead Developers,Desenvolvedores líderes
+CREDITS_TECHNICAL_ARTIST,Artista técnico,Technical Artist,Artista técnico
+CREDITS_PROGRAMMERS,Programadores,Programmers,Programadores
+CREDITS_CREATIVE_DIRECTION,Dirección creativa,Creative Direction,Direção criativa
+CREDITS_ART_DIRECTION,Dirección de arte,Art Direction,Direção de arte
+CREDITS_NARRATIVE_DESIGN,Diseño narrativo,Narrative Design,Design narrativo
+CREDITS_CHARACTER_DESIGN,Diseño de personajes,Character Design,Design de personagens
+CREDITS_ENVIRONMENT_DESIGN,Diseño de escenarios y fondos,Environment & Background Design,Design de cenários e fundos
+CREDITS_ILLUSTRATION,Ilustración,Illustration,Ilustração
+CREDITS_CINEMATIC_DESIGN,Diseño de cinemáticas,Cinematic Design,Design de cinemáticas
+CREDITS_ASSET_DESIGN,Diseño de recursos del juego,Game Asset Design,Design de recursos do jogo
+CREDITS_UI_DESIGN,Diseño de interfaz,UI Design,Design de interface
+CREDITS_ANIMATION,Animación,Animation,Animação
+CREDITS_SOUND_DESIGN,Diseño de sonido,Sound Design,Design de som
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
 MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets/sprites/ui/buttons/botones_hd_en.png,res://assets/sprites/ui/buttons/botones_hd_br.png
 MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
@@ -292,3 +315,85 @@ L1_EPILOGUE_24,"No sé, mi pana, pero te aseguro que saldremos de esta.","I don'
 L1_EPILOGUE_25,Continuará…,To be continued…,Continua…
 L1_EPILOGUE_UNLOCKED,Nivel 2 desbloqueado,Level 2 unlocked,Nível 2 desbloqueado
 L1_DEVIL,Diablo,Devil,Diabo
+"L5_SPEAKER_GIRL","Niña responsable","Responsible girl","Menina responsável"
+"L5_SPEAKER_GIRLS","Chicas","Girls","Meninas"
+"L5_SPEAKER_OPERATOR","Operador","Operator","Operador"
+"L5_SPEAKER_AGENT","¿Alguien?","Someone?","Alguém?"
+"L5_SPEAKER_BOTH","Lucho y Milo","Lucho and Milo","Lucho e Milo"
+"L5_A_01","Oficialmente hemos llegado al colegio de chicas «Unidad Educativa Particular Bilingüe Femenino Palo Santo»…","We've officially arrived at the girls' school, the Palo Santo Private Bilingual Educational Institution…","Chegamos oficialmente ao colégio feminino, Unidade Educacional Particular Bilíngue Palo Santo…"
+"L5_A_02","¡Tremendo nombre, eh! El cliente de ayer nos chismeó que las chicas se pelean mucho y que había una feria adentro. Veo muchos uniformes distintos. ¿Será una competencia?","Quite a name, huh! Yesterday's customer told us the girls fight a lot and there's some sort of fair inside. I see lots of different uniforms. Could it be a competition?","Que nome enorme, hein! O cliente de ontem contou que as meninas brigam muito e que tem uma feira lá dentro. Vejo vários uniformes diferentes. Será uma competição?"
+"L5_A_03","Ni idea, ñaño. Espero que la venta sea buena hoy.","No idea, bro. I hope we get good sales today.","Não faço ideia, mano. Espero que a venda seja boa hoje."
+"L5_A_04","¡Esa es la actitud! ¡VAMOOOS!","That's the spirit! LET'S GOOO!","Essa é a atitude! VAMOOOS!"
+"L5_B_01","Una niña se acerca a la carreta.","A girl approaches the food cart.","Uma menina se aproxima do carrinho."
+"L5_B_02","Escuché a otras niñas decir que vendían encebollado. En estos eventos siempre se pelean, pero con el encebollado, por primera vez, parece que todas son amigas. El ambiente está más tranquilo. ¿Me dan un encebollado con chifle?","I heard other girls saying you were selling encebollado. They always fight at these events, but with the encebollado, for the first time, everyone seems to be friends. Things feel calmer. Could I have an encebollado with chifle?","Ouvi outras meninas dizerem que estavam vendendo encebollado. Nesses eventos sempre brigam, mas com o encebollado, pela primeira vez, parece que todas são amigas. O clima está mais tranquilo. Podem me dar um encebollado com chifle?"
+"L5_B_03","¿En serio? ¡Guau! Significa que somos populares, ¿eh?","Really? Wow! That means we're popular, huh?","Sério? Uau! Significa que somos populares, hein?"
+"L5_B_04","Sí, y eso que hay puestos de estudiantes y un bar adentro. Vender encebollado en carreta es poco común. No es comida rápida del todo.","Yeah, even with student stalls and a snack bar inside. Selling encebollado from a cart is unusual. It's not exactly fast food.","Sim, mesmo com barracas de estudantes e uma cantina lá dentro. Vender encebollado no carrinho é pouco comum. Não é bem comida rápida."
+"L5_B_05","Claro que sí. Además, está calientito y recién servido. A estas horas, casi al almuerzo, llena el estómago.","Of course! Besides, it's piping hot and freshly served. It's almost lunchtime, so it'll fill you right up.","Claro! Além disso, está quentinho e acabou de ser servido. A esta hora, quase na hora do almoço, enche a barriga."
+"L5_B_06","Lucho prepara el encebollado con chifle y le entrega su pedido.","Lucho prepares an encebollado with chifle and serves her order.","Lucho prepara o encebollado com chifle e entrega o pedido."
+"L5_B_07","Muchas graci…","Thank you so mu…","Muito obriga…"
+"L5_B_08","De pronto, se escucha una música muy fuerte.","Suddenly, loud music starts playing.","De repente, toca uma música muito alta."
+"L5_B_09","¡¿QUÉ ES ESO?!","WHAT'S THAT?!","QUE É ISSO?!"
+"L5_B_10","¡Damas y caballeros! ¡Queridas señoritas, el gusanito ha llegado a su llamado!","Ladies and gentlemen! Dear young ladies, the little worm train has answered your call!","Senhoras e senhores! Queridas senhoritas, o trenzinho chegou para atender ao seu chamado!"
+"L5_B_11","¿A quién se le ocurrió traer un gusanito? ¡Es para llamar la atención, ¿verdad?!","Who thought of bringing a little worm train? It's just to show off, right?!","Quem teve a ideia de trazer um trenzinho? É só pra chamar atenção, né?!"
+"L5_B_12","¡Capaz fue el colegio «Rosas Milagrosas»! ¡Ellas siempre son así!","It was probably the Miraculous Roses school! They're always like that!","Capaz que foi o colégio Rosas Milagrosas! Elas são sempre assim!"
+"L5_B_13","¡VENGAN! ¡EL RECORRIDO ES TOTALMENTE GRATIS Y YO, SU ANFITRIÓN E INFLUENCER CARVELIO, LAS LLEVARÉ A UN VIAJE… FASCINANTE!","COME ALONG! THE RIDE IS COMPLETELY FREE, AND I, YOUR HOST AND INFLUENCER CARVELIO, WILL TAKE YOU ON A… FASCINATING JOURNEY!","VENHAM! O PASSEIO É TOTALMENTE GRÁTIS E EU, SEU ANFITRIÃO E INFLUENCIADOR CARVELIO, VOU LEVÁ-LAS NUMA VIAGEM… FASCINANTE!"
+"L5_B_14","¡¿ES INFLUENCER?!","HE'S AN INFLUENCER?!","ELE É INFLUENCIADOR?!"
+"L5_B_15","Está guapo, ¿eh?","He's handsome, huh?","Ele é bonito, hein?"
+"L5_B_16","¡YO VOYYY!","I'M GOOOING!","EU VOOOU!"
+"L5_B_17","¡MIREN ESTE PEDAZO DE… YUCA!","LOOK AT THIS PIECE OF… CASSAVA!","OLHA ESSE PEDAÇO DE… MANDIOCA!"
+"L5_B_18","¡¿QUÉ?! ¡¿Y NUESTROS CLIENTES?!","WHAT?! WHAT ABOUT OUR CUSTOMERS?!","QUÊ?! E OS NOSSOS CLIENTES?!"
+"L5_B_19","Bueno, tampoco culpo a las chicas. Yo también me hubiese subido… ¿Y Changuito?","Well, I can't blame the girls. I'd have gotten on too… Wait, where's Changuito?","Bom, também não culpo as meninas. Eu também teria subido… Cadê o Changuito?"
+"L5_B_20","¡ADIÓS, IDIOTAS! ¡JA, JA, JA! ¡LA COMIDA SE LES VA A ENFRIAR, SUERTEEE!","BYE, IDIOTS! HA, HA, HA! YOUR FOOD'S GOING COLD, GOOD LUUUCK!","TCHAU, IDIOTAS! HA, HA, HA! A COMIDA DE VOCÊS VAI ESFRIAR, BOA SOOORTE!"
+"L5_B_21","El gusanito comienza a alejarse. Lucho y Milo observan cómo se lleva prácticamente a todos los estudiantes.","The little worm train starts moving away. Lucho and Milo watch it take almost all the students with it.","O trenzinho começa a se afastar. Lucho e Milo observam enquanto leva praticamente todos os estudantes."
+"L5_B_22","¡Recuerden que su seguridad es nuestra prioridad! ¡Por favor, mantengan sus cinturones abrochados!","Remember, your safety is our priority! Please keep your seat belts fastened!","Lembrem-se de que sua segurança é nossa prioridade! Por favor, mantenham os cintos afivelados!"
+"L5_B_23","Estos manes, oe…","These guys, man…","Esses caras, mano…"
+"L5_B_24","Oh… ¿Qué es eso?","Oh… What's that?","Ah… O que é isso?"
+"L5_B_25","Una pequeña criatura se asoma entre los vagones. Unos gusanos empiezan a sujetar a los pasajeros y a susurrarles cosas. Las chicas parecen cada vez más enojadas.","A tiny creature peeks between the carriages. Worms start grabbing passengers and whispering to them. The girls seem increasingly angry.","Uma criaturinha aparece entre os vagões. Alguns vermes começam a segurar as passageiras e sussurrar coisas. As meninas parecem cada vez mais irritadas."
+"L5_B_26","…Milo.","…Milo.","…Milo."
+"L5_B_27","Sí. Yo también los veo. Parece que les hablan.","Yeah. I see them too. Looks like they're talking to them.","Sim. Também estou vendo. Parece que estão falando com elas."
+"L5_B_28","¡JA, JA, JA! ¡Parece que alguien perdió a toda su clientela! Alguien que me debe dinero… Y tenemos un fabuloso show para hoy, ¿verdad, querido Chokki?","HA, HA, HA! Looks like someone's lost all their customers! Someone who owes me money… And we've got a fabulous show for today, haven't we, dear Chokki?","HA, HA, HA! Parece que alguém perdeu toda a clientela! Alguém que me deve dinheiro… E temos um show fabuloso para hoje, não é, querido Chokki?"
+"L5_B_29","¡Sí, amo bonito! ¡VÁMONOOOS!","Yes, dear master! LET'S GOOO!","Sim, meu lindo mestre! VAMOOOS!"
+"L5_B_30","El Diablo levanta su teléfono y comienza a grabar el recorrido.","The Devil lifts his phone and starts recording the ride.","O Diabo levanta o celular e começa a gravar o passeio."
+"L5_B_31","¡In liveee! ¡Chicas, saluden! ¡Quiero ver ese enojo y esa envidia!","We're liiive! Girls, say hi! I want to see that anger and envy!","Ao vivooo! Meninas, deem um oi! Quero ver essa raiva e inveja!"
+"L5_B_32","¡Al señor Levyan le va a encantar, jefecito!","Lord Levyan is going to love this, boss!","O senhor Levyan vai adorar, chefinho!"
+"L5_B_33","Ese descarado va a pasar con su gusanito justo por aquí para burlarse.","That shameless guy's going to pass right by here on his little worm train just to mock us.","Esse descarado vai passar bem aqui com o trenzinho só pra tirar sarro da gente."
+"L5_B_34","¡AHGGG! ¡Hay que hacer algo! ¡No puede venir así y quitarnos clientes! ¡Peor aún, las niñas ya se llevaban bien!","ARGH! We've got to do something! He can't just come and steal our customers! Worse, the girls were finally getting along!","ARGH! Temos que fazer alguma coisa! Ele não pode vir assim e roubar nossos clientes! Pior ainda, as meninas já estavam se dando bem!"
+"L5_B_35","¿Y qué quieres que hagamos? ¿Tirarles cebolla y arruinarles el live?","What do you want us to do? Throw onions at them and ruin their livestream?","E o que você quer que a gente faça? Jogue cebola neles e estrague a live?"
+"L5_B_36","A Milo se le iluminan los ojos.","Milo's eyes light up.","Os olhos de Milo brilham."
+"L5_B_37","Milo… No sé qué idea está rondando por tu cabeza, pero espero que sea buena.","Milo… I don't know what idea's running through your head, but I hope it's a good one.","Milo… Não sei que ideia está passando pela sua cabeça, mas espero que seja boa."
+"L5_B_38","¡SI ME QUEDO SIN CLIENTES, LO OBLIGARÉ A ÉL A SERLO! ¡LUCHO! ¡HAZ LOS ENCEBOLLADOS MÁS CALIENTES QUE TENGAS! ¡TENGO UN PLAN! ¡ESTA VEZ YO LOS SIRVO!","IF I'M LEFT WITHOUT CUSTOMERS, I'LL MAKE HIM ONE! LUCHO! MAKE THE HOTTEST ENCEBOLLADOS YOU CAN! I'VE GOT A PLAN! THIS TIME I'LL SERVE THEM!","SE FICAR SEM CLIENTES, VOU OBRIGAR ELE A SER UM! LUCHO! FAÇA OS ENCEBOLLADOS MAIS QUENTES QUE PUDER! TENHO UM PLANO! DESTA VEZ EU SIRVO!"
+"L5_B_39","¡ESA ESSSS!","THAT'S IIIIT!","É ISSOOO!"
+"L5_B_40","¡Lucho, tú cocinas! Esperaré tus pedidos y les pondré bastante ají al encebollado. ¡Cuando lleguen esos gusanos cizañosos se los meto en la boca!","Lucho, you cook! I'll wait for your orders and add plenty of chili to the encebollado. When those troublemaking worms arrive, I'll shove it into their mouths!","Lucho, você cozinha! Vou esperar seus pedidos e colocar bastante pimenta no encebollado. Quando aqueles vermes encrenqueiros chegarem, enfio na boca deles!"
+"L5_B_41","¡Ok, yo te sigo! ¡JA, JA, JA! ¡AHÍ VIENE!","Okay, I'm with you! HA, HA, HA! HERE IT COMES!","Tá, eu te sigo! HA, HA, HA! LÁ VEM ELE!"
+"L5_BOSS_HIT_00","¡El recorrido de la discordia!","The ride of discord!","O passeio da discórdia!"
+"L5_BOSS_HIT_01","¡EY, PELADO! ¡UN ALMUERCITO!","HEY, BLONDIE! A LITTLE LUNCH!","EI, RAPAZ! UM ALMOCINHO!"
+"L5_BOSS_HIT_02","¡QUÉ ASCOOO! ¡AAHGGG!","DISGUSTING! AARGH!","QUE NOJOOO! AARGH!"
+"L5_BOSS_HIT_03","El encebollado súper amargo ralentiza al gusanito. Ahora es más fácil atinarle a la boca cuando pasa.","The extra-bitter encebollado slows the little worm train down. It's easier to aim at its mouth as it passes now.","O encebollado superamargo deixa o trenzinho mais lento. Agora é mais fácil acertar sua boca quando passa."
+"L5_BOSS_HIT_04","¡NO SE IRÁ ASÍ NOMÁS!","HE'S NOT GETTING AWAY THAT EASILY!","ELE NÃO VAI EMBORA ASSIM TÃO FÁCIL!"
+"L5_BOSS_HIT_05","¡MILO! ¿QUÉ VAS A HACER?","MILO! WHAT ARE YOU GOING TO DO?","MILO! O QUE VOCÊ VAI FAZER?"
+"L5_BOSS_HIT_06","¡AQUÍ TODOS TRAGAN! ¡MI MAMÁ ME ENSEÑÓ A COMER TODITO!","EVERYONE'S EATING HERE! MY MOM TAUGHT ME TO CLEAN MY PLATE!","AQUI TODO MUNDO COME! MINHA MÃE ME ENSINOU A COMER TUDINHO!"
+"L5_BOSS_HIT_07","Los encebollados con ají entran en las bocas del gusanito, que se vuelve rojo y pierde velocidad.","The spicy encebollados land in the worm's mouths, turning it red and slowing it down.","Os encebollados com pimenta entram nas bocas do trenzinho, que fica vermelho e mais lento."
+"L5_BOSS_HIT_08","¡JA! ¡PARECE QUE FUNCIONA! ¡VAMOOOS!","HA! IT LOOKS LIKE IT'S WORKING! LET'S GOOO!","HA! PARECE QUE ESTÁ FUNCIONANDO! VAMOOOS!"
+"L5_BOSS_HIT_09","Lucho y Milo siguen lanzando encebollados hasta derrotar al gusanito.","Lucho and Milo keep throwing encebollados until they defeat the little worm train.","Lucho e Milo continuam lançando encebollados até derrotar o trenzinho."
+"L5_BOSS_MISS_01","¡EY, PELADO! ¡UN ALMUERCITO!","HEY, BLONDIE! A LITTLE LUNCH!","EI, RAPAZ! UM ALMOCINHO!"
+"L5_BOSS_MISS_02","¡Rico! Me encanta. ¡Sigue haciendo dinero para mí! ¡NOS VAMOS!","Delicious! I love it. Keep making money for me! WE'RE OFF!","Delicioso! Adorei. Continue ganhando dinheiro pra mim! VAMOS EMBORA!"
+"L5_BOSS_MISS_03","Yo quiero chifle :(","I want chifle :(","Eu quero chifle :("
+"L5_BOSS_MISS_04","¡NO, por traidor!","NO, you traitor!","NÃO, seu traidor!"
+"L5_BOSS_MISS_05","¡Encontraremos una forma de derrotarlo!","We'll find a way to defeat him!","Vamos encontrar um jeito de derrotá-lo!"
+"L5_C_01","El Pelado tose y se guacarea. El gusanito se ha desinflado hasta parecer una serpiente infernal.","The stranger coughs and throws up. The little worm train has deflated into something resembling a hellish serpent.","O rapaz tosse e vomita. O trenzinho murchou a ponto de parecer uma serpente infernal."
+"L5_C_02","¡NOOOO, LEWIS!","NOOOO, LEWIS!","NÃOOO, LEWIS!"
+"L5_C_03","¡JEFECITO, TIENE QUE REVIVIRLA! ¡ES LA MASCOTA DEL SEÑOR LEVYAN!","BOSS, YOU HAVE TO REVIVE IT! IT'S LORD LEVYAN'S PET!","CHEFINHO, VOCÊ PRECISA REVIVÊ-LA! É O BICHINHO DO SENHOR LEVYAN!"
+"L5_C_04","¿La mascota de quién?","Whose pet?","O bichinho de quem?"
+"L5_C_05","¡VOLVERÉ! ¡AHGGG, ME LAS VAN A PAGAR!","I'LL BE BACK! AARGH, YOU'LL PAY FOR THIS!","VOLTAREI! AARGH, VOCÊS VÃO ME PAGAR!"
+"L5_C_06","¡JA! Eso, huye. ¿Qué les dirás a tus seguidores? ¡Oooh, pobrecito, quedaste en burla!","HA! That's right, run away. What will you tell your followers? Aww, you poor thing, you've made a fool of yourself!","HA! Isso, fuja. O que vai dizer aos seus seguidores? Aaah, coitadinho, virou piada!"
+"L5_C_07","¡CÁLLATE! ¡TODOS SEREMOS AFECTADOS POR ESTA ESTUPIDEZ!","SHUT UP! WE'LL ALL SUFFER BECAUSE OF THIS STUPIDITY!","CALE A BOCA! TODOS NÓS SEREMOS AFETADOS POR ESSA ESTUPIDEZ!"
+"L5_C_08","Al Pelado le salen cachos. Agarra la culebra desinflada, abre un portal con escaleras que bajan y se va, cerrándolo de golpe como si fuera una puerta.","Horns sprout from the stranger's head. He grabs the deflated serpent, opens a portal with stairs leading down, and leaves, slamming it shut like a door.","Chifres brotam da cabeça do rapaz. Ele pega a cobra murcha, abre um portal com escadas que descem e vai embora, fechando-o com força como uma porta."
+"L5_C_09","¿Nosotros qué? ¡Si el que perdió fue él!","What did we do? He's the one who lost!","E nós com isso? Foi ele quem perdeu!"
+"L5_C_10","Pues verán… Acaban de «matar» a la mascota del señor Levyan. Si no salimos de aquí lo más pronto posible, probablemente vendrá un representante suyo a…","Well, you see… You just 'killed' Lord Levyan's pet. If we don't leave as soon as possible, one of his representatives is probably going to come to…","Bem, vejam… Vocês acabaram de «matar» o bichinho do senhor Levyan. Se não sairmos daqui logo, provavelmente virá um representante dele para…"
+"L5_C_11","¿Lucho y Milo, vendedores de encebollados de Carvelio?","Lucho and Milo, Carvelio's encebollado vendors?","Lucho e Milo, vendedores de encebollado do Carvelio?"
+"L5_C_12","¿¡EEHH?!","HUH?!","QUÊ?!"
+"L5_C_13","Quedan baneados de vender encebollado por daño y perjuicio directo a la mascota real del señor Levyan, rey del círculo de la envidia. Su jefe será informado y… ¡Oigan! ¿Adónde van? ¡EY!","You're banned from selling encebollado for directly harming the royal pet of Lord Levyan, king of the circle of envy. Your boss will be informed and… Hey! Where are you going? HEY!","Vocês ficam banidos de vender encebollado por dano e prejuízo direto ao bichinho real do senhor Levyan, rei do círculo da inveja. Seu chefe será informado e… Ei! Aonde vocês vão? EI!"
+"L5_C_14","¡CÓRRELE, MILO! ¡LOS ROBABURROS!","RUN, MILO! THE COPS!","CORRE, MILO! OS TIRAS!"
+"L5_C_15","¡ESPÉRAME!","WAIT FOR ME!","ME ESPERA!"
+"L5_C_16","¡GRACIAS POR SALVARNOS!","THANK YOU FOR SAVING US!","OBRIGADA POR NOS SALVAR!"
+"L5_C_17","Fin de la demo.","End of the demo.","Fim da demo."

@@ -4,21 +4,27 @@ extends Control
 @onready var mouse_interaction: CanvasLayer = $MouseInteraction
 @onready var hud: CanvasLayer = $HUD
 @onready var visual_effects: CanvasLayer = $VisualEffects
+@onready var _tutorial_skip_layer: CanvasLayer = $TutorialSkipLayer
+@onready var _tutorial_skip_button: Button = $TutorialSkipLayer/Screen/Skip
 
 # Escenas de pantallas
 const MAIN_MENU_SCENE = preload("res://src/ui/MainMenu.tscn")
 const LEVEL_SELECT_SCENE = preload("res://src/ui/LevelSelect.tscn")
 const GALLERY_SCENE = preload("res://src/ui/GalleryView.tscn")
+const CREDITS_SCENE = preload("res://src/ui/CreditsView.tscn")
+const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 # Panel de resumen de fin de día (ganado/renta/saldo).
 const END_OF_DAY_SCENE = preload("res://src/ui/EndOfDay.tscn")
 const TUTORIAL_SCENE = preload("res://src/ui/TutorialSlides.tscn")
 const DIALOGUE_SCENE = preload("res://src/ui/DialogueBox.tscn")
 const LEVEL_ONE_CINEMATIC_SCENE = preload("res://src/ui/LevelOneCinematic.tscn")
 const MILO_CUSTOMER: CustomerData = preload("res://resources/customers/milo.tres")
+const RAW_FISH: ItemData = preload("res://resources/items/item_albacora.tres")
 enum TutorialDialogueStep {
 	INACTIVE, WAIT_FOR_LEFT, SELECT_RAW, CUT, PLATE_INGREDIENTS, PLATE_SOUP,
 	DISPATCH, WAIT_FOR_FRONT, WAIT_FOR_DELIVERY, WAIT_FOR_JUICE_STATION,
 	SERVE_JUICES, DISPATCH_JUICES,
+	WAIT_FOR_FISH_STATION, WAIT_FOR_FISH_REFILL, RETURN_TO_CUT,
 }
 const SPOTLIGHT_SCRIPT = preload("res://src/ui/tutorial_spotlight.gd")
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
@@ -38,7 +44,9 @@ var _music_paused_for_minigame: bool = false
 var _tutorial_modal: TutorialSlides = null
 var _intro_dialogue: DialogueBox = null
 var _level_cinematic: LevelOneCinematic
+var _victory_credits: Control
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
+var _guided_tutorial_active := false
 var _tutorial_resume_game: bool = false
 var _spotlight: Node2D
 var _tutorial_cut: CorteDesmenuce
@@ -51,6 +59,9 @@ var _prepared_selected: Array[String] = []
 
 func _ready() -> void:
 	_menu_scale_aspect = get_window().content_scale_aspect
+	BUTTON_STYLE.apply(_tutorial_skip_button)
+	_tutorial_skip_button.pressed.connect(_skip_guided_tutorial)
+	$PauseLayer/MenuPause.visibility_changed.connect(_sync_tutorial_skip)
 	var spotlight_layer := CanvasLayer.new()
 	spotlight_layer.layer = 15
 	add_child(spotlight_layer)
@@ -59,6 +70,7 @@ func _ready() -> void:
 	_spotlight.hide()
 	GameManager.main = self
 	GameManager.minigame_requested.connect(_on_minigame_requested)
+	GameManager.monkey_intro_requested.connect(_on_monkey_intro_requested)
 	GameManager.station_changed.connect(_on_tutorial_station_changed)
 	get_tree().paused = false
 	mouse_interaction.hide()
@@ -85,6 +97,11 @@ func show_gallery() -> void:
 	change_screen(GALLERY_SCENE)
 
 
+## Abre los créditos desde el menú sin iniciar una jornada.
+func show_credits() -> void:
+	change_screen(CREDITS_SCENE)
+
+
 # Inicia el juego: instancia las 4 estaciones en SceneLayer y las registra en GameManager
 func start_game() -> void:
 	if _starting_level:
@@ -108,8 +125,9 @@ func start_game() -> void:
 	var level: LevelConfig = GameManager.selected_level
 	var resuming := level != null and not GameManager.get_checkpoint(level.level_id).is_empty()
 	var run_tutorial := level != null and level.level_id == "level_1" and not resuming
-	if run_tutorial:
+	if run_tutorial or (level != null and level.level_id == "level_5" and not resuming):
 		_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+		_level_cinematic.level_id = level.level_id
 		add_child(_level_cinematic)
 		await _level_cinematic.finished
 		_level_cinematic.queue_free()
@@ -207,10 +225,16 @@ func start_game() -> void:
 	# Genera solo el pedido de Milo durante el tutorial, sin activar el spawner.
 	if run_tutorial and spawner != null \
 	and spawner.first_customer != null and spawner.spawn_customer() != null:
-		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_INTRO", _begin_guided_preparation)
+		_guided_tutorial_active = true
+		_sync_tutorial_skip()
+		_tutorial_back = GameManager.get_station(GameManager.Side.BACK) as BackStation
+		_tutorial_back.refill_finished.connect(_on_tutorial_fish_refilled)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_MISSING", _begin_guided_preparation)
 	elif level != null and level.level_id == "level_2" and not resuming:
 		_tutorial_back = GameManager.get_station(GameManager.Side.BACK) as BackStation
 		if _tutorial_back != null and _tutorial_back.juice_enabled:
+			_guided_tutorial_active = true
+			_sync_tutorial_skip()
 			_juice_tutorial_milo = _show_milo_in_queue(main_station)
 			_tutorial_back.juice_tutorial_active = true
 			_tutorial_back.juice_served.connect(_on_tutorial_juice_served)
@@ -256,8 +280,26 @@ func _begin_guided_preparation() -> void:
 	_tutorial_cut.guided_can_select = false
 	_tutorial_cut.guided_can_cut = false
 	_tutorial_prep.guided_mode = 0
-	_set_guided_step(TutorialDialogueStep.WAIT_FOR_LEFT)
+	_set_guided_step(TutorialDialogueStep.WAIT_FOR_FISH_STATION)
 	get_tree().paused = false
+
+
+## Permite volver a corte únicamente después de recibir el pescado de Milo.
+func _on_tutorial_fish_refilled() -> void:
+	if _tutorial_dialogue_step != TutorialDialogueStep.WAIT_FOR_FISH_REFILL \
+	or GameManager.materia_prima.cantidad_de(RAW_FISH) == 0:
+		return
+	_set_guided_step(TutorialDialogueStep.RETURN_TO_CUT)
+	_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_READY")
+
+
+## Dos líneas consecutivas durante la primera aparición real del mono.
+func _on_monkey_intro_requested() -> void:
+	_open_dialogue(DialogueBox.Speaker.MILO, "MONKEY_INTRO_ALIVE", _show_monkey_intro_followup)
+
+
+func _show_monkey_intro_followup() -> void:
+	_open_dialogue(DialogueBox.Speaker.MILO, "MONKEY_INTRO_OFFER")
 
 
 func _begin_guided_juices() -> void:
@@ -333,7 +375,8 @@ func tutorial_allows_turn(direction: int) -> bool:
 	match _tutorial_dialogue_step:
 		TutorialDialogueStep.INACTIVE: return true
 		TutorialDialogueStep.WAIT_FOR_LEFT: return direction == -1
-		TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION: return direction == 1
+		TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION, \
+		TutorialDialogueStep.WAIT_FOR_FISH_STATION, TutorialDialogueStep.RETURN_TO_CUT: return direction == 1
 	return false
 
 
@@ -348,7 +391,13 @@ func tutorial_allows_plate_drop(target: Node) -> bool:
 
 
 func _on_tutorial_station_changed(side: int) -> void:
-	if side == GameManager.Side.BACK and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_JUICE_STATION:
+	if side == GameManager.Side.BACK and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_FISH_STATION:
+		_set_guided_step(TutorialDialogueStep.WAIT_FOR_FISH_REFILL)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_FISH_REFILL")
+	elif side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.RETURN_TO_CUT:
+		_set_guided_step(TutorialDialogueStep.SELECT_RAW)
+		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_DIALOGUE_PREP")
+	elif side == GameManager.Side.BACK and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_JUICE_STATION:
 		_set_guided_step(TutorialDialogueStep.SERVE_JUICES)
 		_open_dialogue(DialogueBox.Speaker.MILO, "TUTORIAL_GUIDE_SERVE_JUICES")
 	elif side == GameManager.Side.LEFT and _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT:
@@ -394,6 +443,8 @@ func _on_tutorial_dispatched(item: ItemData) -> void:
 
 
 func _reset_guided_tutorial() -> void:
+	_guided_tutorial_active = false
+	_sync_tutorial_skip()
 	_set_guided_step(TutorialDialogueStep.INACTIVE)
 	if is_instance_valid(_tutorial_back):
 		_tutorial_back.juice_tutorial_active = false
@@ -404,6 +455,31 @@ func _reset_guided_tutorial() -> void:
 	_tutorial_prep = null
 	_tutorial_milo = null
 	_prepared_selected.clear()
+
+
+## Visible únicamente durante las dos guías, también mientras un diálogo pausa el árbol.
+func _sync_tutorial_skip() -> void:
+	_tutorial_skip_layer.visible = _guided_tutorial_active and not $PauseLayer/MenuPause.visible
+
+
+## Libera todos los bloqueos de la guía y arranca el día con el estado actual de cocina.
+func _skip_guided_tutorial() -> void:
+	if not _guided_tutorial_active:
+		return
+	if is_instance_valid(_intro_dialogue):
+		_intro_dialogue.hide()
+		_intro_dialogue.queue_free()
+		_intro_dialogue = null
+	GameEvents.close_refill_menu.emit()
+	if is_instance_valid(_tutorial_milo):
+		# El primer cliente del nivel 1 permanece en la fila y recupera su paciencia normal.
+		_tutorial_milo.set_process(true)
+	if is_instance_valid(_juice_tutorial_milo):
+		_juice_tutorial_milo.hide()
+		_juice_tutorial_milo.queue_free()
+	_reset_guided_tutorial()
+	get_tree().paused = false
+	_on_objective_banner_closed()
 
 
 ## Usa las transformaciones de la vista combinada y el tamaño real de los sprites.
@@ -441,11 +517,15 @@ func _refresh_spotlight() -> void:
 	var rects: Array[Rect2] = []
 	var direction := 0
 	match _tutorial_dialogue_step:
-		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION:
+		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION, \
+		TutorialDialogueStep.WAIT_FOR_FISH_STATION, TutorialDialogueStep.RETURN_TO_CUT:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
 			var arrow := mouse_interaction.get_node("left/Flecha" if direction < 0 else "right/Flecha") as Control
 			var focus_size := Vector2.ONE * (float(arrow.get("tamano")) + 16.0)
 			rects.append(_focus_rect(arrow, Rect2((arrow.size - focus_size) * 0.5, focus_size)))
+		TutorialDialogueStep.WAIT_FOR_FISH_REFILL:
+			if is_instance_valid(_tutorial_back):
+				rects.append(_shape_focus(_tutorial_back.get_node("RefillerPana/CollisionShape2D") as CollisionShape2D))
 		TutorialDialogueStep.SELECT_RAW:
 			_focus_remaining_sources(_tutorial_cut.materia_prima_fuente, _tutorial_cut.guided_selected_ids, rects)
 		TutorialDialogueStep.CUT:
@@ -523,7 +603,7 @@ func open_tutorial(from_pause: bool = false) -> void:
 
 
 func is_tutorial_active() -> bool:
-	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic)
+	return is_instance_valid(_intro_dialogue) or is_instance_valid(_tutorial_modal) or is_instance_valid(_level_cinematic) or is_instance_valid(_victory_credits)
 
 
 func _on_tutorial_finished() -> void:
@@ -600,16 +680,50 @@ func _on_day_ended() -> void:
 			# Da un momento para ver la reacción antes de cubrir la estación con el resumen.
 			await get_tree().create_timer(1.0, true).timeout
 	var level := GameManager.selected_level
-	if level != null and level.level_id == "level_1" and bool(settlement.get("won", false)):
-		_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
-		_level_cinematic.epilogue = true
-		add_child(_level_cinematic)
-		await _level_cinematic.finished
-		_level_cinematic.queue_free()
-		_level_cinematic = null
+	if level != null and level.level_id in ["level_1", "level_5"] and bool(settlement.get("won", false)):
+		if level.level_id == "level_5":
+			await _play_level_five_final_story()
+			# El epílogo final lleva a los créditos y luego al resumen del nivel.
+			_victory_credits = CREDITS_SCENE.instantiate() as Control
+			_victory_credits.set("after_victory", true)
+			_victory_credits.process_mode = Node.PROCESS_MODE_ALWAYS
+			scene_layer.add_child(_victory_credits)
+			await Signal(_victory_credits, "finished")
+			_victory_credits.queue_free()
+			_victory_credits = null
+		else:
+			_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+			_level_cinematic.epilogue = true
+			add_child(_level_cinematic)
+			await _level_cinematic.finished
+			_level_cinematic.queue_free()
+			_level_cinematic = null
 	var panel := END_OF_DAY_SCENE.instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(panel)
+
+
+## Punto de integración del jefe: por ahora se adelanta la rama de victoria para revisar el guion.
+func _play_level_five_final_story() -> void:
+	if await _play_level_five_part("B"):
+		return
+	# La mecánica del gusanito llamará BOSS_HIT o BOSS_MISS según su resultado.
+	if await _play_level_five_part("BOSS_HIT"):
+		return
+	await _play_level_five_part("C")
+
+
+func _play_level_five_part(part: String) -> bool:
+	_level_cinematic = LEVEL_ONE_CINEMATIC_SCENE.instantiate() as LevelOneCinematic
+	_level_cinematic.level_id = "level_5"
+	_level_cinematic.level_five_part = part
+	_level_cinematic.epilogue = true
+	add_child(_level_cinematic)
+	await _level_cinematic.finished
+	var was_skipped := _level_cinematic.skipped
+	_level_cinematic.queue_free()
+	_level_cinematic = null
+	return was_skipped
 
 
 ## Sortea una escena del pool del nivel y pausa la jornada mientras está abierta.

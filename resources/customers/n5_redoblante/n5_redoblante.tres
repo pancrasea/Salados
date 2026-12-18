@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CustomerData" format=3]
+
+[ext_resource type="Script" path="res://src/core/resources_scripts/customer_data.gd" id="customer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/customers/n5_redoblante/n5_redoblante.png" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/customers/n5_redoblante/n5_redoblante_angry.png" id="angry"]
+[ext_resource type="Script" path="res://src/entities/order/order_data.gd" id="order"]
+[ext_resource type="Script" path="res://src/entities/item/item_data.gd" id="item"]
+[ext_resource type="Resource" path="res://resources/items/encebollado.tres" id="soup"]
+[ext_resource type="Resource" path="res://resources/items/pescado_desmenuzado.tres" id="fish"]
+[ext_resource type="Resource" path="res://resources/items/yuca_desmenuzada.tres" id="yuca"]
+[ext_resource type="Resource" path="res://resources/items/cebolla_cortada.tres" id="onion"]
+[ext_resource type="Resource" path="res://resources/items/jugo_naranja.tres" id="juice"]
+[ext_resource type="Resource" path="res://resources/items/maiz_tostado.tres" id="maiz"]
+[ext_resource type="Resource" path="res://resources/items/limon.tres" id="limon"]
+
+[sub_resource type="Resource" id="Order_first"]
+script = ExtResource("order")
+base = ExtResource("soup")
+prepared_ingredients = Array[ExtResource("item")]([ExtResource("fish"), ExtResource("yuca"), ExtResource("onion")])
+
+[sub_resource type="Resource" id="Order_second"]
+script = ExtResource("order")
+base = ExtResource("soup")
+extras = Array[ExtResource("item")]([ExtResource("juice")])
+prepared_ingredients = Array[ExtResource("item")]([ExtResource("fish"), ExtResource("yuca"), ExtResource("onion")])
+
+[sub_resource type="Resource" id="Order_third"]
+script = ExtResource("order")
+base = ExtResource("soup")
+extras = Array[ExtResource("item")]([ExtResource("juice"), ExtResource("maiz"), ExtResource("limon")])
+prepared_ingredients = Array[ExtResource("item")]([ExtResource("fish"), ExtResource("yuca"), ExtResource("onion")])
+
+[resource]
+script = ExtResource("customer")
+display_name = "Redoblante"
+angry_voice_gender = 0
+texture = ExtResource("normal")
+texture_alt = ExtResource("angry")
+scale = Vector2(0.4, 0.4)
+favorite_orders = Array[ExtResource("order")]([SubResource("Order_first"), SubResource("Order_second"), SubResource("Order_third")])

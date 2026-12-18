@@ -54,6 +54,9 @@ var salinity: float = 0.0
 var monkey_cooldown: bool = false
 ## Registra cualquier pago del intento, incluso si el mono vuelve a pedir.
 var _monkey_paid_this_day: bool = false
+## La introducción del mono se reproduce una vez por intento del nivel 2.
+var _monkey_intro_seen: bool = false
+signal monkey_intro_requested()
 const MONKEY_SALINITY_THRESHOLD: float = 50.0
 var active_salinity_effect: LevelEffect = null
 var _power_restore_remaining := 0.0
@@ -233,6 +236,7 @@ func save_checkpoint() -> void:
 		"salinity": salinity,
 		"monkey_cooldown": monkey_cooldown,
 		"monkey_paid": _monkey_paid_this_day,
+		"monkey_intro_seen": _monkey_intro_seen,
 		"salinity_effect_id": active_salinity_effect.effect_id if active_salinity_effect != null else "",
 		"power_restore_remaining": _power_restore_remaining,
 		"minigame_cursor": _minigame_cursor,
@@ -258,6 +262,7 @@ func _restore_checkpoint(checkpoint: Dictionary) -> void:
 		salinity = 0.0
 	monkey_cooldown = bool(checkpoint.get("monkey_cooldown", false))
 	_monkey_paid_this_day = bool(checkpoint.get("monkey_paid", monkey_cooldown))
+	_monkey_intro_seen = bool(checkpoint.get("monkey_intro_seen", false))
 	var saved_effect_id := str(checkpoint.get("salinity_effect_id", ""))
 	_power_restore_remaining = maxf(float(checkpoint.get("power_restore_remaining", 0.0)), 0.0)
 	_minigame_cursor = maxi(int(checkpoint.get("minigame_cursor", 0)), 0)
@@ -397,6 +402,16 @@ func record_customer_served() -> void:
 	save_checkpoint()
 
 
+## Se llama al finalizar la entrada visual del mono en la estación de entrega.
+func report_monkey_appeared() -> void:
+	if not _attempt_active or not day_running or _monkey_intro_seen or selected_level == null \
+	or selected_level.level_id != "level_2" or monkey_cooldown or salinity <= MONKEY_SALINITY_THRESHOLD:
+		return
+	_monkey_intro_seen = true
+	save_checkpoint()
+	monkey_intro_requested.emit()
+
+
 ## Sube la barra al completar una entrega y activa el efecto al cruzar el umbral.
 func _raise_salinity(points: float) -> void:
 	if selected_level == null or not selected_level.salinity_enabled:
@@ -493,6 +508,7 @@ func start_day(deferred: bool = false) -> void:
 	salinity = clampf(_initial_salinity(), 0.0, 100.0)
 	monkey_cooldown = false
 	_monkey_paid_this_day = false
+	_monkey_intro_seen = false
 	active_salinity_effect = null
 	_power_restore_remaining = 0.0
 	salinity_changed.emit(salinity)
@@ -776,7 +792,7 @@ const PREP_ORIGIN := Vector2(420.0, 0.0)
 var _stations: Dictionary = {}   # Side → Station
 var _current_side: int = Side.FRONT
 
-@export var slide_duration: float = 0.35
+@export var slide_duration: float = 0.10
 var _is_animating: bool = false
 var _station_generation: int = 0
 
@@ -882,11 +898,9 @@ func _turn(direction: int) -> void:
 
 	match direction:
 		Turn.LEFT:
-			if index > 0:
-				_transition_to(SideOrder[index - 1])
+			_transition_to(SideOrder[posmod(index - 1, SideOrder.size())], -1)
 		Turn.RIGHT:
-			if index < SideOrder.size() - 1:
-				_transition_to(SideOrder[index + 1])
+			_transition_to(SideOrder[posmod(index + 1, SideOrder.size())], 1)
 		Turn.BACK:
 			_transition_to(Side.BACK)
 
@@ -925,7 +939,7 @@ func _visible_stations(side: int) -> Array[Station]:
 
 ## La estación destino entra desde su dirección cardinal y desplaza la actual
 ## hacia el lado opuesto. Los botones y las teclas comparten esta animación.
-func _transition_to(next_side: int) -> void:
+func _transition_to(next_side: int, horizontal_direction: int = 0) -> void:
 	next_side = _combined_side(next_side)
 	if _is_animating or next_side == _current_side:
 		return
@@ -943,9 +957,11 @@ func _transition_to(next_side: int) -> void:
 	for station in _visible_stations(next_side):
 		_set_interaction_enabled(station, false)
 
-	# El destino entra desde el lado donde está en la secuencia, sin rodear extremos.
+	# El sentido de la flecha se conserva incluso al cruzar el extremo del carrusel.
 	var viewport_width := get_viewport().get_visible_rect().size.x
-	var travel := Vector2(viewport_width if SideOrder.find(next_side) > SideOrder.find(_current_side) else -viewport_width, 0.0)
+	if horizontal_direction == 0:
+		horizontal_direction = 1 if SideOrder.find(next_side) > SideOrder.find(_current_side) else -1
+	var travel := Vector2(viewport_width * horizontal_direction, 0.0)
 
 	var start_pos_next := travel
 	var end_pos_current := -travel

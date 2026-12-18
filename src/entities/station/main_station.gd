@@ -136,7 +136,12 @@ func _refresh_monkey(_value: float = 0.0) -> void:
 
 ## Si se cruza el umbral en otra estación, espera a que se muestre despacho.
 func _start_monkey_entry(side: int) -> void:
-	if side != GameManager.Side.FRONT or not _monkey_waiting_to_enter or not is_visible_in_tree():
+	if side != GameManager.Side.FRONT or not is_visible_in_tree():
+		return
+	if not _monkey_waiting_to_enter:
+		# Si terminó la animación mientras el jugador estaba fuera, espera a su regreso.
+		if _monkey_entry == null and _monkey_area.visible and _monkey_sprite.texture == MONO_PIDIENDO:
+			GameManager.report_monkey_appeared()
 		return
 	_monkey_waiting_to_enter = false
 	_monkey_sprite.texture = MONO_ENTRADA
@@ -154,6 +159,9 @@ func _start_monkey_entry(side: int) -> void:
 func _finish_monkey_entry() -> void:
 	_monkey_entry = null
 	_refresh_monkey()
+	if is_visible_in_tree() and GameManager.current_side() == GameManager.Side.FRONT \
+	and _monkey_area.visible and _monkey_sprite.texture == MONO_PIDIENDO:
+		GameManager.report_monkey_appeared()
 
 
 ## Cierra el cobro y deja al mono llorando en su posición de despacho.

@@ -20,6 +20,11 @@ class_name LevelConfig extends Resource
 ## Ajustes para los minijuegos que se reutilizan en varios niveles.
 @export_range(3, 15, 1) var minigame_coin_count: int = 6
 @export_range(1, 3, 1) var minigame_fly_variants: int = 3
+## Velocidad de la mosca negra respecto al movimiento base.
+@export_range(0.1, 8.0, 0.1) var minigame_black_fly_speed: float = 1.0
+## Velocidad de la roja respecto a la negra y longitud de cada tramo del zigzag.
+@export_range(0.1, 8.0, 0.1) var minigame_red_fly_speed: float = 1.0
+@export_range(0.1, 8.0, 0.1) var minigame_red_fly_path: float = 1.0
 @export var minigame_middle_fuse_on: bool = false
 ## Segundos de luz al ganar Cables durante un apagón.
 @export_range(0.0, 60.0, 1.0) var minigame_power_restore_seconds: float = 0.0

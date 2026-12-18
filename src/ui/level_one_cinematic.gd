@@ -6,6 +6,8 @@ signal finished
 const DIALOGUE_SCENE := preload("res://src/ui/DialogueBox.tscn")
 const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 const SLIDES_DIR := "res://assets/Limpieza/Cinematica_Nivel_1/"
+const LEVEL_FIVE_SLIDES_DIR := "res://assets/sprites/nivel_5_cinematicas/"
+const LEVEL_FIVE_BACKGROUND := "res://assets/sprites/ui/fondos/level5.png"
 ## Cada entrada contiene la ilustración, la primera clave del CSV y sus hablantes.
 ## N = narrador, L = Lucho, M = Milo, T = pensamiento, P = Pelado, - = plano sin texto.
 const SHOTS := [
@@ -43,8 +45,44 @@ const EPILOGUE_SHOTS := [
 	["17b.jpg", 21, "NDLMN"],
 ]
 
+## Partes del guion del nivel 5. Los planos con ruta absoluta usan el fondo del colegio.
+const LEVEL_FIVE_INTRO_SHOTS := [
+	[LEVEL_FIVE_BACKGROUND, 1, "MMLM"],
+]
+const LEVEL_FIVE_INTERLUDE_SHOTS := [
+	["01.jpg", 1, "NGMGLNGNM"],
+	["02.jpg", 10, "PCCPCCC"],
+	[LEVEL_FIVE_BACKGROUND, 17, "MLM"],
+	["03.jpg", 20, "K"],
+	["04.jpg", 21, "NOLL"],
+	["05.jpg", 25, "N"],
+	[LEVEL_FIVE_BACKGROUND, 26, "LM"],
+	["02.jpg", 28, "PKN"],
+	["06.jpg", 31, "PKLMLNLML"],
+	[LEVEL_FIVE_BACKGROUND, 40, "ML"],
+]
+## Desenlaces de la secuencia interactiva futura, separados para que el jefe elija la rama.
+const LEVEL_FIVE_BOSS_HIT_SHOTS := [
+	[LEVEL_FIVE_BACKGROUND, 0, "NMPNMLMNLN"],
+]
+const LEVEL_FIVE_BOSS_MISS_SHOTS := [
+	[LEVEL_FIVE_BACKGROUND, 1, "MPKML"],
+]
+const LEVEL_FIVE_EPILOGUE_SHOTS := [
+	["07.jpg", 1, "NPKTPM"],
+	["8a.jpg", 7, "PN"],
+	["8b.jpg", 9, "LKSRSLMC"],
+	["09.jpg", 17, "N"],
+]
+
 ## Configurar antes de añadir la escena al árbol para reproducir el epílogo.
 var epilogue := false
+## Permite reutilizar las transiciones y los diálogos en otro nivel.
+var level_id := "level_1"
+## Parte A, B, BOSS_HIT, BOSS_MISS o C del nivel 5.
+var level_five_part := ""
+## Permite al flujo final saltar también las siguientes partes de la historia.
+var skipped := false
 
 @onready var _page: TextureRect = $Screen/Slide
 @onready var _fade: ColorRect = $Screen/Fade
@@ -61,6 +99,15 @@ var _shots: Array
 
 func _ready() -> void:
 	_shots = EPILOGUE_SHOTS if epilogue else SHOTS
+	if level_id == "level_5":
+		if level_five_part.is_empty():
+			level_five_part = "C" if epilogue else "A"
+		match level_five_part:
+			"A": _shots = LEVEL_FIVE_INTRO_SHOTS
+			"B": _shots = LEVEL_FIVE_INTERLUDE_SHOTS
+			"BOSS_HIT": _shots = LEVEL_FIVE_BOSS_HIT_SHOTS
+			"BOSS_MISS": _shots = LEVEL_FIVE_BOSS_MISS_SHOTS
+			"C": _shots = LEVEL_FIVE_EPILOGUE_SHOTS
 	BUTTON_STYLE.apply(_skip)
 	_skip.pressed.connect(_skip_all)
 	_show_slide()
@@ -69,7 +116,9 @@ func _ready() -> void:
 ## Carga solo la diapositiva visible para evitar retener todas las texturas.
 func _show_slide() -> void:
 	var shot: Array = _shots[_slide_index]
-	_page.texture = load(SLIDES_DIR + str(shot[0])) as Texture2D
+	var slides_dir := LEVEL_FIVE_SLIDES_DIR if level_id == "level_5" else SLIDES_DIR
+	var file := str(shot[0])
+	_page.texture = load(file if file.begins_with("res://") else slides_dir + file) as Texture2D
 	_page.modulate = Color(0.52, 0.52, 0.57) if shot.size() > 3 and shot[3] else Color.WHITE
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
@@ -85,8 +134,10 @@ func _show_dialogue() -> void:
 	var speaker := speakers[_line_index]
 	var line_number := int(shot[1]) + _line_index
 	var key_format := "L1_EPILOGUE_%02d" if epilogue else "L1_STORY_%02d"
+	if level_id == "level_5":
+		key_format = "L5_" + level_five_part + "_%02d"
 	var line := "" if speaker == "-" else tr(key_format % line_number)
-	if epilogue and line_number == 8:
+	if level_id == "level_1" and epilogue and line_number == 8:
 		_car_horn.volume_db = linear_to_db(AudioManager.sfx_volume_scale)
 		_car_horn.play()
 	match speaker:
@@ -95,6 +146,12 @@ func _show_dialogue() -> void:
 		"P": _dialogue.show_plain_line(tr("L1_GUY"), line)
 		"D": _dialogue.show_plain_line(tr("L1_DEVIL"), line)
 		"T": _dialogue.show_plain_line(tr("L1_THOUGHT"), line)
+		"G": _dialogue.show_plain_line(tr("L5_SPEAKER_GIRL"), line)
+		"C": _dialogue.show_plain_line(tr("L5_SPEAKER_GIRLS"), line)
+		"K": _dialogue.show_plain_line("Chokki", line)
+		"O": _dialogue.show_plain_line(tr("L5_SPEAKER_OPERATOR"), line)
+		"S": _dialogue.show_plain_line(tr("L5_SPEAKER_AGENT"), line)
+		"R": _dialogue.show_plain_line(tr("L5_SPEAKER_BOTH"), line)
 		_: _dialogue.show_plain_line("", line)
 	_dialogue.dismissed.connect(_advance, CONNECT_ONE_SHOT)
 
@@ -121,6 +178,7 @@ func _advance() -> void:
 
 
 func _skip_all() -> void:
+	skipped = true
 	_close()
 
 

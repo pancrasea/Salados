@@ -19,6 +19,11 @@ const COIN_TEXTURES = [
 	$Overlay/Center/Panel/Margin/Content/DropZones/Medium,
 	$Overlay/Center/Panel/Margin/Content/DropZones/Large,
 ]
+@onready var _drop_hitboxes: Array[CollisionShape2D] = [
+	$Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes/Small,
+	$Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes/Medium,
+	$Overlay/Center/Panel/Margin/Content/DropZones/Hitboxes/Large,
+]
 
 var _dragged_coin: Panel = null
 var _drag_offset: Vector2 = Vector2.ZERO
@@ -36,8 +41,14 @@ func _ready() -> void:
 	_timer.timeout.connect(_finish.bind(false))
 	_timer.start(time_limit_seconds)
 	_update_time_label()
-	for zone in _drop_zones:
+	for index in _drop_zones.size():
+		var zone := _drop_zones[index]
 		zone.add_theme_stylebox_override("panel", _zone_style(false))
+		# El rectángulo visible y el área de entrega usan el collider del editor.
+		var hitbox := _drop_hitboxes[index]
+		var dimensions := (hitbox.shape as RectangleShape2D).size * hitbox.scale.abs()
+		zone.position = hitbox.position - dimensions * 0.5
+		zone.size = dimensions
 	_spawn_coins()
 
 
@@ -162,8 +173,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _highlight_drop_zone(mouse_position: Vector2) -> void:
-	for zone in _drop_zones:
-		zone.add_theme_stylebox_override("panel", _zone_style(_contains_pointer(zone, mouse_position)))
+	for index in _drop_zones.size():
+		_drop_zones[index].add_theme_stylebox_override("panel", _zone_style(_contains_drop_point(index, mouse_position)))
+
+
+## Lee el collider editable directamente en su espacio local, independiente del contenido apilado.
+func _contains_drop_point(index: int, mouse_position: Vector2) -> bool:
+	var hitbox := _drop_hitboxes[index]
+	var dimensions := (hitbox.shape as RectangleShape2D).size
+	return Rect2(-dimensions * 0.5, dimensions).has_point(hitbox.make_canvas_position_local(mouse_position))
 
 
 ## Comprueba el punto en el espacio local, también cuando el tablero se escala.
@@ -175,7 +193,7 @@ func _drop_coin(mouse_position: Vector2) -> void:
 	var coin := _dragged_coin
 	_dragged_coin = null
 	var category := int(coin.get_meta("category"))
-	var accepted := _contains_pointer(_drop_zones[category], mouse_position)
+	var accepted := _contains_drop_point(category, mouse_position)
 	if accepted:
 		AudioManager.play_sound(AudioManager.SFX.CORRECT_COIN)
 		var slots := _drop_zones[category].get_node("Column/Slots") as HBoxContainer
@@ -184,7 +202,10 @@ func _drop_coin(mouse_position: Vector2) -> void:
 		coin.z_index = 0
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		coin.custom_minimum_size = STACKED_COIN_SIZE
+		# Evita expandir el rectángulo pequeño por encima de su collider.
+		var max_side := minf(STACKED_COIN_SIZE.x, _drop_zones[category].size.y - 6.0)
+		coin.custom_minimum_size = Vector2.ONE * max_side
+		coin.size = coin.custom_minimum_size
 		(coin.get_node("HoverOverlay") as ColorRect).hide()
 		_placed_count += 1
 		if _placed_count == _coin_count:

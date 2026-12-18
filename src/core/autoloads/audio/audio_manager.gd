@@ -43,6 +43,7 @@ enum SFX {
 	BELL,
 	LUXXO_GROWL_2,
 	LUXXO_GROWL_3,
+	HORN,
 }
 
 enum MUSIC {

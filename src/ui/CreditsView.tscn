@@ -1,0 +1,508 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/credits_view.gd" id="1"]
+[ext_resource type="VideoStream" path="res://assets/sprites/ui/anim_credit.ogv" id="2"]
+[ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="3_font"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/logos/Logo_Negro.png" id="4_logo"]
+
+[sub_resource type="FontVariation" id="BoldFont"]
+base_font = ExtResource("3_font")
+variation_embolden = 0.8
+
+[sub_resource type="LabelSettings" id="Title"]
+font = SubResource("BoldFont")
+font_size = 42
+font_color = Color(0.278431373, 0.152941176, 0, 1)
+
+[sub_resource type="LabelSettings" id="LongTitle"]
+font = SubResource("BoldFont")
+font_size = 38
+font_color = Color(0.278431373, 0.152941176, 0, 1)
+
+[sub_resource type="LabelSettings" id="Body"]
+font = ExtResource("3_font")
+font_size = 31
+font_color = Color(0.278431373, 0.152941176, 0, 1)
+line_spacing = 5.0
+
+[node name="CreditsView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CameraFrame" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="ScrollContent" type="Control" parent="CameraFrame"]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 3127.0358
+mouse_filter = 2
+
+[node name="CreditsVideo" type="VideoStreamPlayer" parent="CameraFrame/ScrollContent"]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 3127.0358
+mouse_filter = 2
+stream = ExtResource("2")
+volume_db = -80.0
+expand = true
+loop = true
+
+[node name="CreditsText" type="Control" parent="CameraFrame/ScrollContent"]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 3127.0358
+mouse_filter = 2
+
+[node name="ProducerTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 236.0
+offset_right = 950.0
+offset_bottom = 284.0
+mouse_filter = 2
+text = "CREDITS_PRODUCER"
+label_settings = SubResource("LongTitle")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProducerNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 287.0
+offset_right = 950.0
+offset_bottom = 331.0
+mouse_filter = 2
+text = "Gustavo Moscoso"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DirectorTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 365.0
+offset_right = 950.0
+offset_bottom = 413.0
+mouse_filter = 2
+text = "CREDITS_DIRECTOR"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DirectorNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 416.0
+offset_right = 950.0
+offset_bottom = 460.0
+mouse_filter = 2
+text = "Johan Garnica"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeadDevelopersTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 493.0
+offset_right = 950.0
+offset_bottom = 541.0
+mouse_filter = 2
+text = "CREDITS_LEAD_DEVELOPERS"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeadDevelopersNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 544.0
+offset_right = 950.0
+offset_bottom = 632.0
+mouse_filter = 2
+text = "Andrés Porras\nGabriel Villao"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TechnicalArtistTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 671.0
+offset_right = 950.0
+offset_bottom = 719.0
+mouse_filter = 2
+text = "CREDITS_TECHNICAL_ARTIST"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TechnicalArtistNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 722.0
+offset_right = 950.0
+offset_bottom = 766.0
+mouse_filter = 2
+text = "Xavier Quinde"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgrammersTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 797.0
+offset_right = 950.0
+offset_bottom = 845.0
+mouse_filter = 2
+text = "CREDITS_PROGRAMMERS"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgrammersNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 848.0
+offset_right = 950.0
+offset_bottom = 936.0
+mouse_filter = 2
+text = "Joseph Carrera\nSebastián Navia"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CreativeDirectionTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 968.0
+offset_right = 525.0
+offset_bottom = 1016.0
+mouse_filter = 2
+text = "CREDITS_CREATIVE_DIRECTION"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CreativeDirectionNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1019.0
+offset_right = 525.0
+offset_bottom = 1063.0
+mouse_filter = 2
+text = "Nathaly Terreros"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArtDirectionTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 968.0
+offset_right = 950.0
+offset_bottom = 1016.0
+mouse_filter = 2
+text = "CREDITS_ART_DIRECTION"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArtDirectionNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 1019.0
+offset_right = 950.0
+offset_bottom = 1063.0
+mouse_filter = 2
+text = "Jusleyner Ponce"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NarrativeDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1095.0
+offset_right = 950.0
+offset_bottom = 1143.0
+mouse_filter = 2
+text = "CREDITS_NARRATIVE_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharacterDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1219.0
+offset_right = 950.0
+offset_bottom = 1267.0
+mouse_filter = 2
+text = "CREDITS_CHARACTER_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnvironmentTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1533.0
+offset_right = 950.0
+offset_bottom = 1581.0
+mouse_filter = 2
+text = "CREDITS_ENVIRONMENT_DESIGN"
+label_settings = SubResource("LongTitle")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnvironmentNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1584.0
+offset_right = 950.0
+offset_bottom = 1760.0
+mouse_filter = 2
+text = "Lia Villavicencio\nEmily Velastegui\nHamish Espin\nCamila Soriano"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IllustrationTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1804.0
+offset_right = 950.0
+offset_bottom = 1852.0
+mouse_filter = 2
+text = "CREDITS_ILLUSTRATION"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IllustrationNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1855.0
+offset_right = 950.0
+offset_bottom = 1943.0
+mouse_filter = 2
+text = "Jusleyner Ponce\nNathaly Terreros"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CinematicDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1979.0
+offset_right = 950.0
+offset_bottom = 2027.0
+mouse_filter = 2
+text = "CREDITS_CINEMATIC_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CinematicDesignNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2030.0
+offset_right = 950.0
+offset_bottom = 2162.0
+mouse_filter = 2
+text = "Nathaly Terreros\nNicolle Hidalgo\nAshley Jácome"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameAssetDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2201.0
+offset_right = 950.0
+offset_bottom = 2249.0
+mouse_filter = 2
+text = "CREDITS_ASSET_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameAssetDesignNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2252.0
+offset_right = 950.0
+offset_bottom = 2384.0
+mouse_filter = 2
+text = "Lia Villavicencio\nIsaac Coronado\nDiego Estevez"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UIDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2421.0
+offset_right = 950.0
+offset_bottom = 2469.0
+mouse_filter = 2
+text = "CREDITS_UI_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UIDesignNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2472.0
+offset_right = 950.0
+offset_bottom = 2604.0
+mouse_filter = 2
+text = "Isaac Coronado\nDiego Estevez\nJusleyner Ponce"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2637.0
+offset_right = 950.0
+offset_bottom = 2685.0
+mouse_filter = 2
+text = "CREDITS_ANIMATION"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2688.0
+offset_right = 950.0
+offset_bottom = 2732.0
+mouse_filter = 2
+text = "Jusleyner Ponce"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SoundDesignTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2776.0
+offset_right = 950.0
+offset_bottom = 2824.0
+mouse_filter = 2
+text = "CREDITS_SOUND_DESIGN"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SoundDesignNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2827.0
+offset_right = 950.0
+offset_bottom = 2871.0
+mouse_filter = 2
+text = "Bolivar Vintimilla"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NarrativeLeft" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1146.0
+offset_right = 525.0
+offset_bottom = 1190.0
+mouse_filter = 2
+text = "Nathaly Terreros"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NarrativeRight" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 1146.0
+offset_right = 950.0
+offset_bottom = 1190.0
+mouse_filter = 2
+text = "Manuel Castillo"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharacterLeft" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1270.0
+offset_right = 525.0
+offset_bottom = 1490.0
+mouse_filter = 2
+text = "Nathaly Terreros\nJusleyner Ponce\nAshley Jácome\nLia Villavicencio\nAmy Espinoza"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharacterRight" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 1270.0
+offset_right = 950.0
+offset_bottom = 1490.0
+mouse_filter = 2
+text = "Nicolle Hidalgo\nIsaac Coronado\nDiego Estevez\nDarwin Barahona\nHamish Espin"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StudioLogo" type="TextureRect" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 255.0
+offset_top = 2938.0
+offset_right = 795.0
+offset_bottom = 3098.0
+mouse_filter = 2
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
+
+
+[node name="Back" type="Button" parent="CameraFrame"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -316.0
+offset_top = -104.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 34
+text = "GALLERY_BACK"

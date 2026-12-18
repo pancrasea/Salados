@@ -23,6 +23,7 @@ func _ready() -> void:
 		var popup := selector.get_popup()
 		popup.add_theme_font_size_override("font_size", SELECT_OPTION_FONT_SIZE)
 		popup.add_theme_constant_override("v_separation", SELECT_OPTION_SPACING)
+		popup.about_to_popup.connect(_match_popup_width.bind(selector), CONNECT_DEFERRED)
 	var settings := ConfigFile.new()
 	var locale := "es"
 	if settings.load(LANGUAGE_SETTINGS_PATH) == OK:
@@ -36,7 +37,7 @@ func _ready() -> void:
 	GameManager.easy_mode = bool(settings.get_value("gameplay", "easy_mode", true))
 	_refresh_difficulty_options()
 	difficulty_select.item_selected.connect(_on_difficulty_selected)
-	for button: Button in [%PlayButton, %ContinueButton, %GalleryButton, %ExitButton]:
+	for button: Button in [%PlayButton, %ContinueButton, %GalleryButton, %ExitButton, %CreditsButton]:
 		BUTTON_STYLE.apply(button)
 	BUTTON_STYLE.apply_text_colors(skip_btn)
 	BUTTON_STYLE.apply_text_colors(language_select)
@@ -45,6 +46,14 @@ func _ready() -> void:
 	video.finished.connect(_on_portada_video_finished)
 	video.play()
 	AudioManager.play_music(AudioManager.MUSIC.MAIN_THEME)
+
+
+## Alinea las opciones con el ancho del selector, en coordenadas de pantalla.
+func _match_popup_width(selector: OptionButton) -> void:
+	var popup := selector.get_popup()
+	var width := roundi(selector.size.x * selector.get_screen_transform().get_scale().x)
+	popup.min_size.x = width
+	popup.size.x = width
 
 
 ## Guarda el idioma elegido; Godot vuelve a traducir los textos de los botones.
@@ -97,6 +106,11 @@ func _on_gallery_button_pressed() -> void:
 
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()
+
+
+func _on_credits_button_pressed() -> void:
+	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
+	GameManager.main.call("show_credits")
 
 
 func _on_option_button_pressed() -> void:
