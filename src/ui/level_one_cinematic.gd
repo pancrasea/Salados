@@ -34,6 +34,9 @@ const SHOTS := [
 	["Fondo calle reciclaje/dere f.jpg", 65, "ML"],
 ]
 const FADE_SECONDS := 0.25
+const SPEAKER_SCALE := 1.15
+const SPEAKER_FOCUS_SECONDS := 0.2
+const INACTIVE_SPEAKER_TINT := Color(0.8, 0.8, 0.8, 1.0)
 ## El epílogo usa sus propias claves del CSV y empieza después de una victoria.
 const EPILOGUE_SHOTS := [
 	["Fondo calle reciclaje/izqui f.jpg", 1, "LMN"],
@@ -52,26 +55,21 @@ const LEVEL_FIVE_INTRO_SHOTS := [
 	[LEVEL_FIVE_BACKGROUND, 1, "MMLM"],
 ]
 const LEVEL_FIVE_INTERLUDE_SHOTS := [
-	["01.jpg", 1, "NGMGLNGNM"],
+	["01.jpg", 1, "GGMGL"],
+	["01.jpg", 7, "G"],
+	["01.jpg", 9, "M"],
 	["02.jpg", 10, "PCCPCCC"],
 	[LEVEL_FIVE_BACKGROUND, 17, "MLM"],
 	["03.jpg", 20, "K"],
-	["04.jpg", 21, "NOLL"],
-	["05.jpg", 25, "N"],
-	[LEVEL_FIVE_BACKGROUND, 26, "LM"],
-	["02.jpg", 28, "PKN"],
-	["06.jpg", 31, "PKLMLNLML"],
-	[LEVEL_FIVE_BACKGROUND, 40, "ML"],
-]
-## Desenlaces de la secuencia interactiva futura, separados para que el jefe elija la rama.
-const LEVEL_FIVE_BOSS_HIT_SHOTS := [
-	[LEVEL_FIVE_BACKGROUND, 0, "NMPNMLMNLN"],
-]
-const LEVEL_FIVE_BOSS_MISS_SHOTS := [
-	[LEVEL_FIVE_BACKGROUND, 1, "MPKML"],
+	["04.jpg", 22, "OLL"],
+	["05.jpg", 26, "LM"],
+	["02.jpg", 28, "PK"],
+	["06.jpg", 31, "PK"],
+	[LEVEL_FIVE_BACKGROUND, 33, "LML"],
+	[LEVEL_FIVE_BACKGROUND, 37, "LMLM"],
 ]
 const LEVEL_FIVE_EPILOGUE_SHOTS := [
-	["07.jpg", 1, "NPKTPM"],
+	["07.jpg", 2, "PKTPM"],
 	["8a.jpg", 7, "P"],
 	["8b.jpg", 9, "LKSRSLMC"],
 	["09.jpg", 17, "N"],
@@ -81,12 +79,14 @@ const LEVEL_FIVE_EPILOGUE_SHOTS := [
 var epilogue := false
 ## Permite reutilizar las transiciones y los diálogos en otro nivel.
 var level_id := "level_1"
-## Parte A, B, BOSS_HIT, BOSS_MISS o C del nivel 5.
+## Parte A, B o C del nivel 5.
 var level_five_part := ""
 ## Permite al flujo final saltar también las siguientes partes de la historia.
 var skipped := false
 
 @onready var _page: TextureRect = $Screen/Slide
+@onready var _lucho: TextureRect = $Screen/Characters/LuchoSlot/Lucho
+@onready var _milo: TextureRect = $Screen/Characters/MiloSlot/Milo
 @onready var _fade: ColorRect = $Screen/Fade
 @onready var _skip: Button = $SkipLayer/Screen/Skip
 @onready var _toggle_dialogue: Button = $SkipLayer/Screen/ToggleDialogue
@@ -97,6 +97,7 @@ var _dialogue: DialogueBox
 var _slide_index := 0
 var _line_index := 0
 var _transition: Tween
+var _speaker_focus: Tween
 var _closing := false
 var _shots: Array
 var _dialogue_visible := true
@@ -110,8 +111,6 @@ func _ready() -> void:
 		match level_five_part:
 			"A": _shots = LEVEL_FIVE_INTRO_SHOTS
 			"B": _shots = LEVEL_FIVE_INTERLUDE_SHOTS
-			"BOSS_HIT": _shots = LEVEL_FIVE_BOSS_HIT_SHOTS
-			"BOSS_MISS": _shots = LEVEL_FIVE_BOSS_MISS_SHOTS
 			"C": _shots = LEVEL_FIVE_EPILOGUE_SHOTS
 	BUTTON_STYLE.apply(_skip)
 	BUTTON_STYLE.apply(_toggle_dialogue)
@@ -134,9 +133,51 @@ func _show_slide() -> void:
 		if level != null and level.boss_music != null:
 			AudioManager.play_boss_music(level.boss_music, level.boss_music_volume_db)
 	_page.modulate = Color(0.52, 0.52, 0.57) if shot.size() > 3 and shot[3] else Color.WHITE
+	_lucho.hide()
+	_milo.hide()
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
+	# Los retratos acompañan los fondos de la tienda, la calle y el colegio.
+	if (level_id == "level_1" and (file == "00.png" or file.begins_with("Fondo calle reciclaje/"))) \
+	or (level_id == "level_5" and file == LEVEL_FIVE_BACKGROUND):
+		_animate_characters(_transition, true)
 	_transition.tween_callback(_show_dialogue)
+
+
+## Desplaza los retratos desde sus respectivos lados sin alterar sus tamaños de editor.
+func _animate_characters(animation: Tween, entering: bool) -> void:
+	if _speaker_focus != null and _speaker_focus.is_valid():
+		_speaker_focus.kill()
+	for portrait: TextureRect in [_lucho, _milo]:
+		if portrait.texture == null:
+			continue
+		var outside_x := get_viewport().get_visible_rect().size.x * (-1.0 if portrait == _lucho else 1.0)
+		if entering:
+			portrait.scale = Vector2.ONE
+			portrait.modulate = Color.WHITE
+			portrait.position.x = outside_x
+			portrait.show()
+		elif not portrait.visible:
+			continue
+		animation.parallel().tween_property(portrait, "position:x", 0.0 if entering else outside_x, FADE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if entering else Tween.EASE_IN)
+		if not entering:
+			animation.parallel().tween_property(portrait, "scale", Vector2.ONE, FADE_SECONDS)
+
+
+## Resalta al hablante sin desplazar sus pies ni acumular escala al repetir líneas.
+func _focus_speaker(speaker: String) -> void:
+	if not _lucho.visible and not _milo.visible:
+		return
+	if _speaker_focus != null and _speaker_focus.is_valid():
+		_speaker_focus.kill()
+	_speaker_focus = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for portrait: TextureRect in [_lucho, _milo]:
+		if not portrait.visible:
+			continue
+		portrait.pivot_offset = Vector2(portrait.size.x * 0.5, portrait.size.y)
+		var speaking := (portrait == _lucho and speaker == "L") or (portrait == _milo and speaker == "M")
+		_speaker_focus.tween_property(portrait, "scale", Vector2.ONE * (SPEAKER_SCALE if speaking else 1.0), SPEAKER_FOCUS_SECONDS)
+		_speaker_focus.tween_property(portrait, "modulate", Color.WHITE if speaking else INACTIVE_SPEAKER_TINT, SPEAKER_FOCUS_SECONDS)
 
 
 func _show_dialogue() -> void:
@@ -146,6 +187,7 @@ func _show_dialogue() -> void:
 	var shot: Array = _shots[_slide_index]
 	var speakers: String = shot[2]
 	var speaker := speakers[_line_index]
+	_focus_speaker(speaker)
 	var line_number := int(shot[1]) + _line_index
 	var key_format := "L1_EPILOGUE_%02d" if epilogue else "L1_STORY_%02d"
 	if level_id == "level_5":
@@ -216,12 +258,13 @@ func _rewind_dialogue() -> void:
 
 ## Comparte la transición hacia cualquier ilustración, en ambos sentidos.
 func _change_shot(previous_slide: int) -> void:
-	if not epilogue and _shots[_slide_index][0] == _shots[previous_slide][0]:
+	if (not epilogue or level_id == "level_5") and _shots[_slide_index][0] == _shots[previous_slide][0]:
 		_show_dialogue()
 		return
 	_previous_dialogue.disabled = true
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 1.0, FADE_SECONDS)
+	_animate_characters(_transition, false)
 	_transition.tween_callback(_show_slide)
 
 
@@ -244,4 +287,5 @@ func _close() -> void:
 		_transition.kill()
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 1.0, FADE_SECONDS)
+	_animate_characters(_transition, false)
 	_transition.tween_callback(finished.emit)

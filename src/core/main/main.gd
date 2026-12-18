@@ -35,6 +35,7 @@ enum TutorialDialogueStep {
 const SPOTLIGHT_SCRIPT = preload("res://src/ui/tutorial_spotlight.gd")
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
 const CABLES_MINIGAME_PATH := "res://src/ui/MinigameCables.tscn"
+const FUSES_MINIGAME_PATH := "res://src/ui/Minigame3.tscn"
 
 # Escenas de las 4 estaciones
 const MAIN_STATION_SCENE  = preload("res://src/entities/station/MainStation.tscn")
@@ -778,19 +779,17 @@ func _play_level_five_final_story(retry: bool = false) -> int:
 	if not retry:
 		await _play_level_five_part("B")
 		AudioManager.pause_boss_music()
-	var outcome := await _play_boss_placeholder()
+	var outcome := await _play_boss_placeholder(not retry)
 	AudioManager.stop_boss_music()
 	GameManager.complete_boss_phase(outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY)
 	if outcome != BOSS_PHASE_SCRIPT.Outcome.VICTORY:
-		return outcome
-	if await _play_level_five_part("BOSS_HIT"):
 		return outcome
 	await _play_level_five_part("C")
 	return outcome
 
 
 ## Separa el combate provisional de la jornada ya liquidada y sus colliders.
-func _play_boss_placeholder() -> int:
+func _play_boss_placeholder(show_intro: bool = false) -> int:
 	GameManager.teardown_stations()
 	for child in scene_layer.get_children():
 		child.queue_free()
@@ -806,6 +805,8 @@ func _play_boss_placeholder() -> int:
 	get_tree().paused = false
 	if level.boss_phase_music != null:
 		AudioManager.play_stream(level.boss_phase_music, level.boss_phase_music_volume_db)
+	if show_intro:
+		_open_dialogue(DialogueBox.Speaker.MILO, "L5_BOSS_TUTORIAL_MILO", _show_boss_tutorial_followup)
 	var outcome: int = await Signal(_boss_phase, "finished")
 	if outcome != BOSS_PHASE_SCRIPT.Outcome.CANCELLED:
 		get_tree().paused = true
@@ -815,6 +816,11 @@ func _play_boss_placeholder() -> int:
 	_boss_phase.queue_free()
 	_boss_phase = null
 	return outcome
+
+
+## El tutorial ocurre sobre la estación del jefe antes de que arranque el recorrido.
+func _show_boss_tutorial_followup() -> void:
+	_open_dialogue(DialogueBox.Speaker.LUCHO, "L5_BOSS_TUTORIAL_LUCHO")
 
 
 ## Cancela la secuencia pendiente antes de que pausa cambie al menú o reinicie el nivel.
@@ -876,7 +882,7 @@ func _on_minigame_intro_finished() -> void:
 func _on_minigame_finished(won: bool) -> void:
 	if won:
 		AudioManager.play_sound(AudioManager.SFX.MINIGAME_WIN)
-	GameManager.finish_minigame(won, _minigame_modal.scene_file_path == CABLES_MINIGAME_PATH)
+	GameManager.finish_minigame(won, _minigame_modal.scene_file_path in [CABLES_MINIGAME_PATH, FUSES_MINIGAME_PATH])
 	_minigame_modal.hide()
 	_minigame_modal.queue_free()
 	_minigame_modal = null

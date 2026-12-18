@@ -9,6 +9,8 @@ var sfx_volume_scale: float = DEFAULT_SFX_VOLUME
 var music_volume_scale: float = DEFAULT_MUSIC_VOLUME
 var _music_base_db: float = -10.0
 var _boss_music_base_db: float = -10.0
+## Segundo guardado del tema del jefe entre la cinemática y cada combate.
+var _boss_music_position: float = 0.0
 ## Igualación respecto a GAME_TRACK (-15.95 LUFS); se aplica antes del slider.
 const MINIGAME_BASE_DB: float = -16.385
 var _music_muffle_bus: int = -1
@@ -259,30 +261,37 @@ func resume_music() -> void:
 
 
 ## Inicia o reanuda el tema del gusanito sin perder su posición entre cinemática y combate.
+## minimum_position permite saltar la introducción al entrar al combate.
 ## Devuelve si la música normal se pausó para que el llamador pueda restaurarla.
-func play_boss_music(stream: AudioStream, volume_db: float) -> bool:
+func play_boss_music(stream: AudioStream, volume_db: float, minimum_position: float = 0.0) -> bool:
 	if stream == null:
 		return false
 	var resume_level := pause_music()
 	if boss_music_player.stream != stream:
 		boss_music_player.stop()
 		boss_music_player.stream = stream
+		_boss_music_position = 0.0
 	var mp3 := stream as AudioStreamMP3
 	if mp3 != null:
 		mp3.loop = true
 	_boss_music_base_db = volume_db
 	boss_music_player.volume_db = _scaled_volume_db(volume_db, music_volume_scale)
-	if boss_music_player.stream_paused:
-		boss_music_player.stream_paused = false
-	elif not boss_music_player.playing:
-		boss_music_player.play()
+	if boss_music_player.playing:
+		_boss_music_position = boss_music_player.get_playback_position()
+		if _boss_music_position >= minimum_position:
+			return resume_level
+	# Detener antes de iniciar desde otro segundo evita solapar la reproducción anterior.
+	boss_music_player.stop()
+	boss_music_player.stream_paused = false
+	boss_music_player.play(maxf(_boss_music_position, minimum_position))
 	return resume_level
 
 
 ## Pausa el tema especial conservando el segundo exacto de reproducción.
 func pause_boss_music() -> void:
 	if boss_music_player.playing:
-		boss_music_player.stream_paused = true
+		_boss_music_position = boss_music_player.get_playback_position()
+		boss_music_player.stop()
 
 
 ## Libera la pista al finalizar el encuentro o salir del nivel.
@@ -290,6 +299,7 @@ func stop_boss_music() -> void:
 	boss_music_player.stop()
 	boss_music_player.stream_paused = false
 	boss_music_player.stream = null
+	_boss_music_position = 0.0
 
 
 ## Pausa la pista del nivel y continúa la pista compartida de minijuegos.

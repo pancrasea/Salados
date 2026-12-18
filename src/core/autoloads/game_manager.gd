@@ -352,14 +352,6 @@ func _finish_at_goal() -> void:
 		_on_day_timer_timeout()
 
 
-## Completa la meta para probar la segunda fase desde el editor.
-func debug_advance_boss_phase() -> void:
-	if not OS.is_debug_build() or not _attempt_active or not day_running or selected_level == null \
-		or selected_level.level_id != "level_5" or minigame_active:
-		return
-	add_money(maxi(selected_level.money_goal - money, 0))
-
-
 ## Resta dinero del saldo. Devuelve true si había fondos suficientes.
 func spend_money(amount: int) -> bool:
 	if money < amount:
@@ -591,11 +583,12 @@ func finish_minigame(won: bool, repaired_power: bool = false) -> void:
 		return
 	minigame_active = false
 	if won:
-		if repaired_power and selected_level != null and selected_level.minigame_power_restore_seconds > 0.0 \
-		and active_salinity_effect != null and active_salinity_effect.effect_id == "blackout":
+		if repaired_power and selected_level != null and selected_level.minigame_power_restore_seconds > 0.0:
+			# Ganar cualquiera de las reparaciones protege temporalmente la luz.
 			_power_restore_remaining = selected_level.minigame_power_restore_seconds
-			active_salinity_effect = null
-			salinity_effect_changed.emit(null)
+			if active_salinity_effect != null and active_salinity_effect.effect_id == "blackout":
+				active_salinity_effect = null
+				salinity_effect_changed.emit(null)
 		var front := get_station(Side.FRONT)
 		var spawner: CustomerSpawner = null
 		if front != null:

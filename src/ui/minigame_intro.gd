@@ -53,14 +53,9 @@ func _play_sequence() -> void:
 	var intro_key: String = EXPLANATION_KEYS[_kind]
 	if GameManager.should_show_minigame_intro(_scene, intro_key):
 		warning.hide()
-		var dialogue := DIALOGUE_SCENE.instantiate() as DialogueBox
-		add_child(dialogue)
-		if _kind == 1:
-			dialogue.show_line(DialogueBox.Speaker.MILO, tr(intro_key))
-		else:
-			dialogue.show_plain_line(tr("MINIGAME_COINS_CUSTOMER"), tr(intro_key))
-		await dialogue.dismissed
-		dialogue.queue_free()
+		await _show_explanation(intro_key)
+		if _kind == 5:
+			await _show_explanation("MINIGAME_WIRES_REPLY", DialogueBox.Speaker.MILO)
 		GameManager.mark_minigame_intro_seen(intro_key)
 	# Cinco destellos y tres golpes ocupan 0.85 segundos en total.
 	for flash in 5:
@@ -84,3 +79,19 @@ func _play_sequence() -> void:
 	animation.tween_property(word, "position:x", viewport_size.x, 0.3)
 	await animation.finished
 	finished.emit()
+
+
+## Las monedas las presenta el cliente; los demás juegos usan su personaje asignado.
+func _show_explanation(key: String, speaker_override: int = -1) -> void:
+	var dialogue := DIALOGUE_SCENE.instantiate() as DialogueBox
+	add_child(dialogue)
+	if _kind == 0:
+		dialogue.show_plain_line(tr("MINIGAME_COINS_CUSTOMER"), tr(key))
+	else:
+		var speaker := DialogueBox.Speaker.MILO if _kind in [1, 2] else DialogueBox.Speaker.LUCHO
+		if speaker_override >= 0:
+			speaker = speaker_override as DialogueBox.Speaker
+		dialogue.show_line(speaker, tr(key))
+	await dialogue.dismissed
+	dialogue.hide()
+	dialogue.queue_free()

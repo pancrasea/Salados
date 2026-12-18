@@ -225,7 +225,7 @@ func _open_boss_minigame() -> void:
 	_minigame.finished.connect(_on_minigame_finished)
 	add_child(_minigame)
 	if level_config.boss_music != null:
-		_resume_level_music = AudioManager.play_boss_music(level_config.boss_music, level_config.boss_music_volume_db)
+		_resume_level_music = AudioManager.play_boss_music(level_config.boss_music, level_config.boss_music_volume_db, 15.0)
 
 
 ## Un impacto quita una vida del jefe; dejarlo llegar cuesta tres HP al jugador.

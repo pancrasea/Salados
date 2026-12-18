@@ -24,6 +24,25 @@ var _occupied: Dictionary[int, BaseItem] = {}
 var _hovered_slot: int = -1
 
 
+func _ready() -> void:
+	input_event.connect(_on_slot_input)
+
+
+## La superficie verde determina exactamente dónde se puede recoger un pedido.
+## El collider individual conserva su tamaño para detectar entregas y combos.
+func _on_slot_input(_viewport: Node, event: InputEvent, _shape_index: int) -> void:
+	if not is_visible_in_tree() or BaseItem.current_item_dragging != null:
+		return
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
+		return
+	var mouse_position := to_local(get_global_mouse_position())
+	for slot in _occupied:
+		var item: BaseItem = _occupied[slot]
+		if is_instance_valid(item) and not item.is_queued_for_deletion() and _slot_rect(slot).has_point(mouse_position):
+			item.begin_drag(true)
+			return
+
+
 func _process(_delta: float) -> void:
 	var hovered := -1
 	if is_visible_in_tree():
@@ -37,6 +56,8 @@ func _process(_delta: float) -> void:
 				break
 	if hovered != _hovered_slot:
 		_hovered_slot = hovered
+		if BaseItem.current_item_dragging == null:
+			Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hovered >= 0 else Input.CURSOR_ARROW)
 		queue_redraw()
 
 
@@ -82,6 +103,8 @@ func receive(item_data: ItemData, extras: Array[ItemData] = [], preferred_slot: 
 	item.position = _slot_position(slot)
 	_occupied[slot] = item
 	add_child(item)
+	# Los clics se resuelven en la celda, incluso si el vaso es más pequeño.
+	(item.get_node("Area2D") as Area2D).input_pickable = false
 	if not item.bundled_ingredients.is_empty():
 		_update_combo_visual(item)
 	queue_redraw()
