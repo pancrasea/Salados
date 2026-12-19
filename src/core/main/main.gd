@@ -33,6 +33,14 @@ enum TutorialDialogueStep {
 	DISCARD_STARTER,
 }
 const SPOTLIGHT_SCRIPT = preload("res://src/ui/tutorial_spotlight.gd")
+## Silueta de la primera tabla de cortar en píxeles de estacion_corte.png; las
+## otras dos son iguales, desplazadas CUTTING_BOARD_SPACING hacia la derecha.
+const CUTTING_BOARD_POINTS: PackedVector2Array = [
+	Vector2(189, 649), Vector2(412, 649), Vector2(412, 658), Vector2(304, 833), Vector2(81, 833), Vector2(81, 824),
+]
+const CUTTING_BOARD_SPACING := 265.0
+## Borde superior de la mesa, local a CarretaAsset; tapa las piernas del cliente.
+const COUNTER_EDGE := Vector2(0.0, 23.0)
 const MINIGAME_INTRO_SCENE = preload("res://src/ui/MinigameIntro.tscn")
 const CABLES_MINIGAME_PATH := "res://src/ui/MinigameCables.tscn"
 const FUSES_MINIGAME_PATH := "res://src/ui/Minigame3.tscn"
@@ -53,6 +61,10 @@ var _intro_dialogue: DialogueBox = null
 var _level_cinematic: LevelOneCinematic
 var _victory_credits: Control
 var _boss_phase: Node2D
+## Botón de pruebas del nivel 5; solo existe en builds de depuración.
+var _debug_boss_button: Button
+## Salta la cinemática y los diálogos previos al jefe cuando se usó el botón.
+var _debug_direct_boss := false
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _guided_tutorial_active := false
 var _tutorial_resume_game: bool = false
@@ -75,6 +87,8 @@ func _ready() -> void:
 	_spotlight = SPOTLIGHT_SCRIPT.new()
 	spotlight_layer.add_child(_spotlight)
 	_spotlight.hide()
+	if OS.is_debug_build():
+		_create_debug_boss_button()
 	GameManager.main = self
 	GameManager.minigame_requested.connect(_on_minigame_requested)
 	GameManager.monkey_intro_requested.connect(_on_monkey_intro_requested)
@@ -509,90 +523,152 @@ func _skip_guided_tutorial() -> void:
 	_on_objective_banner_closed()
 
 
-## Usa las transformaciones de la vista combinada y el tamaño real de los sprites.
-func _focus_rect(node: CanvasItem, local_rect: Rect2) -> Rect2:
-	return (node.get_global_transform_with_canvas() * local_rect).grow(10.0)
-
-
-func _sprite_focus(sprite: Sprite2D) -> Rect2:
-	return _focus_rect(sprite, sprite.get_rect())
-
-
-func _shape_focus(shape: CollisionShape2D) -> Rect2:
-	var rectangle := shape.shape as RectangleShape2D
-	return _focus_rect(shape, Rect2(-rectangle.size * 0.5, rectangle.size))
-
-
 func _process(_delta: float) -> void:
 	if _tutorial_dialogue_step != TutorialDialogueStep.INACTIVE:
 		_refresh_spotlight()
+	_sync_debug_boss_button()
 
 
-## Usa el área clickeable completa de cada caja o pila pendiente.
-func _focus_remaining_sources(source: FoodSpawner, selected_ids: Array[String], rects: Array[Rect2]) -> void:
+func _create_debug_boss_button() -> void:
+	# Debajo de la pausa, los minijuegos y los diálogos.
+	var layer := CanvasLayer.new()
+	layer.layer = 12
+	add_child(layer)
+	_debug_boss_button = Button.new()
+	_debug_boss_button.text = "Skip fase 1 jefe"
+	_debug_boss_button.focus_mode = Control.FOCUS_NONE
+	_debug_boss_button.add_theme_font_size_override("font_size", 28)
+	BUTTON_STYLE.apply(_debug_boss_button)
+	layer.add_child(_debug_boss_button)
+	_debug_boss_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	_debug_boss_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_debug_boss_button.pressed.connect(_debug_skip_to_boss)
+	_debug_boss_button.hide()
+
+
+func _sync_debug_boss_button() -> void:
+	if not is_instance_valid(_debug_boss_button):
+		return
+	var level := GameManager.selected_level
+	var in_day := GameManager.day_running and not GameManager.minigame_active
+	var in_boss := is_instance_valid(_boss_phase) and not bool(_boss_phase.call("is_minigame_active"))
+	_debug_boss_button.visible = level != null and level.level_id == "level_5" and (in_day or in_boss)
+
+
+## En la jornada va directo a la estación del gusanito; desde ahí, otro clic abre
+## su minijuego. La jornada se liquida como ganada para conservar el flujo normal.
+func _debug_skip_to_boss() -> void:
+	_debug_boss_button.hide()
+	if is_instance_valid(_boss_phase):
+		_boss_phase.call("_open_boss_minigame")
+		return
+	if not GameManager.day_running:
+		return
+	if GameManager.day_ended.is_connected(_on_day_ended):
+		GameManager.day_ended.disconnect(_on_day_ended)
+	GameManager.money = maxi(GameManager.money, GameManager.selected_level.money_goal)
+	_debug_direct_boss = true
+	_on_day_ended()
+
+
+## Resalta los crudos que faltan elegir; el clic se recibe en la caja completa.
+func _focus_remaining_boxes() -> void:
+	var source := _tutorial_cut.materia_prima_fuente
 	for index in source.foods.size():
-		var item := source.foods[index]
-		var key := item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
-		if key not in selected_ids:
-			rects.append(_shape_focus(source.slot_regions[index]))
+		if _food_key(source.foods[index]) not in _tutorial_cut.guided_selected_ids:
+			_spotlight.add_sprite(_tutorial_cut._fixed_sprite_for(source.foods[index]), source.slot_regions[index])
+
+
+## Resalta cada unidad visible de las pilas preparadas que faltan servir.
+func _focus_remaining_stacks() -> void:
+	var source := _tutorial_prep.get_node("Ingredientes") as FoodSpawner
+	for child in source.get_children():
+		var item := child as BaseItem
+		if item == null or item.is_queued_for_deletion() or _food_key(item.data) in _prepared_selected:
+			continue
+		_spotlight.add_sprite(item.sprite_2d, source.stock_region_for(item.data))
+
+
+func _food_key(item: ItemData) -> String:
+	return item.item_id if item.item_id != "" else item.resource_path.get_file().get_basename()
+
+
+## Resalta las tablas con crudos pendientes. Están pintadas en ArteEstacion, así
+## que su silueta se define con puntos; el clic vale en todo el DropArea.
+func _focus_cutting_boards() -> void:
+	var art := _tutorial_cut.get_parent().get_node("ArteEstacion") as Sprite2D
+	for index in _tutorial_cut.cutting_markers.size():
+		for icon in _tutorial_cut.cutting_markers[index].get_children():
+			if icon is Sprite2D and icon.texture != null:
+				var board := Transform2D(0.0, Vector2(CUTTING_BOARD_SPACING * index, 0.0)) * CUTTING_BOARD_POINTS
+				_spotlight.add_polygon(art, board, _tutorial_cut.drop_shape)
+				_spotlight.add_sprite(icon, _tutorial_cut.drop_shape)
+
+
+func _focus_bell(station: Node) -> void:
+	var bell := station.get_node("ZonaDespacho/DispatchZone")
+	_spotlight.add_sprite(bell.get_node("Campana"), bell.get_node("Area2D/CollisionShape2D"))
 
 
 ## La máscara no intercepta clics; las estaciones validan el orden de acciones.
 func _refresh_spotlight() -> void:
 	if not is_instance_valid(_spotlight):
 		return
-	var rects: Array[Rect2] = []
+	_spotlight.clear_targets()
 	var direction := 0
 	match _tutorial_dialogue_step:
 		TutorialDialogueStep.DISCARD_STARTER:
 			var front := GameManager.get_station(GameManager.Side.FRONT)
 			if is_instance_valid(front):
-				var trash := front.get_node("TrashBin") as TrashBin
-				rects.append(_shape_focus(trash.get_node("Area2D/CollisionShape2D") as CollisionShape2D))
+				# Solo uno de los dos cuadros del tacho está visible.
+				_spotlight.add_sprite(front.get_node("TrashBin/CloseTrash"))
+				_spotlight.add_sprite(front.get_node("TrashBin/OpenTrash"))
 				for child in front.get_node("DraggableZone").get_children():
 					if child is BaseItem and not child.is_queued_for_deletion():
-						rects.append(_sprite_focus(child.sprite_2d))
+						_spotlight.add_sprite(child.sprite_2d)
 		TutorialDialogueStep.WAIT_FOR_LEFT, TutorialDialogueStep.WAIT_FOR_FRONT, TutorialDialogueStep.WAIT_FOR_JUICE_STATION, \
 		TutorialDialogueStep.WAIT_FOR_FISH_STATION, TutorialDialogueStep.RETURN_TO_CUT:
 			direction = -1 if _tutorial_dialogue_step == TutorialDialogueStep.WAIT_FOR_LEFT else 1
 			var arrow := mouse_interaction.get_node("left/Flecha" if direction < 0 else "right/Flecha") as Control
-			var focus_size := Vector2.ONE * (float(arrow.get("tamano")) + 16.0)
-			rects.append(_focus_rect(arrow, Rect2((arrow.size - focus_size) * 0.5, focus_size)))
+			# Mismo radio que el disco de nav_arrow.gd.
+			_spotlight.add_circle(arrow, arrow.size * 0.5, float(arrow.get("tamano")) * 0.5 + 8.0)
 		TutorialDialogueStep.WAIT_FOR_FISH_REFILL:
 			if is_instance_valid(_tutorial_back):
-				rects.append(_shape_focus(_tutorial_back.get_node("RefillerPana/CollisionShape2D") as CollisionShape2D))
+				# Mientras Milo sale a reponer no hay nada que pulsar ni resaltar.
+				_spotlight.add_sprite(_tutorial_back.get_node("RefillerPana/Waiting"), _tutorial_back.get_node("RefillerPana/CollisionShape2D"))
+				_spotlight.add_sprite(_tutorial_back.get_node("RefillerPana/Called"))
 		TutorialDialogueStep.SELECT_RAW:
-			_focus_remaining_sources(_tutorial_cut.materia_prima_fuente, _tutorial_cut.guided_selected_ids, rects)
+			_focus_remaining_boxes()
 		TutorialDialogueStep.CUT:
-			rects.append(_shape_focus(_tutorial_cut.drop_shape))
+			_focus_cutting_boards()
 		TutorialDialogueStep.PLATE_INGREDIENTS:
-			var source := _tutorial_prep.get_node("Ingredientes") as FoodSpawner
-			_focus_remaining_sources(source, _prepared_selected, rects)
+			_focus_remaining_stacks()
 		TutorialDialogueStep.PLATE_SOUP:
 			var pot := _tutorial_prep.get_node("Olla") as SoupPot
-			rects.append(_shape_focus(pot.liquid_hitbox))
+			_spotlight.add_sprite(pot.get_node("Sprite2D"), pot.liquid_hitbox)
 		TutorialDialogueStep.DISPATCH:
-			rects.append(_shape_focus(_tutorial_prep.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
+			_focus_bell(_tutorial_prep)
 		TutorialDialogueStep.SERVE_JUICES:
 			var spawner := _tutorial_back.get_node("VasoSpawner") as SpawnerIngredients
 			var cup := spawner.current_item
 			if is_instance_valid(cup) and cup.is_inside_tree():
-				rects.append(_sprite_focus(cup.sprite_2d))
+				_spotlight.add_sprite(cup.sprite_2d)
 			var jar := _tutorial_back.exprimidor
-			rects.append(_sprite_focus(jar.jar_full if jar.jar_full.visible else jar.jar_step1))
+			_spotlight.add_sprite(jar.jar_full if jar.jar_full.visible else jar.jar_step1)
 		TutorialDialogueStep.DISPATCH_JUICES:
-			rects.append(_shape_focus(_tutorial_back.get_node("ZonaDespacho/DispatchZone/Area2D/CollisionShape2D") as CollisionShape2D))
+			_focus_bell(_tutorial_back)
 		TutorialDialogueStep.WAIT_FOR_DELIVERY:
-			if is_instance_valid(_tutorial_milo):
-				rects.append(_sprite_focus(_tutorial_milo.get_node("Visual") as Sprite2D))
 			var front: Station = GameManager.get_station(GameManager.Side.FRONT)
+			if is_instance_valid(_tutorial_milo):
+				var counter := front.get_node("CarretaAsset") as Sprite2D
+				_spotlight.add_sprite(_tutorial_milo.get_node("Visual"), null, (counter.get_global_transform_with_canvas() * COUNTER_EDGE).y)
 			for child in front.get_node("DraggableZone").get_children():
 				if child is BaseItem and child.data.item_id == "encebollado":
-					rects.append(_sprite_focus(child.sprite_2d))
-	_spotlight.targets = rects
+					_spotlight.add_sprite(child.sprite_2d)
 	_spotlight.direction = direction
-	_spotlight.visible = not rects.is_empty() and not is_instance_valid(_intro_dialogue)
-	_spotlight.queue_redraw()
+	_spotlight.visible = _spotlight.has_targets() and not is_instance_valid(_intro_dialogue)
+	if _spotlight.visible:
+		_spotlight.commit()
 
 
 ## Solo la entrega aceptada por el cliente de apertura completa este diálogo.
@@ -776,10 +852,12 @@ func _finish_level_five(retry: bool) -> void:
 ## La historia final continúa únicamente después de superar la fase provisional del jefe.
 func _play_level_five_final_story(retry: bool = false) -> int:
 	AudioManager.stop_boss_music()
-	if not retry:
+	var show_story := not retry and not _debug_direct_boss
+	_debug_direct_boss = false
+	if show_story:
 		await _play_level_five_part("B")
 		AudioManager.pause_boss_music()
-	var outcome := await _play_boss_placeholder(not retry)
+	var outcome := await _play_boss_placeholder(show_story)
 	AudioManager.stop_boss_music()
 	GameManager.complete_boss_phase(outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY)
 	if outcome != BOSS_PHASE_SCRIPT.Outcome.VICTORY:

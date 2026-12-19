@@ -46,6 +46,8 @@ signal food_spawned(food: ItemData, item: BaseItem)
 @export_range(1, 9, 1) var slots_per_item: int = 1
 ## Mantiene nueve posiciones fijas en las pilas aunque el cupo sea menor.
 @export var fixed_stack_grid: bool = false
+## Píxeles que cada fila se corre a la derecha respecto a la de abajo.
+@export var stack_row_shift: float = 0.0
 ## Cupos particulares de la pila, por item_id. Los demás usan slots_per_item.
 @export var stack_capacity_overrides: Dictionary[String, int] = {}
 ## Si está activo, los slots de cada alimento se alinean en horizontal (una
@@ -137,7 +139,9 @@ func _stack_at(point: Vector2) -> int:
 		if region == null or region.disabled:
 			continue
 		var size := (region.shape as RectangleShape2D).size
-		if Rect2(-size * 0.5, size).has_point(region.make_canvas_position_local(point)):
+		# Incluye a la derecha el espacio que ocupan las filas corridas.
+		var shifted := Vector2(stack_row_shift * (_region_grid().y - 1), 0.0)
+		if Rect2(-size * 0.5, size + shifted).has_point(region.make_canvas_position_local(point)):
 			return group
 	return -1
 
@@ -245,10 +249,12 @@ func _cell_offset(flat_index: int, region: CollisionShape2D) -> Vector2:
 	var index := flat_index % _per_item()
 	var cell := Vector2(index % grid.x, floori(float(index) / grid.x))
 	# Las pilas de preparados se construyen desde la base del plato hacia arriba.
+	var row_shift := 0.0
 	if fixed_stack_grid:
+		row_shift = cell.y * stack_row_shift
 		cell.y = grid.y - 1 - cell.y
 	var dimensions := (region.shape as RectangleShape2D).size / Vector2(grid)
-	return dimensions * (cell - Vector2(grid - Vector2i.ONE) * 0.5)
+	return dimensions * (cell - Vector2(grid - Vector2i.ONE) * 0.5) + Vector2(row_shift, 0.0)
 
 
 ## Cuántos slots ocupados tiene un alimento actualmente.

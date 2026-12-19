@@ -30,6 +30,8 @@ var level_config: LevelConfig
 var _customers: Array[CustomerBase] = []
 var _customer_pool: Array[CustomerData] = []
 var _minigame: MinigameDemo
+## Milo da el aviso del gusanito una vez por pelea, no en cada intento.
+var _intro_shown := false
 var _finishing := false
 var _resume_level_music := false
 var _boss_lives := BOSS_MAX_LIVES
@@ -217,11 +219,13 @@ func _open_boss_minigame() -> void:
 	_plate_zone.process_mode = Node.PROCESS_MODE_DISABLED
 	# Deja visible la reacción del mono antes de cubrir la estación con el combate.
 	await get_tree().create_timer(0.4, false).timeout
-	if _finishing or not is_inside_tree():
+	if _finishing or not is_inside_tree() or is_instance_valid(_minigame):
 		return
 	_minigame = BOSS_MINIGAME_SCENE.instantiate() as MinigameDemo
 	_minigame.level_config = level_config
 	_minigame.set("boss_lives", _boss_lives)
+	_minigame.set("show_intro", not _intro_shown)
+	_intro_shown = true
 	_minigame.finished.connect(_on_minigame_finished)
 	add_child(_minigame)
 	if level_config.boss_music != null:

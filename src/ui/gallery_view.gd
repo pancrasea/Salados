@@ -46,26 +46,46 @@ func _render_page() -> void:
 	for offset in PAGE_SIZE:
 		var index := _page * PAGE_SIZE + offset
 		var photo: GalleryPhoto = GALLERY_RESOURCE.photos[index] if index < GALLERY_RESOURCE.photos.size() else null
-		_add_slot(photo)
+		_add_slot(photo, _is_unlocked(index))
 	var page_count := maxi((GALLERY_RESOURCE.photos.size() + PAGE_SIZE - 1) / PAGE_SIZE, 1)
 	_page_label.text = tr("GALLERY_PAGE").format({"current": _page + 1, "total": page_count})
 	_previous_button.disabled = _page == 0
 	_next_button.disabled = _page + 1 >= page_count
 
 
-func _add_slot(photo: GalleryPhoto) -> void:
+## Cada nivel superado libera su parte del catálogo: con cinco niveles, un 20 %.
+## Las fotos se reparten en el orden del catálogo (1.ª y 6.ª al nivel 1, etc.).
+func _is_unlocked(index: int) -> bool:
+	var levels := GameManager.get_levels()
+	if levels.is_empty():
+		return true
+	var level := levels[index % levels.size()]
+	return level != null and bool(GameManager.completed_levels.get(level.level_id, false))
+
+
+func _add_slot(photo: GalleryPhoto, unlocked: bool) -> void:
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size = Vector2(220.0, 150.0)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.05, 0.07, 0.08, 0.82)
-	style.border_color = Color.WHITE if _is_png(photo) else Color(0.85, 0.76, 0.56, 0.75 if photo != null else 0.25)
+	style.border_color = Color.WHITE if unlocked and _is_png(photo) else Color(0.85, 0.76, 0.56, 0.75 if photo != null else 0.25)
 	style.set_border_width_all(3)
 	style.set_content_margin_all(3.0)
 	frame.add_theme_stylebox_override("panel", style)
 	_grid.add_child(frame)
 	if photo == null or photo.image == null:
+		return
+	if not unlocked:
+		# Sin imagen, título ni clic: la foto no se revela hasta superar el nivel.
+		var locked := Label.new()
+		locked.text = tr("LEVEL_LOCKED")
+		locked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		locked.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		locked.add_theme_font_size_override("font_size", 30)
+		locked.add_theme_color_override("font_color", Color(0.85, 0.76, 0.56))
+		frame.add_child(locked)
 		return
 	var button := TextureButton.new()
 	button.texture_normal = photo.image

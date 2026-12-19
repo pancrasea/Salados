@@ -5,14 +5,22 @@ signal dismissed()
 
 const CHARACTERS_PER_SECOND: float = 42.0
 enum Speaker { LUCHO, MILO }
+## Color de la pestaña para personajes secundarios sin cuadro propio.
+enum TabColor { YELLOW, ORANGE, RED }
+const MIN_TAB_FONT_SIZE := 18
 
 ## Cada textura contiene el marco y el personaje del hablante.
 @export var lucho_panel: Texture2D
 @export var milo_panel: Texture2D
+## Cuadros sin personaje; el nombre se escribe en su pestaña de color.
+@export var yellow_panel: Texture2D
+@export var orange_panel: Texture2D
+@export var red_panel: Texture2D
 
 @onready var _panel: TextureRect = $Screen/Panel
 @onready var _plain_background: ColorRect = $Screen/Panel/PlainBackground
 @onready var _speaker: Label = $Screen/Panel/Text/Speaker
+@onready var _tab_name: Label = $Screen/Panel/TabName
 @onready var _body: Label = $Screen/Panel/Text/Body
 
 var _dismissed: bool = false
@@ -29,7 +37,31 @@ func show_line(speaker: Speaker, body: String) -> void:
 	_reveal_text(body)
 
 
-## Presentación sin retrato para narración y personajes sin cuadro propio.
+## Cuadro con pestaña de color para distinguir a los personajes secundarios.
+func show_colored_line(color: TabColor, speaker_name: String, body: String) -> void:
+	match color:
+		TabColor.YELLOW: _panel.texture = yellow_panel
+		TabColor.ORANGE: _panel.texture = orange_panel
+		TabColor.RED: _panel.texture = red_panel
+	_speaker.hide()
+	var content := _speaker.get_parent() as Control
+	content.anchor_left = 0.075
+	content.anchor_top = 0.42
+	content.anchor_right = 0.93
+	content.anchor_bottom = 0.95
+	_tab_name.text = speaker_name
+	_tab_name.show()
+	# Reduce la letra solo cuando el nombre traducido no cabe en la pestaña.
+	var font := _tab_name.get_theme_font("font")
+	var font_size := _tab_name.get_theme_font_size("font_size")
+	while font_size > MIN_TAB_FONT_SIZE \
+	and font.get_string_size(speaker_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > _tab_name.size.x:
+		font_size -= 1
+	_tab_name.add_theme_font_size_override("font_size", font_size)
+	_reveal_text(body)
+
+
+## Presentación sin retrato para la narración y los planos sin texto.
 func show_plain_line(speaker_name: String, body: String) -> void:
 	_panel.texture = null
 	_plain_background.visible = not body.is_empty()

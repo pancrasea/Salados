@@ -12,10 +12,16 @@ extends MinigameDemo
 @export_range(0.5, 5.0, 0.1) var aim_sweep_seconds := 1.8
 ## Velocidad del encebollado en coordenadas del fondo por segundo.
 @export_range(100.0, 3000.0, 50.0) var projectile_speed := 1000.0
+const DIALOGUE_SCENE := preload("res://src/ui/DialogueBox.tscn")
+const INTRO_KEY := "L5_BOSS_MINIGAME_MILO"
 const PREDICTION_STEP := 1.0 / 120.0
 
 ## Estado suministrado por la fase del jefe antes de abrir cada intento.
 var boss_lives := 4
+## La fase del jefe lo activa solo en la primera apertura de cada pelea.
+var show_intro := false
+## Mientras Milo habla, el gusanito y el tiempo esperan y no se puede disparar.
+var _intro_active := false
 var _shot_active := false
 var _shot_started := 0.0
 var _shot_checked_until := 0.0
@@ -52,6 +58,22 @@ func _ready() -> void:
 	_update_time_label()
 	_update_train(0.0)
 	_update_aim_target()
+	if show_intro:
+		_show_intro()
+
+
+## Al abrirse por primera vez en la pelea, Milo explica el objetivo antes de que arranque el recorrido.
+func _show_intro() -> void:
+	_intro_active = true
+	_timer.paused = true
+	var dialogue := DIALOGUE_SCENE.instantiate() as DialogueBox
+	add_child(dialogue)
+	dialogue.show_line(DialogueBox.Speaker.MILO, tr(INTRO_KEY))
+	await dialogue.dismissed
+	dialogue.hide()
+	dialogue.queue_free()
+	_timer.paused = false
+	_intro_active = false
 
 
 func _process(delta: float) -> void:
@@ -72,7 +94,7 @@ func _update_aim_target() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _completed or _shot_active:
+	if _completed or _intro_active or _shot_active:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_shot_active = true

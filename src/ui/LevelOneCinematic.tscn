@@ -4,6 +4,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/car_horn.wav" id="2_horn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/milosprite.PNG" id="3_milo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/lucho_full_body.png" id="4_lucho"]
+[ext_resource type="Texture2D" uid="uid://diy4s80sh4puw" path="res://assets/sprites/diablo_fb.png" id="9_pelado"]
+[ext_resource type="Texture2D" uid="uid://ckwr1axfu2r0b" path="res://assets/sprites/LUCHO_SPRITES/LUCHO asustado.png" id="5_asustado"]
+[ext_resource type="Texture2D" uid="uid://cbcbao6slkgsh" path="res://assets/sprites/LUCHO_SPRITES/LUCHO aterrado.png" id="6_aterrado"]
+[ext_resource type="Texture2D" uid="uid://bwtm1qfyflkwc" path="res://assets/sprites/LUCHO_SPRITES/LUCHO decidido.png" id="7_decidido"]
+[ext_resource type="Texture2D" uid="uid://dfimv6i7tmu5u" path="res://assets/sprites/LUCHO_SPRITES/LUCHO emocionado.png" id="8_emocionado"]
 
 [sub_resource type="AtlasTexture" id="LuchoPortrait"]
 atlas = ExtResource("4_lucho")
@@ -15,10 +20,39 @@ atlas = ExtResource("3_milo")
 region = Rect2(23, 37, 578, 987)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="LuchoAsustado"]
+atlas = ExtResource("5_asustado")
+region = Rect2(148, 0, 690, 1056)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="LuchoAterrado"]
+atlas = ExtResource("6_aterrado")
+region = Rect2(148, 10, 690, 1056)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="LuchoDecidido"]
+atlas = ExtResource("7_decidido")
+region = Rect2(148, 2, 690, 1056)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="LuchoEmocionado"]
+atlas = ExtResource("8_emocionado")
+region = Rect2(148, 2, 690, 1056)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="PeladoPortrait"]
+atlas = ExtResource("9_pelado")
+region = Rect2(50, 8, 229, 707)
+filter_clip = true
+
 [node name="LevelOneCinematic" type="CanvasLayer"]
 process_mode = 3
 layer = 102
 script = ExtResource("1")
+lucho_asustado = SubResource("LuchoAsustado")
+lucho_aterrado = SubResource("LuchoAterrado")
+lucho_decidido = SubResource("LuchoDecidido")
+lucho_emocionado = SubResource("LuchoEmocionado")
 
 [node name="CarHorn" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_horn")
@@ -84,6 +118,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 texture = SubResource("MiloPortrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pelado" type="TextureRect" parent="Screen/Characters/MiloSlot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("PeladoPortrait")
 expand_mode = 1
 stretch_mode = 5
 

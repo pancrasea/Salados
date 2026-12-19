@@ -132,6 +132,8 @@ CREDITS_ASSET_DESIGN,Diseño de recursos del juego,Game Asset Design,Design de r
 CREDITS_UI_DESIGN,Diseño de interfaz,UI Design,Design de interface
 CREDITS_ANIMATION,Animación,Animation,Animação
 CREDITS_SOUND_DESIGN,Diseño de sonido,Sound Design,Design de som
+CREDITS_BETA_TESTER,Beta Tester,Beta Tester,Beta Tester
+CREDITS_SPECIAL_THANKS,Agradecimientos especiales,Special Thanks,Agradecimentos especiais
 CREDITS_THANKS,¡Gracias por jugar nuestro jueguito!,Thanks for playing our little game!,Obrigado por jogar nosso joguinho!
 CREDITS_SPEED_HINT,Mantén pulsado o presiona espacio para acelerar,Hold click or space to speed up,Mantenha o clique ou espaço pressionado para acelerar
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
@@ -367,6 +369,7 @@ L1_DEVIL,Diablo,Devil,Diabo
 "L5_B_39","¡ESA ESSSS!","THAT'S IIIIT!","É ISSOOO!"
 "L5_B_40","¡AQUÍ TODOS TRAGAN! ¡MI MAMÁ ME ENSEÑÓ A COMER TODITO!","EVERYONE'S EATING HERE! MY MOM TAUGHT ME TO CLEAN MY PLATE!","AQUI TODO MUNDO COME! MINHA MÃE ME ENSINOU A COMER TUDINHO!"
 "L5_BOSS_TUTORIAL_MILO","¡Lucho, tú cocinas! Esperaré tus pedidos y les pondré bastante ají al encebollado. ¡Cuando lleguen esos gusanos cizañosos se los encajo en la boca!","Lucho, you cook! I'll wait for your orders and add plenty of chili to the encebollado. When those troublemaking worms arrive, I'll shove it into their mouths!","Lucho, você cozinha! Vou esperar seus pedidos e colocar bastante pimenta no encebollado. Quando aqueles vermes encrenqueiros chegarem, enfio na boca deles!"
+"L5_BOSS_MINIGAME_MILO","¡Rápido! ¡Antes de que nos atropelle, tirémosle un encebollado directo a la boca!","Quick! Before it runs us over, let's throw an encebollado right into its mouth!","Rápido! Antes que ele nos atropele, vamos jogar um encebollado direto na boca dele!"
 "L5_BOSS_TUTORIAL_LUCHO","¡Ok, yo te sigo! ¡JA, JA, JA! ¡AHÍ VIENE!","Okay, I'm with you! HA, HA, HA! HERE IT COMES!","Tá, eu te sigo! HA, HA, HA! LÁ VEM ELE!"
 "L5_C_02","¡NOOOO, LEWIS!","NOOOO, LEWIS!","NÃOOO, LEWIS!"
 "L5_C_03","¡JEFECITO, TIENE QUE REVIVIRLA! ¡ES LA MASCOTA DEL SEÑOR LEVYAN!","BOSS, YOU HAVE TO REVIVE IT! IT'S LORD LEVYAN'S PET!","CHEFINHO, VOCÊ PRECISA REVIVÊ-LA! É O BICHINHO DO SENHOR LEVYAN!"

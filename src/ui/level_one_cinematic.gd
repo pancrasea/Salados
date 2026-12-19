@@ -35,7 +35,12 @@ const SHOTS := [
 ]
 const FADE_SECONDS := 0.25
 const SPEAKER_SCALE := 1.15
+## Tamaño de reposo de Milo; el resalte al hablar se multiplica sobre él.
+const MILO_BASE_SCALE := 0.9
 const SPEAKER_FOCUS_SECONDS := 0.2
+## Relevo del lado derecho: sale un personaje y luego entra el otro.
+const SWAP_OUT_SECONDS := 0.15
+const SWAP_IN_SECONDS := 0.2
 const INACTIVE_SPEAKER_TINT := Color(0.8, 0.8, 0.8, 1.0)
 ## El epílogo usa sus propias claves del CSV y empieza después de una victoria.
 const EPILOGUE_SHOTS := [
@@ -75,6 +80,47 @@ const LEVEL_FIVE_EPILOGUE_SHOTS := [
 	["09.jpg", 17, "N"],
 ]
 
+## Expresión de Lucho por clave del CSV, también cuando reacciona a otro hablante.
+## Las líneas ausentes usan el retrato neutral de la escena.
+const LUCHO_EXPRESSIONS := {
+	"L1_STORY_13": "asustado",
+	"L1_STORY_14": "asustado",
+	"L1_STORY_15": "asustado",
+	"L1_STORY_17": "emocionado",
+	"L1_STORY_29": "decidido",
+	"L1_STORY_36": "asustado",
+	"L1_STORY_41": "asustado",
+	"L1_STORY_42": "asustado",
+	"L1_STORY_43": "asustado",
+	"L1_STORY_44": "asustado",
+	"L1_STORY_49": "asustado",
+	"L1_STORY_50": "asustado",
+	"L1_STORY_59": "asustado",
+	"L1_STORY_65": "decidido",
+	"L1_STORY_66": "decidido",
+	"L1_EPILOGUE_01": "emocionado",
+	"L1_EPILOGUE_02": "emocionado",
+	"L1_EPILOGUE_10": "emocionado",
+	"L1_EPILOGUE_12": "decidido",
+	"L1_EPILOGUE_13": "decidido",
+	"L5_A_04": "emocionado",
+	"L5_B_17": "asustado",
+	"L5_B_18": "aterrado",
+	"L5_B_19": "asustado",
+	"L5_B_33": "asustado",
+	"L5_B_34": "asustado",
+	"L5_B_37": "asustado",
+	"L5_B_38": "asustado",
+	"L5_B_39": "emocionado",
+	"L5_B_40": "decidido",
+}
+
+## Retratos con el mismo recorte para que Lucho no cambie de tamaño ni de apoyo.
+@export var lucho_asustado: Texture2D
+@export var lucho_aterrado: Texture2D
+@export var lucho_decidido: Texture2D
+@export var lucho_emocionado: Texture2D
+
 ## Configurar antes de añadir la escena al árbol para reproducir el epílogo.
 var epilogue := false
 ## Permite reutilizar las transiciones y los diálogos en otro nivel.
@@ -86,7 +132,11 @@ var skipped := false
 
 @onready var _page: TextureRect = $Screen/Slide
 @onready var _lucho: TextureRect = $Screen/Characters/LuchoSlot/Lucho
+@onready var _lucho_neutral: Texture2D = _lucho.texture
 @onready var _milo: TextureRect = $Screen/Characters/MiloSlot/Milo
+## Comparte el espacio de Milo; solo uno de los dos lo ocupa a la vez.
+@onready var _pelado: TextureRect = $Screen/Characters/MiloSlot/Pelado
+@onready var _right_character: TextureRect = _milo
 @onready var _fade: ColorRect = $Screen/Fade
 @onready var _skip: Button = $SkipLayer/Screen/Skip
 @onready var _toggle_dialogue: Button = $SkipLayer/Screen/ToggleDialogue
@@ -98,6 +148,7 @@ var _slide_index := 0
 var _line_index := 0
 var _transition: Tween
 var _speaker_focus: Tween
+var _character_swap: Tween
 var _closing := false
 var _shots: Array
 var _dialogue_visible := true
@@ -135,6 +186,10 @@ func _show_slide() -> void:
 	_page.modulate = Color(0.52, 0.52, 0.57) if shot.size() > 3 and shot[3] else Color.WHITE
 	_lucho.hide()
 	_milo.hide()
+	_pelado.hide()
+	_right_character = _right_character_for_line()
+	# Lucho debe entrar con la expresión de la línea que se mostrará.
+	_update_lucho_expression()
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
 	# Los retratos acompañan los fondos de la tienda, la calle y el colegio.
@@ -144,16 +199,29 @@ func _show_slide() -> void:
 	_transition.tween_callback(_show_dialogue)
 
 
+func _base_scale(portrait: TextureRect) -> Vector2:
+	return Vector2.ONE * (MILO_BASE_SCALE if portrait == _milo else 1.0)
+
+
+## Escala desde los pies para que el personaje siga apoyado en el mismo sitio.
+func _rest_portrait(portrait: TextureRect) -> void:
+	portrait.pivot_offset = Vector2(portrait.size.x * 0.5, portrait.size.y)
+	portrait.scale = _base_scale(portrait)
+
+
 ## Desplaza los retratos desde sus respectivos lados sin alterar sus tamaños de editor.
 func _animate_characters(animation: Tween, entering: bool) -> void:
 	if _speaker_focus != null and _speaker_focus.is_valid():
 		_speaker_focus.kill()
-	for portrait: TextureRect in [_lucho, _milo]:
+	if _character_swap != null and _character_swap.is_valid():
+		_character_swap.kill()
+	var portraits := [_lucho, _right_character] if entering else [_lucho, _milo, _pelado]
+	for portrait: TextureRect in portraits:
 		if portrait.texture == null:
 			continue
 		var outside_x := get_viewport().get_visible_rect().size.x * (-1.0 if portrait == _lucho else 1.0)
 		if entering:
-			portrait.scale = Vector2.ONE
+			_rest_portrait(portrait)
 			portrait.modulate = Color.WHITE
 			portrait.position.x = outside_x
 			portrait.show()
@@ -161,23 +229,75 @@ func _animate_characters(animation: Tween, entering: bool) -> void:
 			continue
 		animation.parallel().tween_property(portrait, "position:x", 0.0 if entering else outside_x, FADE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT if entering else Tween.EASE_IN)
 		if not entering:
-			animation.parallel().tween_property(portrait, "scale", Vector2.ONE, FADE_SECONDS)
+			animation.parallel().tween_property(portrait, "scale", _base_scale(portrait), FADE_SECONDS)
+
+
+## Milo o el Pelado, según quién habló último en el plano; Milo si ninguno lo hizo.
+## Depende solo de la línea actual para que también funcione al retroceder.
+func _right_character_for_line() -> TextureRect:
+	var speakers: String = _shots[_slide_index][2]
+	for index in range(_line_index, -1, -1):
+		match speakers[index]:
+			"P": return _pelado
+			"M": return _milo
+	return _milo
+
+
+## Releva al personaje de la derecha cuando el otro toma la palabra.
+func _swap_right_character() -> void:
+	var next := _right_character_for_line()
+	if next == _right_character or not _right_character.visible:
+		return
+	if _character_swap != null and _character_swap.is_valid():
+		_character_swap.kill()
+	var previous := _right_character
+	_right_character = next
+	var outside_x := get_viewport().get_visible_rect().size.x * 0.5
+	# Si un clic rápido interrumpió el relevo anterior, continúa desde donde quedó.
+	if not next.visible:
+		next.position.x = outside_x
+		_rest_portrait(next)
+		next.modulate = INACTIVE_SPEAKER_TINT
+		next.show()
+	_character_swap = create_tween().set_trans(Tween.TRANS_CUBIC)
+	_character_swap.tween_property(previous, "position:x", outside_x, SWAP_OUT_SECONDS).set_ease(Tween.EASE_IN)
+	_character_swap.tween_callback(previous.hide)
+	_character_swap.tween_property(next, "position:x", 0.0, SWAP_IN_SECONDS).set_ease(Tween.EASE_OUT)
 
 
 ## Resalta al hablante sin desplazar sus pies ni acumular escala al repetir líneas.
 func _focus_speaker(speaker: String) -> void:
-	if not _lucho.visible and not _milo.visible:
+	if not _lucho.visible and not _right_character.visible:
 		return
 	if _speaker_focus != null and _speaker_focus.is_valid():
 		_speaker_focus.kill()
 	_speaker_focus = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	for portrait: TextureRect in [_lucho, _milo]:
+	for portrait: TextureRect in [_lucho, _milo, _pelado]:
 		if not portrait.visible:
 			continue
 		portrait.pivot_offset = Vector2(portrait.size.x * 0.5, portrait.size.y)
-		var speaking := (portrait == _lucho and speaker == "L") or (portrait == _milo and speaker == "M")
-		_speaker_focus.tween_property(portrait, "scale", Vector2.ONE * (SPEAKER_SCALE if speaking else 1.0), SPEAKER_FOCUS_SECONDS)
+		var speaking := (portrait == _lucho and speaker == "L") or (portrait == _milo and speaker == "M") \
+			or (portrait == _pelado and speaker == "P")
+		_speaker_focus.tween_property(portrait, "scale", _base_scale(portrait) * (SPEAKER_SCALE if speaking else 1.0), SPEAKER_FOCUS_SECONDS)
 		_speaker_focus.tween_property(portrait, "modulate", Color.WHITE if speaking else INACTIVE_SPEAKER_TINT, SPEAKER_FOCUS_SECONDS)
+
+
+## Clave del CSV de la línea actual; incluye los planos sin texto.
+func _line_key() -> String:
+	var key_format := "L1_EPILOGUE_%02d" if epilogue else "L1_STORY_%02d"
+	if level_id == "level_5":
+		key_format = "L5_" + level_five_part + "_%02d"
+	return key_format % (int(_shots[_slide_index][1]) + _line_index)
+
+
+## Depende solo de la línea actual, así que también es correcta al retroceder.
+func _update_lucho_expression() -> void:
+	match LUCHO_EXPRESSIONS.get(_line_key(), ""):
+		"asustado": _lucho.texture = lucho_asustado
+		"aterrado": _lucho.texture = lucho_aterrado
+		"decidido": _lucho.texture = lucho_decidido
+		"emocionado": _lucho.texture = lucho_emocionado
+		_: _lucho.texture = _lucho_neutral
 
 
 func _show_dialogue() -> void:
@@ -187,27 +307,26 @@ func _show_dialogue() -> void:
 	var shot: Array = _shots[_slide_index]
 	var speakers: String = shot[2]
 	var speaker := speakers[_line_index]
+	_update_lucho_expression()
+	_swap_right_character()
 	_focus_speaker(speaker)
 	var line_number := int(shot[1]) + _line_index
-	var key_format := "L1_EPILOGUE_%02d" if epilogue else "L1_STORY_%02d"
-	if level_id == "level_5":
-		key_format = "L5_" + level_five_part + "_%02d"
-	var line := "" if speaker == "-" else tr(key_format % line_number)
+	var line := "" if speaker == "-" else tr(_line_key())
 	if level_id == "level_1" and epilogue and line_number == 8:
 		_car_horn.volume_db = linear_to_db(AudioManager.sfx_volume_scale)
 		_car_horn.play()
 	match speaker:
 		"M": _dialogue.show_line(DialogueBox.Speaker.MILO, line)
 		"L": _dialogue.show_line(DialogueBox.Speaker.LUCHO, line)
-		"P": _dialogue.show_plain_line(tr("L1_GUY"), line)
-		"D": _dialogue.show_plain_line(tr("L1_DEVIL"), line)
-		"T": _dialogue.show_plain_line(tr("L1_THOUGHT"), line)
-		"G": _dialogue.show_plain_line(tr("L5_SPEAKER_GIRL"), line)
-		"C": _dialogue.show_plain_line(tr("L5_SPEAKER_GIRLS"), line)
-		"K": _dialogue.show_plain_line("Chokki", line)
-		"O": _dialogue.show_plain_line(tr("L5_SPEAKER_OPERATOR"), line)
-		"S": _dialogue.show_plain_line(tr("L5_SPEAKER_AGENT"), line)
-		"R": _dialogue.show_plain_line(tr("L5_SPEAKER_BOTH"), line)
+		"P": _dialogue.show_colored_line(DialogueBox.TabColor.RED, tr("L1_GUY"), line)
+		"D": _dialogue.show_colored_line(DialogueBox.TabColor.RED, tr("L1_DEVIL"), line)
+		"T": _dialogue.show_colored_line(DialogueBox.TabColor.YELLOW, tr("L1_THOUGHT"), line)
+		"G": _dialogue.show_colored_line(DialogueBox.TabColor.YELLOW, tr("L5_SPEAKER_GIRL"), line)
+		"C": _dialogue.show_colored_line(DialogueBox.TabColor.YELLOW, tr("L5_SPEAKER_GIRLS"), line)
+		"K": _dialogue.show_colored_line(DialogueBox.TabColor.ORANGE, "Chokki", line)
+		"O": _dialogue.show_colored_line(DialogueBox.TabColor.ORANGE, tr("L5_SPEAKER_OPERATOR"), line)
+		"S": _dialogue.show_colored_line(DialogueBox.TabColor.RED, tr("L5_SPEAKER_AGENT"), line)
+		"R": _dialogue.show_colored_line(DialogueBox.TabColor.YELLOW, tr("L5_SPEAKER_BOTH"), line)
 		_: _dialogue.show_plain_line("", line)
 	_dialogue.dismissed.connect(_advance, CONNECT_ONE_SHOT)
 	_dialogue.set_panel_visible(_dialogue_visible)
