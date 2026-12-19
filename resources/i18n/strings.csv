@@ -138,7 +138,6 @@ CREDITS_THANKS,¡Gracias por jugar nuestro jueguito!,Thanks for playing our litt
 CREDITS_SPEED_HINT,Mantén pulsado o presiona espacio para acelerar,Hold click or space to speed up,Mantenha o clique ou espaço pressionado para acelerar
 MENU_BUTTONS_ATLAS,res://assets/sprites/ui/buttons/botones-21_es.png,res://assets/sprites/ui/buttons/botones-21_en.png,res://assets/sprites/ui/buttons/botones-21_br.png
 MENU_WIDGET_ATLAS,res://assets/sprites/ui/buttons/botones_hd_es.png,res://assets/sprites/ui/buttons/botones_hd_en.png,res://assets/sprites/ui/buttons/botones_hd_br.png
-MENU_CINEMATIC,res://assets/cinematic_es.ogv,res://assets/cinematic_en.ogv,res://assets/cinematic_br.ogv
 END_TITLE,DÍA TERMINADO,DAY OVER,DIA ENCERRADO
 END_RETURN,Volver al menú,Back to menu,Voltar ao menu
 END_SUPPORT_DEMO,"¡Apoya la demo, por favor!",Please support the demo!,"Apoie a demo, por favor!"
@@ -153,7 +152,6 @@ END_BALANCE,Saldo: ${balance},Balance: ${balance},Saldo: ${balance}
 END_DEBT,"¡No alcanzó para la renta! Deuda: ${debt}","Not enough for rent! Debt: ${debt}","Não deu para pagar o aluguel! Dívida: ${debt}"
 END_NET,"Neto hoy: ${net}","Net today: ${net}","Líquido hoje: ${net}"
 END_STATS,"Atendidos: {served}  |  Perdidos: {lost}  |  Errores: {mistakes}","Served: {served}  |  Lost: {lost}  |  Mistakes: {mistakes}","Atendidos: {served}  |  Perdidos: {lost}  |  Erros: {mistakes}"
-END_STARS,"Calificación: {stars}","Rating: {stars}","Classificação: {stars}"
 OBJECTIVE_TITLE,¡A COCINAR!,LET'S COOK!,VAMOS COZINHAR!
 OBJECTIVE_BODY,"Objetivo: prepara y sirve encebollados antes de que se acabe el tiempo.
 

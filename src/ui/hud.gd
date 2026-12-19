@@ -128,7 +128,7 @@ func _update_goal() -> void:
 		day_money_progress.max_value = maxi(level.money_goal, 1)
 		day_money_progress.value = clampi(earned, 0, maxi(level.money_goal, 1))
 		var amount_color := Color("#8e1005")
-		if _game_manager.call("meets_surplus_star_threshold", earned):
+		if _game_manager.call("meets_surplus_threshold", earned):
 			amount_color = Color("#18713b")
 		elif earned >= level.money_goal:
 			amount_color = Color("#986000")

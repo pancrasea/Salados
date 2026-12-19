@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-## Resume meta, HP, banco y estrellas de `last_settlement` con el juego pausado.
+## Resume meta, HP y banco de `last_settlement` con el juego pausado.
 const BUTTON_STYLE = preload("res://src/ui/menu_button_style.gd")
 const WIN_BACKGROUND = preload("res://assets/ganar_screen.png")
 const LOSE_BACKGROUND = preload("res://assets/loser_screen.png")
@@ -14,11 +14,6 @@ const RESULT_DELAY: float = 2.0
 @onready var goal_state_label: Label = $Fondo/Centro/Panel/VBox/Resumen/MetaEstado
 @onready var goal_progress_label: Label = $Fondo/Centro/Panel/VBox/Resumen/MetaProgreso
 @onready var bank_label: Label = $Fondo/Centro/Panel/VBox/Resumen/Banco
-@onready var star_labels: Array[Label] = [
-	$Fondo/Centro/Panel/VBox/Stars/Star1,
-	$Fondo/Centro/Panel/VBox/Stars/Star2,
-	$Fondo/Centro/Panel/VBox/Stars/Star3,
-]
 @onready var boton: Button = $Fondo/Centro/Panel/VBox/Actions/Boton
 @onready var next_level_button: Button = $Fondo/Centro/Panel/VBox/Actions/NextLevelButton
 @onready var restart_button: Button = $Fondo/Centro/Panel/VBox/Actions/RestartButton
@@ -34,7 +29,6 @@ func _ready() -> void:
 	var hp_limit := level.max_mistakes if level != null else 10
 	var hp := maxi(hp_limit - int(datos.get("sanity_damage", 0)), 0)
 	var excess := maxi(progress - goal, 0)
-	var stars := clampi(int(datos.get("stars", 0)), 0, 3)
 	var reached := progress >= goal
 
 	earned_label.text = tr("END_EARNINGS").format({"earnings": earned})
@@ -43,12 +37,6 @@ func _ready() -> void:
 	goal_state_label.add_theme_color_override("font_color", Color("#23784a") if reached else Color("#a91f2c"))
 	goal_progress_label.text = tr("END_GOAL_PROGRESS").format({"earned": progress, "goal": goal})
 	bank_label.text = tr("LEVEL_BANK").format({"amount": int(datos.get("bank", 0))})
-	for index in star_labels.size():
-		var earned_star := index < stars
-		star_labels[index].text = "★" if earned_star else "☆"
-		star_labels[index].add_theme_color_override("font_color", Color("#f0b638") if earned_star else Color("#999999"))
-		star_labels[index].add_theme_color_override("font_outline_color", Color("#6a3d13") if earned_star else Color("#666666"))
-		star_labels[index].add_theme_constant_override("outline_size", 4)
 	BUTTON_STYLE.apply(boton)
 	BUTTON_STYLE.apply(next_level_button)
 	BUTTON_STYLE.apply(restart_button)

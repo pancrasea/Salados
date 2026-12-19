@@ -170,17 +170,6 @@ tipo_aceptado = 2
 titulo_visible = "PROCESS_PREP_TITLE"
 ayuda_visible = "PROCESS_PREP_HELP"
 
-[node name="ProgresoPuntos" type="Label" parent="UILayer/Pantalla" unique_id=1345041462]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 643.0
-offset_top = 305.0
-offset_right = 1543.0
-offset_bottom = 349.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 25
-horizontal_alignment = 1
-
 [node name="Mensaje" type="Label" parent="UILayer/Pantalla" unique_id=451970077]
 unique_name_in_owner = true
 visible = false

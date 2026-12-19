@@ -35,7 +35,6 @@ var _click_tweens: Dictionary = {}
 @onready var drop_area: Area2D = $DropArea
 @onready var drop_shape: CollisionShape2D = $DropArea/CollisionShape2D
 @onready var mensaje: Label = %Mensaje
-@onready var puntos: Label = %ProgresoPuntos
 @onready var progreso: Label = %ProgresoTotal
 @onready var materia_prima_fuente: FoodSpawner = $MateriaPrima
 ## Centros visuales de los tres crudos; el DropArea recibe todos los cortes.
@@ -49,7 +48,6 @@ func _ready() -> void:
 	if not cutting_markers.is_empty():
 		zona_central.set_visual_slots(cutting_markers)
 	_refrescar_progreso()
-	_refrescar_puntos()
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager != null:
 		var inventory := game_manager.get("materia_prima") as Inventario
@@ -190,7 +188,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if mouse_over_cutting_area():
 		zona_central.procesar_click()
-		_refrescar_puntos()
 
 
 ## Misma hitbox para procesar ingredientes y para mostrar el cursor de cuchillo.
@@ -232,7 +229,6 @@ func recibir_item(item: ItemData) -> bool:
 	zona_central.empezar(dato)
 	AudioManager.play_sound(AudioManager.SFX.PICKUP)
 	_sincronizar_entrada_activa()
-	_refrescar_puntos()
 	mensaje.text = tr("RAW_ADDED").format({
 		"item": tr(dato.nombre_visible), "count": zona_central.cantidad_en_fila()
 	})
@@ -303,6 +299,3 @@ func _cuando_termina_ingrediente(id: StringName) -> void:
 
 func _refrescar_progreso() -> void:
 	progreso.text = tr("RAW_TOTAL").format({"count": total_procesados})
-
-func _refrescar_puntos() -> void:
-	puntos.text = zona_central.puntos_progreso()

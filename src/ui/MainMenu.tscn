@@ -6,9 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://ra1jmfnqj8ss" path="res://assets/sprites/ui/fondos/Portada.png" id="2_u6542"]
 [ext_resource type="Texture2D" uid="uid://dwu3kpbwaf335" path="res://assets/sprites/ui/logos/logo studio.png" id="4_u6542"]
 
-[sub_resource type="VideoStreamTheora" id="VideoStreamTheora_u6542"]
-file = "res://assets/sprites/ui/portada_video.ogv"
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_icyp6"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5uh16"]
@@ -31,7 +28,6 @@ grow_vertical = 2
 script = ExtResource("1_0ogta")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=838818847]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,18 +36,6 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_u6542")
 expand_mode = 2
-
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=827737473]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-stream = SubResource("VideoStreamTheora_u6542")
-volume_db = -80.0
-expand = true
 
 [node name="SkipBtn" type="Button" parent="." unique_id=1852611903]
 visible = false

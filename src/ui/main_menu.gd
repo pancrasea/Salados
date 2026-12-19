@@ -1,6 +1,5 @@
 extends Control
 @onready var main_container: Panel = $MainContainer
-@onready var video: VideoStreamPlayer = $VideoStreamPlayer
 @onready var skip_btn: Button = $SkipBtn
 @onready var language_select: OptionButton = $LanguageSelect
 @onready var difficulty_select: OptionButton = $DifficultySelect
@@ -50,9 +49,6 @@ func _ready() -> void:
 	BUTTON_STYLE.apply_text_colors(skip_btn)
 	BUTTON_STYLE.apply_text_colors(language_select)
 	BUTTON_STYLE.apply_text_colors(difficulty_select)
-	# La portada es visual: conserva la música del menú y repite el video.
-	video.finished.connect(_on_portada_video_finished)
-	video.play()
 	AudioManager.play_music(AudioManager.MUSIC.MAIN_THEME)
 
 
@@ -93,10 +89,6 @@ func _on_difficulty_selected(index: int) -> void:
 	settings.save(LANGUAGE_SETTINGS_PATH)
 
 
-## Reinicia el fondo al terminar sin afectar la música ni los botones.
-func _on_portada_video_finished() -> void:
-	video.play()
-
 func _on_play_button_pressed() -> void:
 	GameManager.go_to_level_select()
 	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
@@ -128,8 +120,6 @@ func _on_option_button_pressed() -> void:
 
 
 func _on_skip_btn_pressed() -> void:
-	video.stop()
-
 	GameManager.go_to_level_select()
 	AudioManager.play_sound(AudioManager.SFX.UI_CONFIRM)
 

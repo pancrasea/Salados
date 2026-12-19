@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwdqc2cqgae6w"
-path="res://.godot/imported/milo_spreet.png-891ac6832b5578961b02a034e3092033.ctex"
+uid="uid://ddktgod6y2ld4"
+path="res://.godot/imported/MILO confundido.png-6ba2f248b5064bd667a087bb2b637057.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/milo_spreet.png"
-dest_files=["res://.godot/imported/milo_spreet.png-891ac6832b5578961b02a034e3092033.ctex"]
+source_file="res://assets/sprites/MILO_SPRITES/MILO confundido.png"
+dest_files=["res://.godot/imported/MILO confundido.png-6ba2f248b5064bd667a087bb2b637057.ctex"]
 
 [params]
 

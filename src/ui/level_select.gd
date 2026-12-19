@@ -41,11 +41,6 @@ func _ready() -> void:
 func _open_level_details(level: LevelConfig) -> void:
 	_selected_level = level
 	level_title.text = tr(level.title_key)
-	var completed := bool(GameManager.completed_levels.get(level.level_id, false))
-	var stars := clampi(int(GameManager.best_stars.get(level.level_id, 1 if completed else 0)), 0, 3)
-	var rating: Label = $LevelDetails/Center/Panel/Margin/Content/Rating
-	rating.text = "★".repeat(stars) + "☆".repeat(3 - stars)
-	rating.visible = completed
 	var seconds := roundi(level.balance.day_duration) if level.balance != null else 120
 	duration_label.text = tr("LEVEL_DETAIL_TIME").format({"time": "%d:%02d" % [seconds / 60, seconds % 60]})
 	goal_label.text = tr("LEVEL_DETAIL_GOAL").format({"amount": level.money_goal})

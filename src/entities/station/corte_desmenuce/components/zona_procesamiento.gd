@@ -16,7 +16,7 @@ const MAX_INGREDIENTES: int = 3
 var actual: EncebolladoIngrediente
 var clics: int = 0
 var _ingredientes: Array[EncebolladoIngrediente] = [null, null, null]
-## Orden de llegada de los espacios ocupados; los iconos y puntos no se mueven.
+## Orden de llegada de los espacios ocupados; los iconos no se mueven.
 var _turnos: Array[int] = []
 var _world_icons: Array[Sprite2D] = []
 
@@ -85,19 +85,6 @@ func pendientes_de(item: ItemData) -> int:
 
 func primer_pendiente() -> EncebolladoIngrediente:
 	return _ingredientes[_turnos[0]] if not _turnos.is_empty() else null
-
-## Mantiene nueve contornos fijos. Las ternas se muestran en orden inverso
-## al de entrada para vaciarse de derecha a izquierda, igual que sus puntos.
-func puntos_progreso() -> String:
-	var grupos: PackedStringArray = []
-	for indice in range(MAX_INGREDIENTES - 1, -1, -1):
-		var marcas: PackedStringArray = []
-		for punto in range(3):
-			var lleno := _ingredientes[indice] != null \
-				and (_turnos.is_empty() or indice != _turnos[0] or punto < 3 - clics)
-			marcas.append("●" if lleno else "○")
-		grupos.append(" ".join(marcas))
-	return "   ".join(grupos)
 
 ## Añade al primer espacio libre sin reiniciar los clics de los demás.
 func empezar(dato: EncebolladoIngrediente) -> void:

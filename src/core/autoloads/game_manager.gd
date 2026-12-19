@@ -20,7 +20,6 @@ var easy_mode: bool = true
 var bank_money: int = 0
 var completed_levels: Dictionary = {}
 var best_earnings: Dictionary = {}
-var best_stars: Dictionary = {} ## level_id -> int (0-3)
 ## Minijuegos cuyo diálogo explicativo ya se leyó en este perfil.
 var _seen_minigame_intros: Dictionary = {}
 ## Único intento pendiente; incluye level_id para retomarlo desde Play.
@@ -185,7 +184,6 @@ func _save_progress() -> void:
 	file.set_value("progress", "bank_money", bank_money)
 	file.set_value("progress", "completed_levels", completed_levels)
 	file.set_value("progress", "best_earnings", best_earnings)
-	file.set_value("progress", "best_stars", best_stars)
 	file.set_value("progress", "seen_minigame_intros", _seen_minigame_intros)
 	file.set_value("progress", "active_checkpoint", _active_checkpoint)
 	if file.save(PROGRESS_PATH) != OK:
@@ -199,7 +197,6 @@ func _load_progress() -> void:
 	bank_money = int(file.get_value("progress", "bank_money", 0))
 	completed_levels = file.get_value("progress", "completed_levels", {})
 	best_earnings = file.get_value("progress", "best_earnings", {})
-	best_stars = file.get_value("progress", "best_stars", {})
 	_seen_minigame_intros = file.get_value("progress", "seen_minigame_intros", {})
 	_active_checkpoint = file.get_value("progress", "active_checkpoint", {})
 	# Migración de partidas creadas con el guardado anterior por nivel.
@@ -647,22 +644,11 @@ func roll_minigame_after_customer_departure() -> void:
 
 
 ## Indica si el saldo supera la meta por más de $6, antes de cobrar la renta.
-func meets_surplus_star_threshold(amount: int) -> bool:
+## El HUD lo usa para pintar el dinero de verde.
+func meets_surplus_threshold(amount: int) -> bool:
 	var goal := selected_level.money_goal if selected_level != null else 0
 	return amount > goal + 6
 
-
-## Victoria da tres estrellas: pierde una por cordura incompleta y otra si el
-## saldo no supera la meta por más de $6. Una derrota siempre obtiene cero.
-func _calculate_stars(won: bool, current_sanity_damage: int, goal_money: int) -> int:
-	if not won:
-		return 0
-	var stars := 3
-	if current_sanity_damage > 0:
-		stars -= 1
-	if not meets_surplus_star_threshold(goal_money):
-		stars -= 1
-	return stars
 
 ## Liquida el día: cobra la renta (puede dejar saldo negativo = deuda) y
 ## publica el resumen en `last_settlement`. Devuelve ese mismo resumen.
@@ -696,21 +682,17 @@ func end_day() -> Dictionary:
 	if selected_level != null:
 		var level_id := selected_level.level_id
 		var won := not _sanity_defeat and goal_money >= selected_level.money_goal
-		var stars := _calculate_stars(won, sanity_damage, goal_money)
 		_boss_settlement_pending = won and level_id == "level_5"
 		if _boss_settlement_pending:
 			# Conserva el HP con el que se entró al jefe para reiniciar únicamente esa fase.
 			last_settlement["boss_retry_damage"] = sanity_damage
 		best_earnings[level_id] = maxi(int(best_earnings.get(level_id, 0)), day_earnings)
-		if not _boss_settlement_pending:
-			best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
 		if won and not _boss_settlement_pending:
 			completed_levels[level_id] = true
 			# El banco recibe solo ganancias netas de niveles superados.
 			bank_money += maxi(net_earnings, 0)
 		_active_checkpoint.clear()
 		last_settlement["won"] = won
-		last_settlement["stars"] = stars
 		last_settlement["goal"] = selected_level.money_goal
 		last_settlement["goal_progress"] = goal_money
 		last_settlement["bank"] = bank_money
@@ -735,9 +717,6 @@ func complete_boss_phase(won: bool) -> void:
 		return
 	_boss_settlement_pending = false
 	var level_id := selected_level.level_id
-	var goal_progress := int(last_settlement.get("goal_progress", 0))
-	var stars := _calculate_stars(won, sanity_damage, goal_progress)
-	best_stars[level_id] = maxi(int(best_stars.get(level_id, 0)), stars)
 	if won:
 		completed_levels[level_id] = true
 		bank_money += maxi(int(last_settlement.get("net_earnings", 0)), 0)
@@ -745,7 +724,6 @@ func complete_boss_phase(won: bool) -> void:
 	last_settlement["won"] = won
 	last_settlement["sanity_damage"] = sanity_damage
 	last_settlement["sanity_defeat"] = _sanity_defeat
-	last_settlement["stars"] = stars
 	last_settlement["bank"] = bank_money
 	_save_progress()
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/credits_view.gd" id="1"]
-[ext_resource type="VideoStream" path="res://assets/sprites/ui/anim_credit.ogv" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/fondos/creditos_fondo.png" id="2"]
 [ext_resource type="FontFile" path="res://assets/Font/FidoPro.ttf" id="3_font"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/logos/Logo_Negro.png" id="4_logo"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/parque_acuatico_nivel3_oficial.mp3" id="5_music"]
@@ -68,15 +68,13 @@ offset_bottom = 3656.0
 mouse_filter = 2
 color = Color(0.98039216, 0.88235295, 0.6627451, 1)
 
-[node name="CreditsVideo" type="VideoStreamPlayer" parent="CameraFrame/ScrollContent"]
+[node name="CreditsBackground" type="TextureRect" parent="CameraFrame/ScrollContent"]
 layout_mode = 0
 offset_right = 1920.0
 offset_bottom = 3127.0358
 mouse_filter = 2
-stream = ExtResource("2")
-volume_db = -80.0
-expand = true
-loop = true
+texture = ExtResource("2")
+expand_mode = 1
 
 [node name="CreditsText" type="Control" parent="CameraFrame/ScrollContent"]
 layout_mode = 0

@@ -160,17 +160,6 @@ unique_name_in_owner = true
 visible = false
 tipo_aceptado = 2
 
-[node name="ProgresoPuntos" type="Label" parent="Corte" unique_id=1320543618]
-unique_name_in_owner = true
-offset_left = 252.0
-offset_top = 540.0
-offset_right = 920.0
-offset_bottom = 578.0
-theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.1, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 27
-horizontal_alignment = 1
-
 [node name="Mensaje" type="Label" parent="Corte" unique_id=2077474299]
 unique_name_in_owner = true
 visible = false
