@@ -57,8 +57,16 @@ mouse_filter = 2
 [node name="ScrollContent" type="Control" parent="CameraFrame"]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 3127.0358
+offset_bottom = 3480.0
 mouse_filter = 2
+
+[node name="PaperExtension" type="ColorRect" parent="CameraFrame/ScrollContent"]
+layout_mode = 0
+offset_top = 3100.0
+offset_right = 1920.0
+offset_bottom = 3480.0
+mouse_filter = 2
+color = Color(0.98039216, 0.88235295, 0.6627451, 1)
 
 [node name="CreditsVideo" type="VideoStreamPlayer" parent="CameraFrame/ScrollContent"]
 layout_mode = 0
@@ -73,7 +81,7 @@ loop = true
 [node name="CreditsText" type="Control" parent="CameraFrame/ScrollContent"]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 3127.0358
+offset_bottom = 3480.0
 mouse_filter = 2
 
 [node name="ProducerTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
@@ -484,12 +492,60 @@ label_settings = SubResource("Body")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="BetaTesterTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 2953.0
+offset_right = 950.0
+offset_bottom = 3001.0
+mouse_filter = 2
+text = "CREDITS_BETA_TESTER"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BetaTesterNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 3004.0
+offset_right = 950.0
+offset_bottom = 3048.0
+mouse_filter = 2
+text = "Julio Rada"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpecialThanksTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 3086.0
+offset_right = 950.0
+offset_bottom = 3134.0
+mouse_filter = 2
+text = "CREDITS_SPECIAL_THANKS"
+label_settings = SubResource("Title")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpecialThanksNames" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 3137.0
+offset_right = 950.0
+offset_bottom = 3181.0
+mouse_filter = 2
+text = "Rodrigo Saraguro"
+label_settings = SubResource("Body")
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="StudioLogo" type="TextureRect" parent="CameraFrame/ScrollContent/CreditsText"]
 layout_mode = 0
 offset_left = 255.0
-offset_top = 2938.0
+offset_top = 3230.0
 offset_right = 795.0
-offset_bottom = 3068.0
+offset_bottom = 3360.0
 mouse_filter = 2
 texture = ExtResource("4_logo")
 expand_mode = 1
@@ -498,9 +554,9 @@ stretch_mode = 5
 [node name="Thanks" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
 layout_mode = 0
 offset_left = 100.0
-offset_top = 3070.0
+offset_top = 3385.0
 offset_right = 950.0
-offset_bottom = 3120.0
+offset_bottom = 3435.0
 mouse_filter = 2
 text = "CREDITS_THANKS"
 label_settings = SubResource("Title")

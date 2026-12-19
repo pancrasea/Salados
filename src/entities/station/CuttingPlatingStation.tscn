@@ -213,6 +213,7 @@ show_name_labels = false
 item_visual_scale = 1.52
 slots_per_item = 9
 fixed_stack_grid = true
+stack_row_shift = 20.0
 horizontal_groups = true
 stock_source = 1
 click_to_station = true
@@ -241,13 +242,13 @@ position = Vector2(97, -30)
 shape = SubResource("Caldo")
 
 [node name="AssemblyArea" type="Area2D" parent="Emplatado" unique_id=1609138792]
-position = Vector2(1409.49, 440.345)
+position = Vector2(1169.49, 440.345)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/AssemblyArea" unique_id=43529474]
 shape = SubResource("Ensamblaje")
 
 [node name="PlatoListo" type="Area2D" parent="Emplatado" unique_id=1409582879]
-position = Vector2(1409.49, 440.345)
+position = Vector2(1169.49, 440.345)
 collision_layer = 0
 collision_mask = 0
 input_pickable = false
@@ -256,22 +257,22 @@ input_pickable = false
 shape = SubResource("PlatoListo")
 
 [node name="IngredientesEnMesa" type="Node2D" parent="Emplatado" unique_id=246961300]
-position = Vector2(1409.49, 440.345)
+position = Vector2(1169.49, 440.345)
 scale = Vector2(0.56, 0.56)
 
 [node name="EncebolladoReferencia" type="Sprite2D" parent="Emplatado" unique_id=1450960359]
-position = Vector2(1409.49, 440.345)
+position = Vector2(1169.49, 440.345)
 scale = Vector2(0.41, 0.41)
 texture = SubResource("PlatoArte")
 
 [node name="AssemblyAreaSegundo" type="Area2D" parent="Emplatado"]
-position = Vector2(1169.49, 440.345)
+position = Vector2(1409.49, 440.345)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Emplatado/AssemblyAreaSegundo"]
 shape = SubResource("EnsamblajeSegundo")
 
 [node name="PlatoListoSegundo" type="Area2D" parent="Emplatado"]
-position = Vector2(1169.49, 440.345)
+position = Vector2(1409.49, 440.345)
 collision_layer = 0
 collision_mask = 0
 input_pickable = false
@@ -280,11 +281,11 @@ input_pickable = false
 shape = SubResource("PlatoListoSegundo")
 
 [node name="IngredientesEnMesaSegundo" type="Node2D" parent="Emplatado"]
-position = Vector2(1169.49, 440.345)
+position = Vector2(1409.49, 440.345)
 scale = Vector2(0.56, 0.56)
 
 [node name="EncebolladoReferenciaSegundo" type="Sprite2D" parent="Emplatado"]
-position = Vector2(1169.49, 440.345)
+position = Vector2(1409.49, 440.345)
 scale = Vector2(0.41, 0.41)
 texture = SubResource("PlatoArte")
 

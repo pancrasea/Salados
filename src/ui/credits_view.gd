@@ -9,8 +9,9 @@ var _closing := false
 ## El encuadre de cámara virtual se conserva a cualquier resolución.
 const CAMERA_SIZE := Vector2(1920.0, 1080.0)
 const VIDEO_NATIVE_SIZE := Vector2(1842.0, 3000.0)
+## Tiempo de recorrido del alto del video; el texto que lo exceda conserva esa velocidad.
 const SCROLL_DURATION := 120.0
-## Mantener pulsado reduce los 120 segundos de recorrido a unos 13 segundos.
+## Mantener pulsado reduce el recorrido a unos 16 segundos.
 const FAST_SCROLL_MULTIPLIER := 9.0
 const HINT_DURATION := 5.0
 ## Ganancia igualada a la música de nivel antes del volumen elegido por el jugador.
@@ -20,6 +21,7 @@ const BUTTON_STYLE := preload("res://src/ui/menu_button_style.gd")
 @onready var _camera_frame: Control = $CameraFrame
 @onready var _scroll_content: Control = $CameraFrame/ScrollContent
 @onready var _video: VideoStreamPlayer = $CameraFrame/ScrollContent/CreditsVideo
+@onready var _credits_text: Control = $CameraFrame/ScrollContent/CreditsText
 @onready var _back: Button = $CameraFrame/Back
 @onready var _speed_hint: Label = $CameraFrame/SpeedHint
 @onready var _credits_music: AudioStreamPlayer = $CreditsMusic
@@ -42,15 +44,17 @@ func _ready() -> void:
 	_back.pressed.connect(_go_back)
 	resized.connect(_fit_camera)
 	_fit_camera()
-	# Mantiene la proporción del video y desplaza toda su altura visible en 120 s.
+	# Mantiene la proporción del video; el texto sigue más abajo, sobre PaperExtension.
 	_video.size = Vector2(CAMERA_SIZE.x, VIDEO_NATIVE_SIZE.y * CAMERA_SIZE.x / VIDEO_NATIVE_SIZE.x)
 	_video.position = Vector2.ZERO
-	_scroll_content.size = _video.size
+	var content_height := maxf(_video.size.y, _credits_text.size.y)
+	_scroll_content.size = Vector2(CAMERA_SIZE.x, content_height)
 	_scroll_content.position = Vector2.ZERO
 	_video.play()
-	var travel := maxf(_video.size.y - CAMERA_SIZE.y, 0.0)
+	var travel := content_height - CAMERA_SIZE.y
+	var duration := SCROLL_DURATION * travel / (_video.size.y - CAMERA_SIZE.y)
 	_scroll = create_tween().set_trans(Tween.TRANS_LINEAR)
-	_scroll.tween_property(_scroll_content, "position:y", -travel, SCROLL_DURATION)
+	_scroll.tween_property(_scroll_content, "position:y", -travel, duration)
 	if after_victory:
 		_scroll.finished.connect(_go_back)
 

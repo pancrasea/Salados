@@ -86,7 +86,7 @@ func _show_explanation(key: String, speaker_override: int = -1) -> void:
 	var dialogue := DIALOGUE_SCENE.instantiate() as DialogueBox
 	add_child(dialogue)
 	if _kind == 0:
-		dialogue.show_plain_line(tr("MINIGAME_COINS_CUSTOMER"), tr(key))
+		dialogue.show_colored_line(DialogueBox.TabColor.YELLOW, tr("MINIGAME_COINS_CUSTOMER"), tr(key))
 	else:
 		var speaker := DialogueBox.Speaker.MILO if _kind in [1, 2] else DialogueBox.Speaker.LUCHO
 		if speaker_override >= 0:

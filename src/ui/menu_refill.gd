@@ -10,6 +10,7 @@ const ALBACORA: ItemData = preload("res://resources/items/item_albacora.tres")
 	YUCA: %YucaStock,
 	ALBACORA: %FishStock,
 }
+@onready var _juice_label: Label = %JuiceStock
 
 
 func _ready() -> void:
@@ -20,6 +21,13 @@ func _ready() -> void:
 	if GameManager.materia_prima != null:
 		GameManager.materia_prima.inventario_actualizado.connect(_refresh_stock)
 	_refresh_stock()
+	# El jugo no vive en el inventario: sus cargas las lleva la estación trasera.
+	var station := GameManager.get_station(GameManager.Side.BACK) as BackStation
+	if station != null:
+		station.juice_served.connect(_refresh_juice.unbind(1))
+		station.refill_finished.connect(_refresh_juice)
+	visibility_changed.connect(_refresh_juice)
+	_refresh_juice()
 	hide()
 
 
@@ -52,8 +60,20 @@ func _refresh_stock(_item: ItemData = null, _quantity: int = 0) -> void:
 	for item in _stock_labels:
 		var label := _stock_labels[item]
 		var quantity := inventory.cantidad_de(item) if inventory != null else 0
-		label.text = "%d/%d" % [quantity, _ingredient_limit(item)]
-		label.modulate = Color("#ff5c5c") if quantity == 0 else Color.WHITE
+		_show_stock(label, quantity, _ingredient_limit(item))
+
+
+## Muestra las cargas que le quedan a la jarra de jugo.
+func _refresh_juice() -> void:
+	var station := GameManager.get_station(GameManager.Side.BACK) as BackStation
+	if station != null:
+		_show_stock(_juice_label, BackStation.MAX_JUGOS - station.jugos_producidos, BackStation.MAX_JUGOS)
+
+
+## Formato común del contador; en rojo cuando se agota.
+func _show_stock(label: Label, quantity: int, limit: int) -> void:
+	label.text = "%d/%d" % [quantity, limit]
+	label.modulate = Color("#ff5c5c") if quantity == 0 else Color.WHITE
 
 
 ## Cierra el menú al iniciar la reposición. Los relojes viven en las estaciones.
