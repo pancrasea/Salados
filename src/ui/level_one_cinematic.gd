@@ -135,6 +135,74 @@ const PELADO_EXPRESSIONS := {
 	"L1_EPILOGUE_14": "travieso",
 }
 
+## Expresión de Milo por clave del CSV, también cuando reacciona a otro hablante.
+## Las líneas ausentes conservan la última expresión del plano.
+const MILO_EXPRESSIONS := {
+	"L1_STORY_01": "feliz",
+	"L1_STORY_03": "conversador",
+	"L1_STORY_11": "emocionado",
+	"L1_STORY_12": "conversador",
+	"L1_STORY_13": "confundido",
+	"L1_STORY_15": "emocionado",
+	"L1_STORY_16": "sassy",
+	"L1_STORY_17": "feliz",
+	"L1_STORY_18": "emocionado",
+	"L1_STORY_19": "irritado",
+	"L1_STORY_20": "emocionado",
+	"L1_STORY_21": "conversador",
+	"L1_STORY_67": "conversador",
+	"L1_STORY_29": "feliz",
+	"L1_STORY_30": "curioso",
+	"L1_STORY_32": "molesto",
+	"L1_STORY_40": "sassy",
+	"L1_STORY_41": "confundido",
+	"L1_STORY_42": "relajado",
+	"L1_STORY_43": "conversador",
+	"L1_STORY_44": "irritado",
+	"L1_STORY_46": "feliz",
+	"L1_STORY_50": "relajado",
+	"L1_STORY_55": "conversador",
+	"L1_STORY_57": "curioso",
+	"L1_STORY_58": "curioso",
+	"L1_STORY_59": "aterrado",
+	"L1_STORY_61": "feliz",
+	"L1_STORY_65": "emocionado",
+	"L1_EPILOGUE_01": "feliz",
+	"L1_EPILOGUE_02": "sassy",
+	"L1_EPILOGUE_03": "relajado",
+	"L1_EPILOGUE_10": "feliz",
+	"L5_A_01": "conversador",
+	"L5_A_02": "curioso",
+	"L5_A_03": "relajado",
+	"L5_A_04": "emocionado",
+	"L5_B_17": "molesto",
+	"L5_B_19": "confundido",
+	"L5_B_33": "irritado",
+	"L5_B_34": "molesto",
+	"L5_B_35": "irritado",
+	"L5_B_37": "sassy",
+	"L5_B_38": "molesto",
+	"L5_B_39": "emocionado",
+	"L5_B_40": "emocionado",
+}
+
+const MILO_SPRITES_DIR := "res://assets/sprites/MILO_SPRITES/"
+## Recorte común: mantiene el tamaño de Milo y el apoyo de los pies entre expresiones.
+const MILO_REGION_SIZE := Vector2(700, 880)
+## Esquina superior izquierda del recorte de cada expresión en su imagen de 1080x1080.
+const MILO_REGIONS := {
+	"aterrado": Vector2(157, 161),
+	"confundido": Vector2(161, 158),
+	"conversador": Vector2(117, 168),
+	"curioso": Vector2(155, 149),
+	"emocionado": Vector2(148, 167),
+	"feliz": Vector2(148, 167),
+	"irritado": Vector2(144, 161),
+	"molesto": Vector2(170, 156),
+	"relajado": Vector2(85, 170),
+	"sassy": Vector2(126, 157),
+}
+
 ## Retratos con el mismo recorte para que Lucho no cambie de tamaño ni de apoyo.
 @export var lucho_asustado: Texture2D
 @export var lucho_aterrado: Texture2D
@@ -158,6 +226,7 @@ var skipped := false
 @onready var _lucho: TextureRect = $Screen/Characters/LuchoSlot/Lucho
 @onready var _lucho_neutral: Texture2D = _lucho.texture
 @onready var _milo: TextureRect = $Screen/Characters/MiloSlot/Milo
+@onready var _milo_neutral: Texture2D = _milo.texture
 ## Comparte el espacio de Milo; solo uno de los dos lo ocupa a la vez.
 @onready var _pelado: TextureRect = $Screen/Characters/MiloSlot/Pelado
 @onready var _right_character: TextureRect = _milo
@@ -170,6 +239,7 @@ var skipped := false
 @onready var _pelado_neutral: Texture2D = _pelado.texture
 
 var _dialogue: DialogueBox
+var _milo_expression := ""
 var _slide_index := 0
 var _line_index := 0
 var _transition: Tween
@@ -216,6 +286,7 @@ func _show_slide() -> void:
 	_right_character = _right_character_for_line()
 	# Lucho debe entrar con la expresión de la línea que se mostrará.
 	_update_lucho_expression()
+	_update_milo_expression()
 	_update_pelado_expression()
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
@@ -327,6 +398,28 @@ func _update_lucho_expression() -> void:
 		_: _lucho.texture = _lucho_neutral
 
 
+## Busca hacia atrás la última expresión del plano; sirve también al retroceder.
+## Carga solo la imagen visible: las diez juntas ocuparían casi 47 MB de memoria
+## gráfica, demasiado para algunos teléfonos en la versión web.
+func _update_milo_expression() -> void:
+	var expression := ""
+	for index in range(_line_index, -1, -1):
+		expression = MILO_EXPRESSIONS.get(_line_key(index), "")
+		if not expression.is_empty():
+			break
+	if expression == _milo_expression:
+		return
+	_milo_expression = expression
+	if expression.is_empty():
+		_milo.texture = _milo_neutral
+		return
+	var portrait := AtlasTexture.new()
+	portrait.atlas = load(MILO_SPRITES_DIR + "MILO %s.png" % expression) as Texture2D
+	portrait.region = Rect2(MILO_REGIONS[expression], MILO_REGION_SIZE)
+	portrait.filter_clip = true
+	_milo.texture = portrait
+
+
 ## Busca hacia atrás la última línea del Pelado en el plano; sirve también al retroceder.
 func _update_pelado_expression() -> void:
 	var expression := ""
@@ -350,6 +443,7 @@ func _show_dialogue() -> void:
 	var speakers: String = shot[2]
 	var speaker := speakers[_line_index]
 	_update_lucho_expression()
+	_update_milo_expression()
 	_update_pelado_expression()
 	_swap_right_character()
 	_focus_speaker(speaker)
