@@ -57,14 +57,14 @@ mouse_filter = 2
 [node name="ScrollContent" type="Control" parent="CameraFrame"]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 3480.0
+offset_bottom = 3656.0
 mouse_filter = 2
 
 [node name="PaperExtension" type="ColorRect" parent="CameraFrame/ScrollContent"]
 layout_mode = 0
 offset_top = 3100.0
 offset_right = 1920.0
-offset_bottom = 3480.0
+offset_bottom = 3656.0
 mouse_filter = 2
 color = Color(0.98039216, 0.88235295, 0.6627451, 1)
 
@@ -81,7 +81,7 @@ loop = true
 [node name="CreditsText" type="Control" parent="CameraFrame/ScrollContent"]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 3480.0
+offset_bottom = 3656.0
 mouse_filter = 2
 
 [node name="ProducerTitle" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
@@ -533,9 +533,9 @@ layout_mode = 0
 offset_left = 100.0
 offset_top = 3137.0
 offset_right = 950.0
-offset_bottom = 3181.0
+offset_bottom = 3357.0
 mouse_filter = 2
-text = "Rodrigo Saraguro"
+text = "Rodrigo Saraguro\nMilton Sancán\nMatheus López\nJoão Derze\nBryan Flores"
 label_settings = SubResource("Body")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -543,9 +543,9 @@ vertical_alignment = 1
 [node name="StudioLogo" type="TextureRect" parent="CameraFrame/ScrollContent/CreditsText"]
 layout_mode = 0
 offset_left = 255.0
-offset_top = 3230.0
+offset_top = 3406.0
 offset_right = 795.0
-offset_bottom = 3360.0
+offset_bottom = 3536.0
 mouse_filter = 2
 texture = ExtResource("4_logo")
 expand_mode = 1
@@ -554,9 +554,9 @@ stretch_mode = 5
 [node name="Thanks" type="Label" parent="CameraFrame/ScrollContent/CreditsText"]
 layout_mode = 0
 offset_left = 100.0
-offset_top = 3385.0
+offset_top = 3561.0
 offset_right = 950.0
-offset_bottom = 3435.0
+offset_bottom = 3611.0
 mouse_filter = 2
 text = "CREDITS_THANKS"
 label_settings = SubResource("Title")

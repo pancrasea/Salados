@@ -32,8 +32,6 @@ const HP_WARNING_ENTRY_DURATION := 0.35
 @onready var day_label: Label = %DayLabel
 @onready var day_money_progress: ProgressBar = %DayMoneyProgress
 @onready var salinity_bar: TextureProgressBar = %SalinityBar
-@onready var salinity_value: Label = %SalinityValue
-@onready var salinity_effect: Label = %SalinityEffect
 const HEALTH_BAR_SCRIPT := preload("res://src/ui/hud_health_bar.gd")
 @onready var patience_bar: HEALTH_BAR_SCRIPT = %PatienceBar
 @onready var _hp_warning_layer: CanvasLayer = $HpWarningLayer
@@ -79,11 +77,8 @@ func _ready() -> void:
 	sanity_signal.connect(_on_sanity_changed)
 	var mistake_hp_signal: Signal = _game_manager.get("hp_lost_from_mistake")
 	mistake_hp_signal.connect(_show_hp_warning_for_mistake)
-	var effect_signal: Signal = _game_manager.get("salinity_effect_changed")
-	effect_signal.connect(_on_salinity_effect_changed)
 	_on_salinity_changed(float(_game_manager.get("salinity")))
 	_on_sanity_changed(int(_game_manager.get("sanity_damage")))
-	_on_salinity_effect_changed(_game_manager.get("active_salinity_effect") as LevelEffect)
 	_on_money_changed(int(_game_manager.get("money")))
 	_connect_inventarios()
 	_refresh_info()
@@ -144,7 +139,6 @@ func _on_salinity_changed(value: float) -> void:
 	$SalinityPanel.visible = not _pause_only and (level == null or level.salinity_enabled)
 	$SalinityPanel/Title.text = tr("HUD_SALINITY")
 	salinity_bar.value = value
-	salinity_value.text = "%d%%" % roundi(value)
 
 
 ## La barra muestra HP restante; atender clientes recupera una unidad.
@@ -224,15 +218,6 @@ func _burst_hp_warning() -> void:
 		tween.tween_property(echo, "scale", Vector2.ONE * base_scale * expansion, duration)
 		tween.tween_property(echo, "modulate:a", 0.0, duration)
 		tween.chain().tween_callback(echo.queue_free)
-
-
-## Muestra el nombre del efecto elegido al llegar al umbral.
-func _on_salinity_effect_changed(effect: LevelEffect) -> void:
-	salinity_effect.visible = effect != null
-	if effect != null:
-		salinity_effect.text = tr("HUD_SALINITY_EFFECT").format({
-			"effect": tr(effect.title_key)
-		})
 
 
 func _on_day_tick(seconds_remaining: float) -> void:

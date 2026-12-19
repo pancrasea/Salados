@@ -211,36 +211,15 @@ horizontal_alignment = 1
 [node name="SalinityBar" type="TextureProgressBar" parent="SalinityPanel" unique_id=806739221]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -6.6668024
+offset_left = 153.33319
 offset_top = -121.11113
-offset_right = 133.33319
+offset_right = 293.3332
 offset_bottom = 240.88887
 mouse_filter = 2
 fill_mode = 3
 nine_patch_stretch = true
 texture_over = ExtResource("3_salinity_frame")
 texture_progress = ExtResource("4_salinity_fill")
-
-[node name="SalinityValue" type="Label" parent="SalinityPanel" unique_id=1502914925]
-unique_name_in_owner = true
-layout_mode = 0
-offset_top = 392.0
-offset_right = 140.0
-offset_bottom = 423.0
-theme_override_font_sizes/font_size = 48
-horizontal_alignment = 1
-
-[node name="SalinityEffect" type="Label" parent="SalinityPanel" unique_id=1255644892]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = -77.0
-offset_top = 450.0
-offset_right = 138.0
-offset_bottom = 550.0
-theme_override_colors/font_color = Color(0.62, 0.82, 0.98, 1)
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 2
-autowrap_mode = 2
 
 [node name="PatiencePanel" type="Control" parent="." unique_id=1896764253]
 layout_mode = 3
@@ -265,9 +244,9 @@ mouse_filter = 2
 
 [node name="DayBoard" type="TextureRect" parent="PatiencePanel/DayProgress" unique_id=1662386618]
 layout_mode = 0
-offset_left = -148.55002
+offset_left = -156.05002
 offset_top = -69.5
-offset_right = 106.44998
+offset_right = 98.94998
 offset_bottom = 252.5
 mouse_filter = 2
 texture = SubResource("DayBoard")
@@ -277,9 +256,9 @@ stretch_mode = 5
 [node name="DayLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=2016738615]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -132.55002
+offset_left = -140.05002
 offset_top = -59.5
-offset_right = 90.44998
+offset_right = 82.94998
 offset_bottom = -3.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 36
@@ -290,9 +269,9 @@ vertical_alignment = 1
 [node name="TimerLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=1929435829]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -132.55002
+offset_left = -140.05002
 offset_top = 20.5
-offset_right = 90.44998
+offset_right = 82.94998
 offset_bottom = 76.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 36
@@ -303,9 +282,9 @@ vertical_alignment = 1
 [node name="GoalLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=539327509]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -132.55002
+offset_left = -140.05002
 offset_top = 100.5
-offset_right = 90.44998
+offset_right = 82.94998
 offset_bottom = 156.5
 theme_override_colors/font_color = Color(0.278431, 0.152941, 0, 1)
 theme_override_font_sizes/font_size = 34
@@ -316,9 +295,9 @@ vertical_alignment = 1
 [node name="DayMoneyProgress" type="ProgressBar" parent="PatiencePanel/DayProgress" unique_id=2081118213]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -134.55002
+offset_left = -142.05002
 offset_top = 208.5
-offset_right = 92.44998
+offset_right = 84.94998
 offset_bottom = 239.5
 mouse_filter = 2
 theme_override_styles/background = SubResource("DayMoneyBackground")
@@ -328,9 +307,9 @@ show_percentage = false
 [node name="MoneyLabel" type="Label" parent="PatiencePanel/DayProgress" unique_id=1541481918]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -134.55002
+offset_left = -142.05002
 offset_top = 205.5
-offset_right = 85.44998
+offset_right = 77.94998
 offset_bottom = 243.49998
 theme_override_colors/font_color = Color(0.55, 0.04, 0.02, 1)
 theme_override_font_sizes/font_size = 32
@@ -341,9 +320,9 @@ vertical_alignment = 1
 [node name="PatienceBar" type="Control" parent="PatiencePanel" unique_id=68969118]
 unique_name_in_owner = true
 anchors_preset = 0
-offset_left = -139.0
+offset_left = -145.0
 offset_top = -138.0
-offset_right = 116.0
+offset_right = 110.0
 offset_bottom = -81.8
 mouse_filter = 2
 script = ExtResource("6_health_bar")

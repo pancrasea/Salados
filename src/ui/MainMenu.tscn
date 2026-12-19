@@ -69,10 +69,10 @@ text = "MENU_SKIP"
 [node name="MainContainer" type="Panel" parent="." unique_id=698530498]
 custom_minimum_size = Vector2(800, 840)
 layout_mode = 1
-offset_left = 40.0
-offset_top = 54.0
-offset_right = 840.0
-offset_bottom = 894.0
+offset_left = 64.0
+offset_top = 135.0
+offset_right = 864.0
+offset_bottom = 975.0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_icyp6")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="MainContainer" unique_id=2089318788]
@@ -124,7 +124,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 56
 text = "MENU_GALLERY"
 
-[node name="CreditsButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer"]
+[node name="CreditsButton" type="Button" parent="MainContainer/VBoxContainer2/ButtonContainer" unique_id=990482480]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
@@ -172,7 +172,7 @@ offset_bottom = 250.0
 grow_horizontal = 0
 theme_override_font_sizes/font_size = 40
 
-[node name="DifficultySelect" type="OptionButton" parent="."]
+[node name="DifficultySelect" type="OptionButton" parent="." unique_id=1025387648]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -214,6 +214,6 @@ expand_mode = 3
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/GalleryButton" to="." method="_on_gallery_button_pressed"]
-[connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ExitButton" to="." method="_on_exit_button_pressed"]
 [connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
+[connection signal="pressed" from="MainContainer/VBoxContainer2/ButtonContainer/ExitButton" to="." method="_on_exit_button_pressed"]
 [connection signal="pressed" from="OptionButtonContainer/OptionButton" to="." method="_on_option_button_pressed"]

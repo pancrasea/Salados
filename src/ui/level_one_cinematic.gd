@@ -115,11 +115,35 @@ const LUCHO_EXPRESSIONS := {
 	"L5_B_40": "decidido",
 }
 
+## Expresión del Pelado en sus propias líneas; las ausentes usan el retrato confiado.
+## Mientras otro habla conserva la de su última línea.
+const PELADO_EXPRESSIONS := {
+	"L1_STORY_35": "vanidoso",
+	"L1_STORY_37": "travieso",
+	"L1_STORY_38": "selfie",
+	"L1_STORY_39": "travieso",
+	"L1_STORY_47": "vanidoso",
+	"L1_STORY_48": "travieso",
+	"L1_STORY_49": "travieso",
+	"L1_STORY_52": "travieso",
+	"L1_STORY_54": "vanidoso",
+	"L1_STORY_62": "travieso",
+	"L1_STORY_63": "selfie",
+	"L1_EPILOGUE_09": "selfie",
+	"L1_EPILOGUE_11": "travieso",
+	"L1_EPILOGUE_13": "vanidoso",
+	"L1_EPILOGUE_14": "travieso",
+}
+
 ## Retratos con el mismo recorte para que Lucho no cambie de tamaño ni de apoyo.
 @export var lucho_asustado: Texture2D
 @export var lucho_aterrado: Texture2D
 @export var lucho_decidido: Texture2D
 @export var lucho_emocionado: Texture2D
+## Regiones de diablo_sin_fondo.png, alineadas por los pies y del mismo tamaño.
+@export var pelado_travieso: Texture2D
+@export var pelado_vanidoso: Texture2D
+@export var pelado_selfie: Texture2D
 
 ## Configurar antes de añadir la escena al árbol para reproducir el epílogo.
 var epilogue := false
@@ -142,6 +166,8 @@ var skipped := false
 @onready var _toggle_dialogue: Button = $SkipLayer/Screen/ToggleDialogue
 @onready var _previous_dialogue: Button = $SkipLayer/Screen/PreviousDialogue
 @onready var _car_horn: AudioStreamPlayer = $CarHorn
+
+@onready var _pelado_neutral: Texture2D = _pelado.texture
 
 var _dialogue: DialogueBox
 var _slide_index := 0
@@ -190,6 +216,7 @@ func _show_slide() -> void:
 	_right_character = _right_character_for_line()
 	# Lucho debe entrar con la expresión de la línea que se mostrará.
 	_update_lucho_expression()
+	_update_pelado_expression()
 	_transition = create_tween()
 	_transition.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
 	# Los retratos acompañan los fondos de la tienda, la calle y el colegio.
@@ -283,11 +310,11 @@ func _focus_speaker(speaker: String) -> void:
 
 
 ## Clave del CSV de la línea actual; incluye los planos sin texto.
-func _line_key() -> String:
+func _line_key(line_index: int = _line_index) -> String:
 	var key_format := "L1_EPILOGUE_%02d" if epilogue else "L1_STORY_%02d"
 	if level_id == "level_5":
 		key_format = "L5_" + level_five_part + "_%02d"
-	return key_format % (int(_shots[_slide_index][1]) + _line_index)
+	return key_format % (int(_shots[_slide_index][1]) + line_index)
 
 
 ## Depende solo de la línea actual, así que también es correcta al retroceder.
@@ -300,6 +327,21 @@ func _update_lucho_expression() -> void:
 		_: _lucho.texture = _lucho_neutral
 
 
+## Busca hacia atrás la última línea del Pelado en el plano; sirve también al retroceder.
+func _update_pelado_expression() -> void:
+	var expression := ""
+	var speakers: String = _shots[_slide_index][2]
+	for index in range(_line_index, -1, -1):
+		if speakers[index] == "P":
+			expression = PELADO_EXPRESSIONS.get(_line_key(index), "")
+			break
+	match expression:
+		"travieso": _pelado.texture = pelado_travieso
+		"vanidoso": _pelado.texture = pelado_vanidoso
+		"selfie": _pelado.texture = pelado_selfie
+		_: _pelado.texture = _pelado_neutral
+
+
 func _show_dialogue() -> void:
 	_dialogue = DIALOGUE_SCENE.instantiate() as DialogueBox
 	_dialogue.layer = layer + 1
@@ -308,6 +350,7 @@ func _show_dialogue() -> void:
 	var speakers: String = shot[2]
 	var speaker := speakers[_line_index]
 	_update_lucho_expression()
+	_update_pelado_expression()
 	_swap_right_character()
 	_focus_speaker(speaker)
 	var line_number := int(shot[1]) + _line_index
