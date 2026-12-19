@@ -4,7 +4,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/car_horn.wav" id="2_horn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/milosprite.PNG" id="3_milo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/lucho_full_body.png" id="4_lucho"]
-[ext_resource type="Texture2D" uid="uid://diy4s80sh4puw" path="res://assets/sprites/diablo_fb.png" id="9_pelado"]
+[ext_resource type="Texture2D" path="res://assets/sprites/diablo_sin_fondo.png" id="9_pelado"]
 [ext_resource type="Texture2D" uid="uid://ckwr1axfu2r0b" path="res://assets/sprites/LUCHO_SPRITES/LUCHO asustado.png" id="5_asustado"]
 [ext_resource type="Texture2D" uid="uid://cbcbao6slkgsh" path="res://assets/sprites/LUCHO_SPRITES/LUCHO aterrado.png" id="6_aterrado"]
 [ext_resource type="Texture2D" uid="uid://bwtm1qfyflkwc" path="res://assets/sprites/LUCHO_SPRITES/LUCHO decidido.png" id="7_decidido"]
@@ -42,7 +42,23 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="PeladoPortrait"]
 atlas = ExtResource("9_pelado")
-region = Rect2(50, 8, 229, 707)
+region = Rect2(31, 46, 444, 986)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="PeladoTravieso"]
+atlas = ExtResource("9_pelado")
+region = Rect2(520, 46, 390, 986)
+margin = Rect2(54, 0, 54, 0)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="PeladoVanidoso"]
+atlas = ExtResource("9_pelado")
+region = Rect2(887, 46, 444, 986)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="PeladoSelfie"]
+atlas = ExtResource("9_pelado")
+region = Rect2(1360, 46, 444, 986)
 filter_clip = true
 
 [node name="LevelOneCinematic" type="CanvasLayer"]
@@ -53,6 +69,9 @@ lucho_asustado = SubResource("LuchoAsustado")
 lucho_aterrado = SubResource("LuchoAterrado")
 lucho_decidido = SubResource("LuchoDecidido")
 lucho_emocionado = SubResource("LuchoEmocionado")
+pelado_travieso = SubResource("PeladoTravieso")
+pelado_vanidoso = SubResource("PeladoVanidoso")
+pelado_selfie = SubResource("PeladoSelfie")
 
 [node name="CarHorn" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_horn")

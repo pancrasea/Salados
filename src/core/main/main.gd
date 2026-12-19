@@ -61,10 +61,6 @@ var _intro_dialogue: DialogueBox = null
 var _level_cinematic: LevelOneCinematic
 var _victory_credits: Control
 var _boss_phase: Node2D
-## Botón de pruebas del nivel 5; solo existe en builds de depuración.
-var _debug_boss_button: Button
-## Salta la cinemática y los diálogos previos al jefe cuando se usó el botón.
-var _debug_direct_boss := false
 var _tutorial_dialogue_step := TutorialDialogueStep.INACTIVE
 var _guided_tutorial_active := false
 var _tutorial_resume_game: bool = false
@@ -87,8 +83,6 @@ func _ready() -> void:
 	_spotlight = SPOTLIGHT_SCRIPT.new()
 	spotlight_layer.add_child(_spotlight)
 	_spotlight.hide()
-	if OS.is_debug_build():
-		_create_debug_boss_button()
 	GameManager.main = self
 	GameManager.minigame_requested.connect(_on_minigame_requested)
 	GameManager.monkey_intro_requested.connect(_on_monkey_intro_requested)
@@ -526,49 +520,6 @@ func _skip_guided_tutorial() -> void:
 func _process(_delta: float) -> void:
 	if _tutorial_dialogue_step != TutorialDialogueStep.INACTIVE:
 		_refresh_spotlight()
-	_sync_debug_boss_button()
-
-
-func _create_debug_boss_button() -> void:
-	# Debajo de la pausa, los minijuegos y los diálogos.
-	var layer := CanvasLayer.new()
-	layer.layer = 12
-	add_child(layer)
-	_debug_boss_button = Button.new()
-	_debug_boss_button.text = "Skip fase 1 jefe"
-	_debug_boss_button.focus_mode = Control.FOCUS_NONE
-	_debug_boss_button.add_theme_font_size_override("font_size", 28)
-	BUTTON_STYLE.apply(_debug_boss_button)
-	layer.add_child(_debug_boss_button)
-	_debug_boss_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
-	_debug_boss_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_debug_boss_button.pressed.connect(_debug_skip_to_boss)
-	_debug_boss_button.hide()
-
-
-func _sync_debug_boss_button() -> void:
-	if not is_instance_valid(_debug_boss_button):
-		return
-	var level := GameManager.selected_level
-	var in_day := GameManager.day_running and not GameManager.minigame_active
-	var in_boss := is_instance_valid(_boss_phase) and not bool(_boss_phase.call("is_minigame_active"))
-	_debug_boss_button.visible = level != null and level.level_id == "level_5" and (in_day or in_boss)
-
-
-## En la jornada va directo a la estación del gusanito; desde ahí, otro clic abre
-## su minijuego. La jornada se liquida como ganada para conservar el flujo normal.
-func _debug_skip_to_boss() -> void:
-	_debug_boss_button.hide()
-	if is_instance_valid(_boss_phase):
-		_boss_phase.call("_open_boss_minigame")
-		return
-	if not GameManager.day_running:
-		return
-	if GameManager.day_ended.is_connected(_on_day_ended):
-		GameManager.day_ended.disconnect(_on_day_ended)
-	GameManager.money = maxi(GameManager.money, GameManager.selected_level.money_goal)
-	_debug_direct_boss = true
-	_on_day_ended()
 
 
 ## Resalta los crudos que faltan elegir; el clic se recibe en la caja completa.
@@ -852,12 +803,10 @@ func _finish_level_five(retry: bool) -> void:
 ## La historia final continúa únicamente después de superar la fase provisional del jefe.
 func _play_level_five_final_story(retry: bool = false) -> int:
 	AudioManager.stop_boss_music()
-	var show_story := not retry and not _debug_direct_boss
-	_debug_direct_boss = false
-	if show_story:
+	if not retry:
 		await _play_level_five_part("B")
 		AudioManager.pause_boss_music()
-	var outcome := await _play_boss_placeholder(show_story)
+	var outcome := await _play_boss_placeholder(not retry)
 	AudioManager.stop_boss_music()
 	GameManager.complete_boss_phase(outcome == BOSS_PHASE_SCRIPT.Outcome.VICTORY)
 	if outcome != BOSS_PHASE_SCRIPT.Outcome.VICTORY:
